@@ -132,7 +132,7 @@ else
     echo "Failed to download ${JSON_SCRIPT}"
     exit 1
 fi
-JSON_PREFIX=$(find / -name nlohmann_jsonConfig.cmake 2>/dev/null | head -1)
+JSON_PREFIX=$(find / -path "*/local/nlohmann_json/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake" 2>/dev/null | head -1)
 echo "FOUND_JSON_CONFIG=${JSON_PREFIX}"
 
 if [ -n "${JSON_PREFIX}" ]; then
