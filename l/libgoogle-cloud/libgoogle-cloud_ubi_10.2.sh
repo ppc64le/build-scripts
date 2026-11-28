@@ -133,9 +133,11 @@ else
     exit 1
 fi
 JSON_PREFIX=$(find / -name nlohmann_jsonConfig.cmake 2>/dev/null | head -1)
+echo "FOUND_JSON_CONFIG=${JSON_PREFIX}"
 
 if [ -n "${JSON_PREFIX}" ]; then
     JSON_PREFIX=$(dirname "$(dirname "$(dirname "$(dirname "${JSON_PREFIX}")")")")
+	echo "JSON_PREFIX_AFTER_DIRNAME=${JSON_PREFIX}"
     export CMAKE_PREFIX_PATH="${JSON_PREFIX};${CMAKE_PREFIX_PATH}"
 fi
 if [ -z "${JSON_PREFIX}" ]; then
