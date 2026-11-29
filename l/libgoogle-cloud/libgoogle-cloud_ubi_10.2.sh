@@ -167,6 +167,13 @@ else
     exit 1
 fi
 
+echo "===== OPENTELEMETRY SCRIPT FINISHED ====="
+ls -l opentelemetry-cpp_ubi_10.2.sh
+
+echo "===== OTEL INSTALL SEARCH ====="
+find /usr/local -name "opentelemetry-cpp-config.cmake" 2>/dev/null
+find / -name "opentelemetry-cpp-config.cmake" 2>/dev/null | head -20
+
 # Clone source
 rm -rf "$PACKAGE_DIR"
 if ! git clone "$PACKAGE_URL" "$PACKAGE_DIR"; then
