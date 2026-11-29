@@ -158,6 +158,9 @@ then
         echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails"
         exit 1
     fi
+	echo "===== OTEL CONFIGS ====="
+    find /usr/local -name "*opentelemetry*config.cmake" 2>/dev/null
+    find /usr/local -name "*opentelemetry*Config.cmake" 2>/dev/null
 	cd "${WORKING_DIR}"
 else
     echo "Failed to download ${OPENTELEMETRY_CPP_SCRIPT}"
