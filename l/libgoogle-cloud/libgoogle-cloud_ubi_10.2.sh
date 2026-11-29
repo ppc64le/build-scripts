@@ -27,7 +27,7 @@ WORKING_DIR=$(pwd)
 OS_NAME=$(grep ^PRETTY_NAME /etc/os-release | cut -d= -f2)
 
 # Test dependency versions
-JSON_VERSION=${JSON_VERSION:-v3.11.3}
+JSON_VERSION=${JSON_VERSION:-v3.12.0}
 JSON_SCRIPT=json_ubi_10.2.sh
 OPENTELEMETRY_CPP_VERSION=${OPENTELEMETRY_CPP_VERSION:-v1.27.0}
 OPENTELEMETRY_CPP_SCRIPT=opentelemetry-cpp_ubi_10.2.sh
