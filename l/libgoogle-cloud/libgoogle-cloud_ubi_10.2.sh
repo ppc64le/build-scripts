@@ -133,11 +133,9 @@ else
     exit 1
 fi
 JSON_PREFIX=$(find / -path "*/local/nlohmann_json/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake" 2>/dev/null | head -1)
-echo "FOUND_JSON_CONFIG=${JSON_PREFIX}"
 
 if [ -n "${JSON_PREFIX}" ]; then
     JSON_PREFIX=$(dirname "$(dirname "$(dirname "$(dirname "${JSON_PREFIX}")")")")
-	echo "JSON_PREFIX_AFTER_DIRNAME=${JSON_PREFIX}"
     export CMAKE_PREFIX_PATH="${JSON_PREFIX};${CMAKE_PREFIX_PATH}"
 fi
 if [ -z "${JSON_PREFIX}" ]; then
@@ -173,6 +171,24 @@ ls -l opentelemetry-cpp_ubi_10.2.sh
 echo "===== OTEL INSTALL SEARCH ====="
 find /usr/local -name "opentelemetry-cpp-config.cmake" 2>/dev/null
 find / -name "opentelemetry-cpp-config.cmake" 2>/dev/null | head -20
+
+OTEL_DIR=$(dirname "$(find / \
+    -path "*/local/opentelemetry_cpp/lib64/cmake/opentelemetry-cpp/opentelemetry-cpp-config.cmake" \
+    2>/dev/null | head -1)")
+	
+export opentelemetry-cpp_DIR="${OTEL_DIR}"
+
+if [ -z "${opentelemetry-cpp_DIR}" ]; then
+    echo "ERROR: opentelemetry-cpp_DIR not found"
+    exit 1
+fi
+
+echo "opentelemetry-cpp_DIR=${opentelemetry-cpp_DIR}"
+
+if [ ! -f "${opentelemetry-cpp_DIR}/opentelemetry-cpp-config.cmake" ]; then
+    echo "ERROR: opentelemetry-cpp-config.cmake not found"
+    exit 1
+fi
 
 # Clone source
 rm -rf "$PACKAGE_DIR"
@@ -221,6 +237,7 @@ if ! (cmake -S . -B build \
         -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
         -DCMAKE_INSTALL_LIBDIR=lib64 \
         -DCMAKE_INSTALL_RPATH="\$ORIGIN:${DEP_RPATH}" \
+		-Dopentelemetry-cpp_DIR="${opentelemetry-cpp_DIR}" \
         -DBUILD_SHARED_LIBS=ON \
         -DBUILD_TESTING=ON \
         -DGOOGLE_CLOUD_CPP_ENABLE_EXAMPLES=OFF \
