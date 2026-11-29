@@ -176,16 +176,17 @@ OTEL_DIR=$(dirname "$(find / \
     -path "*/local/opentelemetry_cpp/lib64/cmake/opentelemetry-cpp/opentelemetry-cpp-config.cmake" \
     2>/dev/null | head -1)")
 	
-export opentelemetry-cpp_DIR="${OTEL_DIR}"
+export OPENTELEMETRY_CPP_DIR="${OTEL_DIR}"
+export CMAKE_PREFIX_PATH="${OPENTELEMETRY_CPP_DIR};${CMAKE_PREFIX_PATH}"
 
-if [ -z "${opentelemetry-cpp_DIR}" ]; then
-    echo "ERROR: opentelemetry-cpp_DIR not found"
+if [ -z "${OPENTELEMETRY_CPP_DIR}" ]; then
+    echo "ERROR: OPENTELEMETRY_CPP_DIR not found"
     exit 1
 fi
 
-echo "opentelemetry-cpp_DIR=${opentelemetry-cpp_DIR}"
+echo "OPENTELEMETRY_CPP_DIR=${OPENTELEMETRY_CPP_DIR}"
 
-if [ ! -f "${opentelemetry-cpp_DIR}/opentelemetry-cpp-config.cmake" ]; then
+if [ ! -f "${OPENTELEMETRY_CPP_DIR}/opentelemetry-cpp-config.cmake" ]; then
     echo "ERROR: opentelemetry-cpp-config.cmake not found"
     exit 1
 fi
@@ -237,7 +238,7 @@ if ! (cmake -S . -B build \
         -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
         -DCMAKE_INSTALL_LIBDIR=lib64 \
         -DCMAKE_INSTALL_RPATH="\$ORIGIN:${DEP_RPATH}" \
-		-Dopentelemetry-cpp_DIR="${opentelemetry-cpp_DIR}" \
+		-Dopentelemetry-cpp_DIR="${OPENTELEMETRY_CPP_DIR}" \
         -DBUILD_SHARED_LIBS=ON \
         -DBUILD_TESTING=ON \
         -DGOOGLE_CLOUD_CPP_ENABLE_EXAMPLES=OFF \
