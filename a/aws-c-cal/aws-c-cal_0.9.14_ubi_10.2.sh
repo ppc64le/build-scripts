@@ -44,7 +44,7 @@ fi
 # Install dependencies 
 yum install -y  \
     wget git cmake make gcc gcc-c++ \
-	openssl openssl-devel libcurl libxml2-devel zlib-devel \
+	openssl openssl-devel libxml2-devel zlib-devel \
     python3 python3-pip python3-devel pkg-config
 
 # Apply CPU optimization flags
