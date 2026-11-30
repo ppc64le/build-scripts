@@ -42,3 +42,5 @@ index bdb55f5bbaf..dee969621fb 100644
 +#if IDEEP_PREREQ(3, 9, 0, 0) && !defined(__powerpc__)
  #define ONEDNN_FP8_QCONV_SUPPORTED
  #endif
+
+ template <>
