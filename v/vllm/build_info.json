@@ -5,7 +5,7 @@
   "version": "v0.34.0",
   "wheel_build": true,
   "default_branch": "main",
-  "build_script": "vllm_v0.34.0_ubi_9.6.sh",
+  "build_script": "vllm_v0.34.0_ubi_9.5.sh",
   "package_dir": "v/vllm",
   "docker_build": false,
   "validate_build_script": true,
@@ -77,9 +77,10 @@
     "build_script": "vllm_v0.27.0_ubi_9.5.sh"
   },
   "v0.34.0": {
-    "build_script": "vllm_v0.34.0_ubi_9.6.sh"
+    "build_script": "vllm_v0.34.0_ubi_9.5.sh"
   },
   "*": {
-    "build_script": "vllm_v0.34.0_ubi_9.6.sh"
+    "build_script": "vllm_v0.34.0_ubi_9.5.sh"
   }
 }
+
