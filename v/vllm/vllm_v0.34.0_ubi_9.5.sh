@@ -243,12 +243,22 @@ echo "Checking for remaining numba references..."
 
 grep -R "numba" . || true
 
+echo "---------------- Building xgrammar 0.2.8 from source ----------------"
+
+CXXFLAGS="-fno-lto" CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) python3.12 -m pip install \
+  --no-build-isolation \
+  --no-deps \
+  --no-binary xgrammar \
+  xgrammar==0.2.8
+
 python3.12 -m pip install \
   --no-build-isolation \
-  --only-binary numpy,scipy,sentencepiece,msgspec,cbor2,llguidance,xgrammar,numba \
+  --only-binary numpy,scipy,sentencepiece,msgspec,cbor2,llguidance,numba \
   --trusted-host wheels.developerfirst.ibm.com \
   --extra-index-url ${IBM_WHEELS} \
   -r requirements/cpu.txt
+
+python3.12 -c "import xgrammar, importlib.metadata as m; print(m.version('xgrammar'))"
 
 echo "Verifying PyTorch installation..."
 
@@ -308,4 +318,3 @@ fi
 echo "==============================================================="
 echo "   vLLM ${PACKAGE_VERSION} BUILD AND TEST COMPLETED SUCCESSFULLY"
 echo "==============================================================="
-
