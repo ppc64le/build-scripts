@@ -31,7 +31,7 @@ where = ["local"]
 
 # Package data: shared lib, headers, cmake config
 [tool.setuptools.package-data]
-"aws_checksums" = [
+"aws_c_cal" = [
     "lib64/libaws-c-cal*",
     "lib64/cmake/**/*",
     "include/aws/**/*",
