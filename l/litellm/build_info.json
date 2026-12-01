@@ -7,7 +7,7 @@
     "package_dir": "l/litellm",
     "build_script": "litellm_v1.111.0_ubi_9.8.sh",
     "docker_build": "true",
-    "docker_cmd": "docker build -t ${package_name}:${version} ${package_dir}",
+   "docker_cmd": "docker build -t ${package_name}:${version} .",
     "validate_build_script": "true",
     "use_non_root_user": "false",
     "wheel_build": "false",
