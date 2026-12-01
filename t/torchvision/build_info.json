@@ -2,7 +2,7 @@
   "maintainer": "Siddesh-Sangodkar1",
   "package_name": "torchvision",
   "github_url": "https://github.com/pytorch/vision",
-  "version": "v0.29.0",
+  "version": "v0.29.2",
   "default_branch": "main",
   "package_dir": "t/torchvision",
   "build_script": "torchvision_0.29.0_ubi_10.2.sh",
