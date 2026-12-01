@@ -1,0 +1,47 @@
+diff --git a/litellm/proxy/pass_through_endpoints/pass_through_endpoints.py b/litellm/proxy/pass_through_endpoints/pass_through_endpoints.py
+--- a/litellm/proxy/pass_through_endpoints/pass_through_endpoints.py
++++ b/litellm/proxy/pass_through_endpoints/pass_through_endpoints.py
+@@ -1590,6 +1590,16 @@ async def pass_through_request(
+                     request.method,
+                 )
+ 
++        response_body = await proxy_logging_obj.post_call_success_hook(
++            data=kwargs,
++            user_api_key_dict=user_api_key_dict,
++            response=response_body,  # type: ignore[arg-type]
++        )
++        post_hook_content = json.dumps(response_body).encode("utf-8")
++        if content != post_hook_content:
++            content = post_hook_content
++            _content_modified = True
++
+         ## LOG SUCCESS
+         # Upstream errors are already logged via _log_passthrough_upstream_failure
+         # above; the success handler has no status-code awareness of its own; so
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -88,14 +88,13 @@
+     "httpx2>=2.10.0,<3",
+     "pydantic>=2.12.0,<3",
+     "litellm-proxy-extras==0.4.118.post1",
+-    "litellm-enterprise==0.1.86.post1",
+     "RestrictedPython>=8.5,<9.0",
+     "rich>=13.9.4,<14.0",
+     "InquirerPy>=0.3.4,<1.0",
+     "tomlkit>=0.13.3,<1.0",
+     "polars>=1.38.1,<2.0",
+     "soundfile>=0.12.1,<1.0",
+-    "pyroscope-io>=0.8.16,<1.0; sys_platform != 'win32'",
++    "prisma>=0.11.0,<1.0",
+     "expression>=5.6.0,<6.0",
+     "backports-zstd>=1.0.0,<2.0; python_version < '3.14'",
+     "semver>=3.0.4,<4",
+@@ -436,7 +435,6 @@
+ [tool.uv.sources]
+ litellm-proxy = { workspace = true }
+ litellm-proxy-extras = { workspace = true }
+-litellm-enterprise = { workspace = true }
+ 
+ [tool.uv.workspace]
+ members = ["litellm/enterprise", "litellm/proxy-extras", "litellm/packaging/litellm-proxy"]
