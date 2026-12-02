@@ -1,6 +1,7 @@
-# PPC dependency version updates (OpenSearch 3.10.0 and 3.8.0)
+# PPC dependency version updates (OpenSearch 3.10.0 and later)
 
 Change OpenSearch, Security or OpenSAML dependency versions with one flag.
+This applies to OpenSearch 3.10.0 and later only. Releases before 3.10.0, such as 3.8.0, do not support it.
 You do not edit upstream repositories and you do not regenerate the PPC source patches.
 
 ## How it works
@@ -17,7 +18,6 @@ Stage B is wired in by a per-release hook patch for opensearch-build:
 | Release | Hook patch | Applied after |
 |---------|------------|---------------|
 | 3.10.0 | `Dockerfiles/3.10.0_ubi9.7/ppc64le-3.10.0-dependency-patches.patch` | `ppc64le-3.10.0-ai-services.patch` |
-| 3.8.0 | `Dockerfiles/3.8.0_ubi9.7/ppc64le-3.8.0-dependency-patches.patch` | `ppc64le-3.8.0-ai-services.patch` |
 
 Guarantees:
 
@@ -60,12 +60,12 @@ to the security checkout, as a second patch (`20-opensaml.patch`) after `10-secu
 
 With no updates selected, no patch is generated and the build is unchanged.
 
-## Base patches (3.8.0)
+## Base patches
 
-The 3.8.0 base patch already edits OpenSearch's `gradle/libs.versions.toml`
-(`opensearch.patch`: jackson, netty, bouncycastle). A patch generated from the pristine
-upstream catalog would not apply on top of it. Pass `--base-patch <component>=<file>`
-to Stage A so it applies that patch's catalog hunk to the baseline first:
+The 3.10.0 build does not need `--base-patch`.
+If a later release has a PPC base patch that edits a component's `gradle/libs.versions.toml`,
+a patch generated from the pristine upstream catalog would not apply on top of it. Pass
+`--base-patch <component>=<file>` to Stage A so it applies that patch's catalog hunk to the baseline first:
 
 ```bash
 scripts/generate-dependency-patches.sh \
@@ -74,8 +74,6 @@ scripts/generate-dependency-patches.sh \
 ```
 
 The component name must match the manifest name (`OpenSearch`, `security`).
-`security.patch` does not touch the catalog, so 3.8.0 needs a base patch for `OpenSearch` only.
-The 3.10.0 build does not need `--base-patch`.
 
 ## Verify the resolved version
 
