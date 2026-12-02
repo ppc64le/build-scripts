@@ -149,6 +149,8 @@ export MAX_JOBS
 
 echo "Building LLVM with $MAX_JOBS jobs"
 
+# Only the components Triton consumes are built and installed (same list as
+# upstream's llvm-build.yml). Tests, examples and benchmarks are skipped.
 cmake ../llvm \
     -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
@@ -156,13 +158,24 @@ cmake ../llvm \
     -DLLVM_ENABLE_PROJECTS="mlir;lld;clang" \
     -DLLVM_TARGETS_TO_BUILD="PowerPC;NVPTX;AMDGPU" \
     -DLLVM_ENABLE_ASSERTIONS=OFF \
+    -DLLVM_BUILD_UTILS=ON \
+    -DLLVM_BUILD_TOOLS=ON \
     -DLLVM_INSTALL_UTILS=ON \
+    -DLLVM_INCLUDE_TESTS=OFF \
+    -DLLVM_INCLUDE_EXAMPLES=OFF \
+    -DLLVM_INCLUDE_BENCHMARKS=OFF \
+    -DLLVM_ENABLE_PIC=ON \
+    -DBUILD_SHARED_LIBS=OFF \
+    -DLLVM_BUILD_LLVM_DYLIB=OFF \
+    -DLLVM_LINK_LLVM_DYLIB=OFF \
+    -DLLVM_ENABLE_ZSTD=OFF \
     -DMLIR_ENABLE_BINDINGS_PYTHON=OFF \
+    -DLLVM_DISTRIBUTION_COMPONENTS="llvm-headers;llvm-libraries;cmake-exports;mlir-headers;mlir-libraries;mlir-cmake-exports;lld-headers;lld-libraries;lld-cmake-exports;clang;clang-resource-headers;FileCheck;not;split-file;llc;opt;llvm-config;mlir-tblgen;mlir-translate" \
     -DCMAKE_C_COMPILER=gcc \
     -DCMAKE_CXX_COMPILER=g++ \
     -DLLVM_PARALLEL_LINK_JOBS=4
 
-ninja -j"$MAX_JOBS" install
+ninja -j"$MAX_JOBS" install-distribution
 
 export LLVM_SYSPATH="$LLVM_INSTALL_DIR"
 
@@ -231,10 +244,12 @@ cmake ../llvm \
     -DLLVM_INCLUDE_EXAMPLES=OFF \
     -DLLVM_INCLUDE_BENCHMARKS=OFF \
     -DLLVM_PARALLEL_LINK_JOBS=2 \
+    -DLLVM_ENABLE_ZSTD=OFF \
+    -DLLVM_DISTRIBUTION_COMPONENTS="llvm-headers;llvm-libraries;cmake-exports" \
     -DCMAKE_C_COMPILER=gcc \
     -DCMAKE_CXX_COMPILER=g++
 
-ninja -j"$MAX_JOBS" install
+ninja -j"$MAX_JOBS" install-distribution
 
 # Verify AMD LLVM installation
 AMD_LLVM_CONFIG="$AMD_LLVM_INSTALL_DIR/lib/cmake/llvm/LLVMConfig.cmake"
@@ -297,22 +312,24 @@ export TRITON_OFFLINE_BUILD=1
 export TRITON_BUILD_PROTON=0
 export CMAKE_ARGS="-DTRITON_BUILD_PROTON=OFF"
 
-# Install Triton
-if ! python3.12 -m pip install --no-build-isolation -e .; then
-    echo "------------------TRITON:Install_fails------------------"
-    echo "$PACKAGE_URL $PACKAGE_NAME"
-    echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail | Install_Fails"
-    exit 1
-fi
-
-# Build wheel
+# Build the wheel once (a separate editable install would repeat the full
+# Triton CMake build), then install that wheel for the import test.
 mkdir -p dist
 
 if ! python3.12 -m pip wheel \
     --no-build-isolation \
     --no-deps \
     -w dist .; then
-    echo "ERROR: Triton wheel build failed"
+    echo "------------------TRITON:Install_fails------------------"
+    echo "$PACKAGE_URL $PACKAGE_NAME"
+    echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail | Install_Fails"
+    exit 1
+fi
+
+if ! python3.12 -m pip install --no-deps dist/*.whl; then
+    echo "------------------TRITON:Install_fails------------------"
+    echo "$PACKAGE_URL $PACKAGE_NAME"
+    echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail | Install_Fails"
     exit 1
 fi
 
