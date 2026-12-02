@@ -19,7 +19,7 @@
 # ----------------------------------------------------------------------------
 
 PACKAGE_NAME=ray
-PACKAGE_VERSION=${1:-ray-2.52.1}
+PACKAGE_VERSION=${1:-ray-2.55.1}
 PACKAGE_URL=https://github.com/ray-project/ray
 PACKAGE_DIR=ray/python
 PYSPY_VERSION=v0.3.14
