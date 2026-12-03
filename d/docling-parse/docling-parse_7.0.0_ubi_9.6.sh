@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 #
 # Package          : docling-parse
-# Version          : v7.16.0
+# Version          : v7.28.0
 # Source repo      : https://github.com/docling-project/docling-parse
 # Tested on        : UBI 9.6
 # Language         : Python
@@ -23,7 +23,7 @@ set -e
 # Variables
 PACKAGE_DIR="docling-parse"
 PACKAGE_NAME="docling-parse"
-PACKAGE_VERSION="${1:-v7.16.0}"
+PACKAGE_VERSION="${1:-v7.28.0}"
 PACKAGE_URL="https://github.com/docling-project/docling-parse.git"
 
 OS_NAME=$(grep ^PRETTY_NAME /etc/os-release | cut -d= -f2)
