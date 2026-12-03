@@ -32,7 +32,7 @@ SOURCE=Github
 # Install dependencies
 echo "Installing required packages..."
 yum install -y git wget gcc gcc-c++ python3.12-devel python3.12-pip zlib zlib-devel libjpeg-devel libjpeg-turbo libjpeg-turbo-devel freetype-devel libxml2-devel libxslt-devel libtiff-devel lcms2-devel
-python3.12 -m pip install build pytest wheel
+python3.12 -m pip install build pytest wheel pypdf
 python3.12 -m pip install huggingface-hub
 # Reinstall Pillow from source so it picks up libtiff and lcms2 just installed above
 python3.12 -m pip install --no-binary pillow --force-reinstall pillow
