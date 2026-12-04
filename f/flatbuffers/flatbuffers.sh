@@ -22,17 +22,24 @@ NOARCH="true"
 # =============================================================================
 # REQUIRED: Dependencies
 # =============================================================================
-RH_DEP_PKGS="cmake gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc-gfortran git make openssl-devel python3-devel python3-pip wget"
+RH_DEP_PKGS="cmake git make python3-devel python3-pip"
 DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
 # =============================================================================
-# Callback : pre_test
-# installing required dependencies
+# CALLBACK: pre_test — patch removed 'imp'/np.bool usage and build flatc for PythonTest.sh
 # =============================================================================
 pre_test() {
-    log_info "using pre_test hook"
+    log_info "Installing numpy<2 (required by flatbuffers python tests)"
     python -m pip install "numpy<2"
+
+    # v2.0.0 uses the 'imp' module (removed in Python 3.12); no-op for newer versions
+    log_info "Patching removed 'imp' module usage for Python 3.12+"
+    sed -i -e '/^import imp$/d' -e "s/imp\.find_module('numpy')/__import__('numpy')/" \
+        python/flatbuffers/compat.py tests/py_test.py
+    # np.bool alias was removed in newer numpy; no-op for newer versions
+    log_info "Patching removed np.bool alias"
+    sed -i 's/dtype=np\.bool)/dtype=np.bool_)/' tests/py_test.py
 
     # Build flatc compiler from source
     log_info "Building flatc compiler..."
@@ -41,12 +48,10 @@ pre_test() {
 }
 
 # =============================================================================
-# Callback : custom_test_command
-# running test cases for flatbuffers
+# CALLBACK: custom_test_command — run upstream tests/PythonTest.sh against the locally built flatc
 # =============================================================================
 custom_test_command() {
-    log_info "using custom_test_command hook"
-    # Run the official test runner script directly, which compiles the schemas and runs the tests
+    log_info "Running upstream tests/PythonTest.sh (compiles schemas and runs python tests)"
     ./tests/PythonTest.sh
 }
 
