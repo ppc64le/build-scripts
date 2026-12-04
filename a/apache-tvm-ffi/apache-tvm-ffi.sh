@@ -25,6 +25,8 @@ RH_DEP_PKGS="git gcc gcc-c++ make cmake ninja-build python3-devel"
 DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
+PROVIDES_ARTIFACT="apache-tvm-ffi"
+
 # =============================================================================
 # CALLBACK: custom_install — build wheel directly, bypassing the sdist step
 # =============================================================================
@@ -52,6 +54,65 @@ pre_test() {
     log_info "Installing test dependencies into test venv"
     python -m pip install --upgrade pip setuptools wheel
     python -m pip install scikit-build-core cmake ninja "cython>=3.0" setuptools-scm numpy pytest
+}
+
+# =============================================================================
+# CALLBACK: post_build — package apache-tvm-ffi artifact (env.sh + wheels/) for consumers
+# =============================================================================
+post_build() {
+    log_info "Packaging apache-tvm-ffi artifact..."
+
+    local ARTIFACT_DIR
+    ARTIFACT_DIR="$(artifact_dir "apache-tvm-ffi" "${PACKAGE_VERSION}")"
+
+    local wheel_file
+    wheel_file=$(ls wheelhouse/*.whl 2>/dev/null | head -1)
+    if [[ -z "${wheel_file}" ]]; then
+        wheel_file=$(ls "${OUTPUT_DIR:-/tmp}/artifacts"/apache_tvm_ffi-*.whl 2>/dev/null | head -1)
+    fi
+    if [[ -z "${wheel_file}" ]]; then
+        wheel_file=$(ls dist/apache_tvm_ffi-*.whl 2>/dev/null | head -1)
+    fi
+    if [[ -z "${wheel_file}" ]]; then
+        wheel_file=$(ls dist/*.whl 2>/dev/null | head -1)
+    fi
+
+    if [[ -z "${wheel_file}" ]]; then
+        log_warn "No apache-tvm-ffi wheel found — artifact will not be created"
+    else
+        local python_version
+        python_version=$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+
+        log_info "Packaging apache-tvm-ffi artifact to ${ARTIFACT_DIR} for Python ${python_version}..."
+        mkdir -p "${ARTIFACT_DIR}"
+
+        local site_packages="${ARTIFACT_DIR}/lib/python${python_version}/site-packages"
+        mkdir -p "${site_packages}"
+        python -m pip install --target="${site_packages}" --no-deps "${wheel_file}"
+
+        mkdir -p "${ARTIFACT_DIR}/wheels"
+        cp "${wheel_file}" "${ARTIFACT_DIR}/wheels/"
+
+        if [[ -f "LICENSE.txt" ]]; then
+            cp LICENSE.txt "${ARTIFACT_DIR}/LICENSE"
+        elif [[ -f "LICENSE" ]]; then
+            cp LICENSE "${ARTIFACT_DIR}/LICENSE"
+        fi
+
+        cat > "${ARTIFACT_DIR}/env.sh" << 'EOF'
+# apache-tvm-ffi environment
+export APACHE_TVM_FFI_PREFIX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_tvm_ffi_python_version="$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" 2>/dev/null || python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")"
+export PYTHONPATH="${APACHE_TVM_FFI_PREFIX}/lib/python${_tvm_ffi_python_version}/site-packages:${PYTHONPATH:-}"
+unset _tvm_ffi_python_version
+EOF
+
+        generate_artifact_manifest "${ARTIFACT_DIR}" \
+            "apache-tvm-ffi" "${PACKAGE_VERSION}" \
+            "${PACKAGE_URL}" "${LICENSE_SPDX:-Apache-2.0}"
+
+        log_info "apache-tvm-ffi artifact created at ${ARTIFACT_DIR} for Python ${python_version}"
+    fi
 }
 
 # =============================================================================
