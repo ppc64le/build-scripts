@@ -1,7 +1,6 @@
 {
   "maintainer": "meetj15",
   "package_name": "pywt",
-  "wheel_name": "pywavelets",
   "github_url": "https://github.com/PyWavelets/pywt",
   "version": "v1.8.0",
   "wheel_build": true,
@@ -13,10 +12,13 @@
   "validate_build_script": true,
   "use_non_root_user": "false",
   "v2-enabled": true,
-  "v1.4.1": {
-    "build_script": "pywt.sh"
-  },
+  "build_deps": [
+    "numpy:v2.3.5"
+  ],
   "*": {
+    "build_deps": [
+      "numpy:v2.3.5"
+    ],
     "build_script": "pywt.sh"
   }
 }

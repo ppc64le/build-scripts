@@ -1,18 +1,12 @@
 #!/bin/bash -e
 # -----------------------------------------------------------------------------
 # Package       : sentencepiece
-# Version       : 0.2.1
+# Version       : v0.2.1
 # Source repo   : https://github.com/google/sentencepiece
-# Tested on     : UBI 9.6
+# Tested on     : UBI:9.6
 # Language      : Python
 # Script License: Apache License, Version 2 or later
-# Maintainer    : Build Scripts Team <build-scripts @ibm.com>
-#
-# Notes:
-#   - Tier 0 artifact (no artifact dependencies)
-#   - C++ library with Python bindings
-#   - Uses bundled protobuf (no external protobuf needed)
-#   - Requires cmake build of C++ core before Python install
+# Maintainer    : Build Scripts Team <build-scripts@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,21 +15,22 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # REQUIRED: Package metadata
 # =============================================================================
 PACKAGE_NAME="sentencepiece"
-PACKAGE_VERSION="${1:-0.2.1}"
+PACKAGE_VERSION="${1:-v0.2.1}"
 PACKAGE_URL="https://github.com/google/sentencepiece"
 
 # =============================================================================
-# Artifact Declaration (Tier 0 - no artifact dependencies)
+# Artifact Declaration
 # =============================================================================
 PROVIDES_ARTIFACT="sentencepiece"
+BUILD_DEPS=${BUILD_DEPS:-"numpy:v2.2.5"}
 BUILD_WHEEL="true"
 
 # =============================================================================
 # REQUIRED: Dependencies
 # =============================================================================
-RH_DEP_PKGS="git gcc gcc-c++ cmake make zlib-devel openssl-devel bzip2-devel libffi-devel python3 python3-devel python3-pip pkg-config gcc-toolset-13-libatomic-devel"
-DEB_DEP_PKGS="git gcc g++ cmake make zlib1g-dev libssl-dev libbz2-dev libffi-dev python3-dev python3-pip pkg-config"
-SLES_DEP_PKGS="git gcc gcc-c++ cmake make zlib-devel libopenssl-devel libbz2-devel libffi-devel python3-devel python3-pip pkg-config"
+RH_DEP_PKGS="git cmake make zlib-devel openssl-devel bzip2-devel libffi-devel python3 python3-devel python3-pip pkg-config gcc-toolset-13-libatomic-devel"
+DEB_DEP_PKGS=""
+SLES_DEP_PKGS=""
 
 # =============================================================================
 # Build Configuration
@@ -43,7 +38,7 @@ SLES_DEP_PKGS="git gcc gcc-c++ cmake make zlib-devel libopenssl-devel libbz2-dev
 LICENSE_SPDX="Apache-2.0"
 
 # =============================================================================
-# custom_install: Build C++ library and Python bindings
+# CALLBACK: custom_install — build the C++ core with cmake, then the Python bindings wheel
 # =============================================================================
 custom_install() {
     local ARTIFACT_DIR
@@ -51,66 +46,73 @@ custom_install() {
 
     if [[ -f "${ARTIFACT_DIR}/env.sh" ]]; then
         log_info "Artifact already exists at ${ARTIFACT_DIR}"
-        return 0
-    fi
+    else
+        log_info "Building sentencepiece C++ library"
 
-    log_info "Building sentencepiece C++ library..."
+        mkdir -p build
 
-    mkdir -p build
+        # SPM_ENABLE_TCMALLOC=OFF: avoid gperftools dependency
+        # SPM_USE_BUILTIN_PROTOBUF=ON: use bundled protobuf
+        cmake -S . -B build \
+            -DCMAKE_INSTALL_PREFIX="${ARTIFACT_DIR}" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DSPM_BUILD_TEST=OFF \
+            -DSPM_ENABLE_TCMALLOC=OFF \
+            -DSPM_USE_BUILTIN_PROTOBUF=ON
 
-    # Configure with cmake
-    # SPM_ENABLE_TCMALLOC=OFF: avoid gperftools dependency
-    # SPM_USE_BUILTIN_PROTOBUF=ON: use bundled protobuf
-    cmake -S . -B build \
-        -DCMAKE_INSTALL_PREFIX="${ARTIFACT_DIR}" \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DSPM_BUILD_TEST=OFF \
-        -DSPM_ENABLE_TCMALLOC=OFF \
-        -DSPM_USE_BUILTIN_PROTOBUF=ON
+        cmake --build build -j"$(nproc)"
+        cmake --install build
 
-    cmake --build build -j"$(nproc)"
-    cmake --install build
+        mkdir -p "${ARTIFACT_DIR}"
 
-    mkdir -p "${ARTIFACT_DIR}"
+        export PATH="${ARTIFACT_DIR}/bin:${PATH}"
+        export LD_LIBRARY_PATH="${ARTIFACT_DIR}/lib:${LD_LIBRARY_PATH:-}"
+        export PKG_CONFIG_PATH="${ARTIFACT_DIR}/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 
-    # Set up environment for Python binding build
-    export PATH="${ARTIFACT_DIR}/bin:${PATH}"
-    export LD_LIBRARY_PATH="${ARTIFACT_DIR}/lib:${LD_LIBRARY_PATH:-}"
-    export PKG_CONFIG_PATH="${ARTIFACT_DIR}/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+        # pybind11 is required by python/setup.py and --no-build-isolation skips build deps
+        log_info "Installing pybind11 for the Python bindings build"
+        python -m pip install pybind11
 
-    log_info "Building Python bindings..."
-    
-    python -m pip install --upgrade pip setuptools wheel
-    python -m pip wheel ./python --no-build-isolation --no-deps -w dist/
-    python -m pip install dist/sentencepiece-*.whl
+        log_info "Building and installing the Python bindings wheel"
+        python -m pip wheel ./python --no-build-isolation --no-deps -w dist/
+        python -m pip install dist/sentencepiece-*.whl
 
-    # Generate env.sh
-    _generate_env_sh "${ARTIFACT_DIR}" "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}"
+        _generate_env_sh "${ARTIFACT_DIR}" "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}"
 
-    # Append sentencepiece-specific extras
-    cat >> "${ARTIFACT_DIR}/env.sh" << EOF
+        cat >> "${ARTIFACT_DIR}/env.sh" << EOF
 
 export CMAKE_PREFIX_PATH="${ARTIFACT_DIR}:\${CMAKE_PREFIX_PATH:-}"
 EOF
 
+        generate_artifact_manifest "${ARTIFACT_DIR}" \
+            "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}" \
+            "${PACKAGE_URL}" "${LICENSE_SPDX}"
 
-    # Generate manifest
-    generate_artifact_manifest "${ARTIFACT_DIR}" \
-        "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}" \
-        "${PACKAGE_URL}" "${LICENSE_SPDX}"
-
-    log_info "sentencepiece installed to ${ARTIFACT_DIR}"
+        log_info "sentencepiece installed to ${ARTIFACT_DIR}"
+    fi
 }
 
 # =============================================================================
-# custom_test_command: Run upstream sentencepiece tests
+# CALLBACK: custom_test_command — run upstream tests from python/ against the wheel already installed by the template
 # =============================================================================
-custom_test_command() {
+# Subshell keeps the template's cwd at the repo root, so the later wheel build still finds .venv-build
+custom_test_command() (
     cd python
-    python -m pip install pytest
-    python -m pip install . --no-build-isolation
+    # Do not "pip install ." here: it recompiles abseil + sentencepiece (1800s container timeouts)
+    log_info "Installing test dependencies (protobuf is needed by the >=0.2.2 tests)"
+    python -m pip install protobuf
+    # numpy comes from the BUILD_DEPS artifact; building it from source on ppc64le exceeds the container timeout
+    python -c "import numpy; print('NumPy artifact:', numpy.__version__, numpy.__file__)" \
+        || log_warn "numpy not importable; numpy tests will be skipped"
+    log_info "Running upstream sentencepiece tests"
     python -m pytest --import-mode=importlib -o "addopts=" --disable-warnings -v test
-    python -c "import sentencepiece; sp = sentencepiece.SentencePieceProcessor(); print('sentencepiece import OK')"
+)
+
+# =============================================================================
+# CALLBACK: pre_wheel — enter python/, where setup.py lives, before the template builds the wheel
+# =============================================================================
+pre_wheel() {
+    cd python
 }
 
 # =============================================================================

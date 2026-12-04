@@ -1,0 +1,19 @@
+{
+  "maintainer": "Stuti-Wali",
+  "package_name": "python-zstd",
+  "language": "Python",
+  "github_url": "https://github.com/sergey-dryabzhinsky/python-zstd",
+  "version": "v1.5.7.3",
+  "v2-enabled": true,
+  "wheel_build": true,
+  "resource_class": "light",
+  "default_branch": "master",
+  "build_script": "python-zstd.sh",
+  "package_dir": "p/python-zstd",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "python-zstd.sh"
+  }
+}
