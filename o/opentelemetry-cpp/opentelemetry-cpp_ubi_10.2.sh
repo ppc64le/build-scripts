@@ -123,6 +123,8 @@ if ! (cmake -S . -B build \
         -DCMAKE_INSTALL_LIBDIR=lib64 \
         -DCMAKE_INSTALL_RPATH='$ORIGIN' \
         -DBUILD_SHARED_LIBS=ON \
+        -DWITH_STL=CXX17 \
+        -DOPENTELEMETRY_ABI_VERSION_NO=2 \
         -DBUILD_TESTING=ON \
       && cmake --build build -j"$(nproc)" \
       && cmake --install build); then
