@@ -8,7 +8,7 @@
 # Language      : C++
 # Ci-Check      : True
 # Script License: Apache License, Version 2 or later
-# Maintainer    : Prachi Gaonkar <prachi.gaonkar@ibm.com>
+# Maintainer    : Pratik Tonage <Pratik.Tonage@ibm.com>
 #
 # Disclaimer: This script has been tested in root mode on the given
 # ==========  platform using the mentioned version of the package.
@@ -26,12 +26,6 @@ PACKAGE_VERSION=${1:-1.11.833}
 PACKAGE_TAG=${PACKAGE_VERSION#v}
 WORKING_DIR=$(pwd)
 OS_NAME=$(grep ^PRETTY_NAME /etc/os-release | cut -d= -f2)
-
-# Upstream builds all ~430 service clients by default, which takes approx. 1hr to build. This is a
-# placeholder subset: As per the package's consumers requirement we can use/set which services they need.
-# Override with AWS_SDK_BUILD_ONLY="s3;dynamodb;..." (semicolon separated); "core" is
-# always built and listed services pull in their dependencies. Set it to "" to build everything.
-# SDK_BUILD_ONLY="${AWS_SDK_BUILD_ONLY-core;s3;dynamodb;sqs;sts}" (-DBUILD_ONLY="${SDK_BUILD_ONLY}")
 
 # Optional gtest filter for the core unit tests (e.g. to skip tests that need network).
 CORE_TEST_FILTER="${AWS_SDK_CORE_TEST_FILTER:-}"
@@ -82,6 +76,12 @@ SOURCE_DIR=$(pwd)
 
 INSTALL_PREFIX="${SOURCE_DIR}/local/install_stage"
 mkdir -p "${INSTALL_PREFIX}"
+
+# Upstream builds all ~430 service clients by default, which takes approx. 1hr to build. This is a
+# placeholder subset: As per the package's consumers requirement we can use/set which services they need.
+# Override with AWS_SDK_BUILD_ONLY="s3;dynamodb;..." (semicolon separated); "core" is
+# always built and listed services pull in their dependencies. Set it to "" to build everything.
+# SDK_BUILD_ONLY="${AWS_SDK_BUILD_ONLY-core;s3;dynamodb;sqs;sts}" (-DBUILD_ONLY="${SDK_BUILD_ONLY}")
 
 # Configure, build and install.
 if ! (cmake -S . -B build \
