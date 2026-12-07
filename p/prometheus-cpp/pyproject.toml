@@ -1,0 +1,36 @@
+[build-system]
+requires = [
+    "setuptools",
+    "wheel",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prometheus-cpp"
+version = "{PACKAGE_VERSION}"
+description = "prometheus-cpp native shared libraries for ppc64le packaging"
+classifiers = [
+  "Programming Language :: C++",
+  "License :: OSI Approved :: MIT License",
+]
+
+[project.urls]
+Homepage = "https://github.com/jupp0r/prometheus-cpp"
+Source = "https://github.com/jupp0r/prometheus-cpp"
+
+# Find package files in local folder
+[tool.setuptools.packages.find]
+namespaces = true
+where = ["local"]
+
+# Package data: shared libs
+[tool.setuptools.package-data]
+"prometheus_cpp" = [
+    "lib/libprometheus-cpp-core*",
+    "lib/libprometheus-cpp-pull*",
+    "lib/libprometheus-cpp-push*",
+]
+
+[tool.bdist_wheel]
+plat-name = "linux_ppc64le"
+universal = false
