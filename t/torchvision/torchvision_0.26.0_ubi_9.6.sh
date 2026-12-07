@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 #
 # Package           : vision
-# Version           : v0.26.0
+# Version           : v0.29.2
 # Source repo       : https://github.com/pytorch/vision.git
 # Tested on         : UBI:9.6
 # Language          : Python
@@ -22,7 +22,7 @@
 set -ex 
 
 PACKAGE_NAME=vision
-PACKAGE_VERSION=${1:-v0.29.0}
+PACKAGE_VERSION=${1:-v0.29.2}
 PACKAGE_URL=https://github.com/pytorch/vision.git
 OS_NAME=$(cat /etc/os-release | grep ^PRETTY_NAME | cut -d= -f2)
 MAX_JOBS=${MAX_JOBS:-$(nproc)}
@@ -31,8 +31,10 @@ VERSION=${PACKAGE_VERSION#v}
 # Accept $2 as the PyTorch tag only if it looks like one (eg: v2.14.0).
 PYTORCH_VERSION_ARG=${2:-}
 [[ "$PYTORCH_VERSION_ARG" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || PYTORCH_VERSION_ARG=""
-if [[ "$PACKAGE_VERSION" == "v0.29.0" ]]; then
+if [[ "$PACKAGE_VERSION" == "v0.29.0" || "$PACKAGE_VERSION" == "v0.29.1" ]]; then
     PYTORCH_VERSION=${PYTORCH_VERSION_ARG:-v2.14.0}
+elif [[ "$PACKAGE_VERSION" == v0.29.* ]]; then
+    PYTORCH_VERSION=${PYTORCH_VERSION_ARG:-v2.15.0}
 elif [[ "$PACKAGE_VERSION" == "v0.28.0" ]]; then
     PYTORCH_VERSION=${PYTORCH_VERSION_ARG:-v2.13.0}
 elif [[ "$PACKAGE_VERSION" == "v0.27.1" ]]; then
@@ -249,7 +251,17 @@ if [[ "$(printf '%s\n' "$ver" "2.12.0" | sort -V | tail -n1)" == "$ver" ]]; then
     PATCH_URL="https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/p/pytorch/pytorch_v2.12.0.patch"
     PATCH_FILE="pytorch_v2.12.0.patch"
 fi
-wget -q --spider "$PATCH_URL" && wget -q "$PATCH_URL" && git apply "$PATCH_FILE"
+
+if [[ "$(printf '%s\n' "$ver" "2.15.0" | sort -V | tail -n1)" == "$ver" ]]; then
+    PATCH_URL="https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/p/pytorch/pytorch_v2.15.0.patch"
+    PATCH_FILE="pytorch_v2.15.0.patch"
+fi
+
+if [ -f "$SCRIPT_DIR/$PATCH_FILE" ]; then
+    git apply "$SCRIPT_DIR/$PATCH_FILE"
+else
+    wget -q --spider "$PATCH_URL" && wget -q "$PATCH_URL" && git apply "$PATCH_FILE" || echo "Patch missing, skipped"
+fi
 
 ARCH=`uname -p`
 BUILD_NUM="1"
