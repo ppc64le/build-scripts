@@ -70,34 +70,24 @@ echo "==========================================="
 # Install system build dependencies
 # ---------------------------------------------------------------------------
 
-# Python packages must appear first (wrapper script requirement).
-# Notes on unavailable packages:
-#   libdrm       - not in UBI 10 repo; built from source below
-#   jsoncpp-devel - not in any RHEL 10 / EPEL 10 repo; built from source below
-#   boost-devel  - not needed: boost is not linked by the transfer engine when
-#                  store/etcd/redis components are disabled
-#   protobuf-devel - not in RHEL 10; only needed for USE_ETCD_LEGACY (disabled)
-#   liburing-devel - only needed for USE_TENT (disabled)
+# Notes on unavailable packages (built from source further below):
+#   libdrm         - not in UBI 10 repo
+#   jsoncpp-devel  - not in any RHEL 10 / EPEL 10 repo
+#   glog-devel, gflags-devel, yaml-cpp-devel, numactl-devel
+#                  - not in the base UBI 10 repos but required by the
+#                    Mooncake CMake build (FindGLOG, find_package(gflags),
+#                    find_package(yaml-cpp), <numa.h>)
 yum install -y python3.12 python3.12-devel python3.12-pip \
     gcc-toolset-15 gcc-toolset-15-gcc gcc-toolset-15-gcc-c++ \
     git make wget cmake ninja-build \
     rdma-core-devel \
-    glog-devel \
-    gflags-devel \
-    libunwind-devel \
-    numactl-devel \
     openssl-devel \
-    yaml-cpp-devel \
     libcurl-devel \
-    hiredis-devel \
-    jemalloc-devel \
-    msgpack-devel \
     libzstd-devel \
     pkgconf-pkg-config \
     elfutils-libelf-devel \
-    patchelf \
-    xxhash-devel \
-    libbsd-devel \
+    perl \
+    autoconf automake libtool \
     meson
 
 # Configure GCC Toolset 15
@@ -129,6 +119,7 @@ echo "Building libdrm ${LIBDRM_VERSION} from source"
 if [ -d "${CURRENT_DIR}/drm" ]; then
     echo "drm directory already exists, reusing."
     cd "${CURRENT_DIR}/drm"
+    git fetch --tags origin || true
     git checkout "$LIBDRM_VERSION"
 else
     if ! git clone --branch "$LIBDRM_VERSION" --depth 1 "$LIBDRM_URL" "${CURRENT_DIR}/drm"; then
@@ -172,6 +163,7 @@ echo "Building jsoncpp ${JSONCPP_VERSION} from source"
 if [ -d "${CURRENT_DIR}/jsoncpp" ]; then
     echo "jsoncpp directory already exists, reusing."
     cd "${CURRENT_DIR}/jsoncpp"
+    git fetch --tags origin || true
     git checkout "$JSONCPP_VERSION"
 else
     if ! git clone --branch "$JSONCPP_VERSION" --depth 1 "$JSONCPP_URL" "${CURRENT_DIR}/jsoncpp"; then
@@ -193,6 +185,85 @@ cmake --install build
 echo "jsoncpp installed: $(pkg-config --modversion jsoncpp)"
 
 cd "${CURRENT_DIR}"
+
+# ---------------------------------------------------------------------------
+# Build gflags, glog, yaml-cpp and numactl from source
+# None of these -devel packages are available in the base UBI 10 repos, but
+# the Mooncake CMake build requires all of them:
+#   gflags    - find_package(gflags REQUIRED); linked into transfer_engine
+#   glog      - FindGLOG.cmake; used by nearly every source file
+#   yaml-cpp  - find_package(yaml-cpp REQUIRED); linked into mooncake_common
+#   numactl   - <numa.h> in transfer-engine common.h; linked as -lnuma
+# All are installed into /usr/local (already on PKG_CONFIG_PATH and
+# LD_LIBRARY_PATH above; /usr/local is on CMake's default prefix search path).
+# gflags must be built before glog so glog can link against it.
+# ---------------------------------------------------------------------------
+GFLAGS_VERSION=${GFLAGS_VERSION:-"v2.2.2"}
+GLOG_VERSION=${GLOG_VERSION:-"v0.7.1"}
+YAMLCPP_VERSION=${YAMLCPP_VERSION:-"yaml-cpp-0.9.0"}
+NUMACTL_VERSION=${NUMACTL_VERSION:-"v2.0.18"}
+
+# clone_dep <dir-name> <tag> <git-url>: shallow-clone (or reuse) into CURRENT_DIR
+clone_dep() {
+    local name=$1 version=$2 url=$3
+    echo "Fetching ${name} ${version}"
+    if [ -d "${CURRENT_DIR}/${name}" ]; then
+        echo "${name} directory already exists, reusing."
+        cd "${CURRENT_DIR}/${name}"
+        git fetch --tags origin || git fetch origin "$version" || true
+        git checkout "$version"
+    else
+        if ! git clone --branch "$version" --depth 1 "$url" "${CURRENT_DIR}/${name}"; then
+            echo "ERROR: Failed to clone ${name} ${version}"
+            exit 1
+        fi
+        cd "${CURRENT_DIR}/${name}"
+    fi
+}
+
+# build_cmake_dep <extra cmake args...>: configure/build/install the current dir.
+# CMAKE_POLICY_VERSION_MINIMUM lets older projects (gflags 2.2.2) configure
+# with CMake 4.x.
+build_cmake_dep() {
+    rm -rf build
+    cmake -S . -B build \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr/local \
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DBUILD_SHARED_LIBS=ON \
+        "$@"
+    cmake --build build --parallel "$(nproc)"
+    cmake --install build
+}
+
+# gflags
+clone_dep gflags "$GFLAGS_VERSION" https://github.com/gflags/gflags.git
+build_cmake_dep -DBUILD_TESTING=OFF
+cd "${CURRENT_DIR}"
+
+# glog (libunwind is not available; glog falls back to its built-in unwinder)
+clone_dep glog "$GLOG_VERSION" https://github.com/google/glog.git
+build_cmake_dep -DWITH_GFLAGS=ON -DWITH_UNWIND=OFF -DBUILD_TESTING=OFF
+cd "${CURRENT_DIR}"
+
+# yaml-cpp
+clone_dep yaml-cpp "$YAMLCPP_VERSION" https://github.com/jbeder/yaml-cpp.git
+build_cmake_dep -DYAML_BUILD_SHARED_LIBS=ON -DYAML_CPP_BUILD_TESTS=OFF \
+    -DYAML_CPP_BUILD_TOOLS=OFF -DYAML_CPP_BUILD_CONTRIB=OFF
+cd "${CURRENT_DIR}"
+
+# numactl (autotools)
+clone_dep numactl "$NUMACTL_VERSION" https://github.com/numactl/numactl.git
+./autogen.sh
+./configure --prefix=/usr/local --libdir=/usr/local/lib64 --disable-static
+make -j"$(nproc)"
+make install
+cd "${CURRENT_DIR}"
+
+echo "gflags/glog/yaml-cpp/numactl installed into /usr/local"
+ls /usr/local/include/gflags/gflags.h /usr/local/include/glog/logging.h \
+   /usr/local/include/yaml-cpp/yaml.h /usr/local/include/numa.h
 
 # ---------------------------------------------------------------------------
 # MODE: rpms — install ROCm from a provided RPM repository
