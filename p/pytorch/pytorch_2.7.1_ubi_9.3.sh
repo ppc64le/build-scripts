@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 #
 # Package          : pytorch
-# Version          : v2.7.1
+# Version          : v2.15.0
 # Source repo      : https://github.com/pytorch/pytorch.git
 # Tested on        : UBI:9.3
 # Language         : Python
@@ -22,7 +22,7 @@ set -e
 # Variables
 PACKAGE_NAME=pytorch
 PACKAGE_URL=https://github.com/pytorch/pytorch.git
-PACKAGE_VERSION=${1:-v2.7.1}
+PACKAGE_VERSION=${1:-v2.15.0}
 SCRIPT_DIR=$(pwd)
 
 yum install -y git make wget python3.12 python3.12-devel python3.12-pip pkgconfig atlas
@@ -177,8 +177,16 @@ if [[ "$(printf '%s\n' "$ver" "2.12.0" | sort -V | tail -n1)" == "$ver" ]]; then
     PATCH_FILE="pytorch_v2.12.0.patch"
 fi
 
-wget -q --spider "$PATCH_URL" && wget -q "$PATCH_URL" && git apply "$PATCH_FILE" || echo "Patch missing, skipped"
+if [[ "$(printf '%s\n' "$ver" "2.15.0" | sort -V | tail -n1)" == "$ver" ]]; then
+    PATCH_URL="https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/p/pytorch/pytorch_v2.15.0.patch"
+    PATCH_FILE="pytorch_v2.15.0.patch"
+fi
 
+if [ -f "$SCRIPT_DIR/$PATCH_FILE" ]; then
+    git apply "$SCRIPT_DIR/$PATCH_FILE"
+else
+    wget -q --spider "$PATCH_URL" && wget -q "$PATCH_URL" && git apply "$PATCH_FILE" || echo "Patch missing, skipped"
+fi
 
 # -------------------- ENV --------------------
 ARCH=`uname -p`
@@ -205,12 +213,13 @@ export CFLAGS="${CFLAGS} -fplt"
 export BLAS=OpenBLAS
 export USE_FBGEMM=0
 export USE_SYSTEM_NCCL=1
-export USE_MKLDNN=0
+export USE_MKLDNN=1
 export USE_NNPACK=0
 export USE_QNNPACK=0
 export USE_XNNPACK=0
 export USE_PYTORCH_QNNPACK=0
 export TH_BINARY_BUILD=1
+export BUILD_TEST=0
 export USE_LMDB=1
 export USE_LEVELDB=1
 export USE_NINJA=0
@@ -229,6 +238,9 @@ export Protobuf_LIBRARIES=${LIBPROTO_INSTALL}/lib64
 export Protobuf_LIBRARY=${LIBPROTO_INSTALL}/lib64/libprotobuf.so
 export Protobuf_LITE_LIBRARY=${LIBPROTO_INSTALL}/lib64/libprotobuf-lite.so
 export Protobuf_PROTOC_EXECUTABLE=${LIBPROTO_INSTALL}/bin/protoc
+export CMAKE_PREFIX_PATH="${LIBPROTO_INSTALL}:${CMAKE_PREFIX_PATH}"
+export CMAKE_ARGS="${CMAKE_ARGS} -DProtobuf_ROOT=${LIBPROTO_INSTALL} -DProtobuf_DIR=${LIBPROTO_INSTALL}/lib64/cmake/protobuf -Dabsl_DIR=${LIBPROTO_INSTALL}/lib64/cmake/absl -DProtobuf_INCLUDE_DIR=${LIBPROTO_INSTALL}/include -DProtobuf_LIBRARY=${LIBPROTO_INSTALL}/lib64/libprotobuf.so -DProtobuf_LITE_LIBRARY=${LIBPROTO_INSTALL}/lib64/libprotobuf-lite.so -DProtobuf_PROTOC_EXECUTABLE=${LIBPROTO_INSTALL}/bin/protoc"
+
 export PATH="/protobuf/local/libprotobuf/bin/protoc:${PATH}"
 export LD_LIBRARY_PATH="/protobuf/local/libprotobuf/lib64:${LD_LIBRARY_PATH}"
 export LD_LIBRARY_PATH="/protobuf/third_party/abseil-cpp/local/abseilcpp/lib:${LD_LIBRARY_PATH}"
@@ -241,6 +253,28 @@ echo "required env variables got set"
 
 sed -i "s/cmake/cmake==3.*/g" requirements.txt
 python3.12 -m pip install -r requirements.txt
+
+# -------------------- Protobuf preflight --------------------
+# Fail fast (seconds) if CMake cannot resolve the custom protobuf. Otherwise
+# PyTorch silently falls back to its bundled protobuf and the failure only
+# shows up after the multi-hour build, as an import error.
+PREFLIGHT_DIR=$(mktemp -d)
+cat > ${PREFLIGHT_DIR}/CMakeLists.txt <<'EOF'
+cmake_minimum_required(VERSION 3.18)
+project(protobuf_preflight LANGUAGES CXX)
+find_package(Protobuf CONFIG REQUIRED)
+if(NOT TARGET protobuf::libprotobuf OR NOT TARGET protobuf::protoc)
+  message(FATAL_ERROR "protobuf::libprotobuf or protobuf::protoc target missing")
+endif()
+message(STATUS "Preflight Protobuf_VERSION: ${Protobuf_VERSION}")
+EOF
+if ! (cmake -S ${PREFLIGHT_DIR} -B ${PREFLIGHT_DIR}/build ${CMAKE_ARGS}); then
+    echo "CMake cannot find custom protobuf at ${LIBPROTO_INSTALL}"
+    echo "$PACKAGE_URL $PACKAGE_NAME"
+    echo "$PACKAGE_NAME  |  $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail |  Protobuf_Preflight_Fails"
+    exit 1
+fi
+rm -rf ${PREFLIGHT_DIR}
 
 # -------------------- Build --------------------
 if ! (MAX_JOBS=$(nproc) python3.12 setup.py install); then
@@ -255,6 +289,19 @@ echo " Basic Import test for torch"
 cd $SCRIPT_DIR
 
 export LD_LIBRARY_PATH="${OpenBLASInstallPATH}/lib:${LD_LIBRARY_PATH}"
+
+# Make the custom protobuf (and abseil) shared libraries visible to the loader.
+# libtorch links against libprotobuf.so.<soname>, which lives in the install
+# prefix of the protobuf built above, not in a default system library path.
+export LD_LIBRARY_PATH="${LIBPROTO_INSTALL}/lib64:${LIBPROTO_INSTALL}/lib:${LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="${SCRIPT_DIR}/abseil-cpp/abseilcpp/lib:${LD_LIBRARY_PATH}"
+# Also add any other directory that actually holds a libprotobuf shared object
+# (e.g. a build-tree copy), so the import does not depend on the install layout.
+for protobuf_lib_dir in $(find "${SCRIPT_DIR}/protobuf" "${SCRIPT_DIR}/pytorch/build" \
+        -name 'libprotobuf.so*' \( -type f -o -type l \) -printf '%h\n' 2>/dev/null | sort -u); do
+    export LD_LIBRARY_PATH="${protobuf_lib_dir}:${LD_LIBRARY_PATH}"
+done
+echo "LD_LIBRARY_PATH for import test: ${LD_LIBRARY_PATH}"
 
 if ! (python3.12 -c "import torch;"); then
      echo "--------------------$PACKAGE_NAME:Install_success_but_test_fails---------------------"
