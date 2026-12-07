@@ -1,0 +1,33 @@
+diff --git a/py/runai_model_streamer_s3/runai_model_streamer_s3/files/tests/test_files.py b/py/runai_model_streamer_s3/runai_model_streamer_s3/files/tests/test_files.py
+index eb8ba87..d65d0e5 100644
+--- a/py/runai_model_streamer_s3/runai_model_streamer_s3/files/tests/test_files.py
++++ b/py/runai_model_streamer_s3/runai_model_streamer_s3/files/tests/test_files.py
+@@ -9,23 +9,23 @@ import runai_model_streamer_s3.files.files as files
+ 
+ class TestFiles(unittest.TestCase):
+     def test_filter_allow(self):
+-        res = files._filter_ignore(
++        res = files._filter_allow(
+             ["test_file1.txt1", "test_file2.txt2", "test_file3.txt3"],
+-            allow_pattern=["*.txt2"]
++            ["*.txt2"]
+         )
+         self.assertEqual(res, ["test_file2.txt2"])
+ 
+     def test_filter_allow_full_path(self):
+-        res = files._filter_ignore(
++        res = files._filter_allow(
+             ["test_file1.txt1", "dir/test_file2.txt2", "test_file3.txt3"],
+-            allow_pattern=["*.txt2"]
++            ["*.txt2"]
+         )
+         self.assertEqual(res, ["dir/test_file2.txt2"])
+ 
+     def test_filter_ignore(self):
+         res = files._filter_ignore(
+             ["test_file1.txt1", "test_file2.txt2", "test_file3.txt3"],
+-            ignore_pattern=["*.txt2"]
++            ["*.txt2"]
+         )
+         self.assertEqual(res, ["test_file1.txt1", "test_file3.txt3"])
+ 
