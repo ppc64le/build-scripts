@@ -1,0 +1,29 @@
+diff --git a/py/Makefile b/py/Makefile
+index 9154856..90fee37 100644
+--- a/py/Makefile
++++ b/py/Makefile
+@@ -1,22 +1,13 @@
+-.PHONY: build test clean
++.PHONY: build test clean install
+ 
+ build:
+-	make -C runai_model_streamer build
+-	make -C runai_model_streamer_gcs build
+ 	make -C runai_model_streamer_s3 build
+-	make -C runai_model_streamer_azure build
+ 
+ test:
+-	make -C runai_model_streamer test
++	make -C runai_model_streamer_s3 test
+ 
+ clean:
+-	make -C runai_model_streamer clean
+-	make -C runai_model_streamer_gcs clean
+ 	make -C runai_model_streamer_s3 clean
+-	make -C runai_model_streamer_azure clean
+ 
+ install:
+-	make -C runai_model_streamer install
+-	make -C runai_model_streamer_gcs install
+ 	make -C runai_model_streamer_s3 install
+-	make -C runai_model_streamer_azure install
