@@ -21,9 +21,18 @@
 set -e
 
 PACKAGE_NAME=opencv-python-headless
-PACKAGE_VERSION=${1:-93}
-# The git tag is the last dot-separated component: 5.0.0.93 → 93, 93 → 93
-GIT_TAG=${1:-93}
+BUILD_VERSION=${1:-93}
+
+case "$BUILD_VERSION" in
+    93) PACKAGE_VERSION="5.0.0.93" ;;
+    95) PACKAGE_VERSION="5.1.0.95" ;;
+    *) echo "Unsupported BUILD_VERSION: $BUILD_VERSION"; exit 1 ;;
+esac
+
+GIT_TAG="$BUILD_VERSION"
+# The wrapper sources this script and later passes EXTRA_ARGS to
+# check_wheel_version.py. Wheel version is 5.x.y.<tag>, so give it the full version.
+EXTRA_ARGS="$PACKAGE_VERSION"
 PACKAGE_URL=https://github.com/opencv/opencv-python
 CURRENT_DIR=$(pwd)
 PACKAGE_DIR=opencv-python

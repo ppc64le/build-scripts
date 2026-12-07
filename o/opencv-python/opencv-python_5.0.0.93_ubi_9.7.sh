@@ -22,7 +22,18 @@
 set -e
 
 PACKAGE_NAME=opencv-python
-PACKAGE_VERSION=${1:-93}
+BUILD_VERSION=${1:-93}
+
+case "$BUILD_VERSION" in
+    93) PACKAGE_VERSION="5.0.0.93" ;;
+    95) PACKAGE_VERSION="5.1.0.95" ;;
+    *) echo "Unsupported BUILD_VERSION: $BUILD_VERSION"; exit 1 ;;
+esac
+
+GIT_TAG="$BUILD_VERSION"
+# The wrapper sources this script and later passes EXTRA_ARGS to
+# check_wheel_version.py. Wheel version is 5.x.y.<tag>, so give it the full version.
+EXTRA_ARGS="$PACKAGE_VERSION"
 PACKAGE_URL=https://github.com/opencv/opencv-python
 CURRENT_DIR=$(pwd)
 PACKAGE_DIR=opencv-python
@@ -100,7 +111,7 @@ export PKG_CONFIG_PATH="${OpenBLAS_HOME}/lib/pkgconfig:${PKG_CONFIG_PATH}"
 cd $CURRENT_DIR
 git clone $PACKAGE_URL
 cd $PACKAGE_DIR
-git checkout $PACKAGE_VERSION
+git checkout $GIT_TAG
 git submodule update --init --recursive
 cd opencv
 # TO-DO : change patch file URL to map to build-script dir - PR - https://github.com/ppc64le/build-scripts/pull/8435
