@@ -31,8 +31,10 @@ VERSION=${PACKAGE_VERSION#v}
 # Accept $2 as the PyTorch tag only if it looks like one (eg: v2.14.0).
 PYTORCH_VERSION_ARG=${2:-}
 [[ "$PYTORCH_VERSION_ARG" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || PYTORCH_VERSION_ARG=""
-if [[ "$PACKAGE_VERSION" == v0.29.* ]]; then
+if [[ "$PACKAGE_VERSION" == "v0.29.0" || "$PACKAGE_VERSION" == "v0.29.1" ]]; then
     PYTORCH_VERSION=${PYTORCH_VERSION_ARG:-v2.14.0}
+elif [[ "$PACKAGE_VERSION" == v0.29.* ]]; then
+    PYTORCH_VERSION=${PYTORCH_VERSION_ARG:-v2.15.0}
 elif [[ "$PACKAGE_VERSION" == "v0.28.0" ]]; then
     PYTORCH_VERSION=${PYTORCH_VERSION_ARG:-v2.13.0}
 elif [[ "$PACKAGE_VERSION" == "v0.27.1" ]]; then
