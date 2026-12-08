@@ -86,7 +86,7 @@ python3.12 -m pip install \
   openblas==0.3.33 \
   numpy==${NUMPY_VERSION}
 
-python3.12 -m pip install cython pytest scikit-build build wheel cmake
+python3.12 -m pip install cython pytest "scikit-build<1.0" build wheel cmake
 
 # -----------------------------------------------------------------------------
 # Resolve OpenBLAS paths (installed via devpi)
