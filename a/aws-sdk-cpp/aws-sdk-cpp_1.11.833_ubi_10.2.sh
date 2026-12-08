@@ -4,7 +4,7 @@
     # Package       : aws-sdk-cpp
     # Version       : 1.11.833
     # Source repo   : https://github.com/aws/aws-sdk-cpp
-    # Tested on     : UBI 10.2
+    # Tested on     : UBI:10.2
     # Language      : C++
     # Ci-Check      : True
     # Script License: Apache License, Version 2 or later
