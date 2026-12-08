@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 #
 # Package           : faiss-cpu
-# Version           : 1.9.0.post1
+# Version           : v1.13.2
 # Source repo       : https://github.com/faiss-wheels/faiss-wheels
 # Tested on         : UBI 10.2
 # Language          : C++, Python
@@ -20,7 +20,7 @@
 set -e
 PACKAGE_NAME=faiss-cpu
 PACKAGE_DIR=faiss-wheels
-PACKAGE_VERSION=${1:-1.9.0.post1}
+PACKAGE_VERSION=${1:-v1.13.2}
 PACKAGE_URL=https://github.com/faiss-wheels/faiss-wheels.git
 SOURCE_ROOT="$(cd "$(dirname "$0")" && pwd)"
 
@@ -54,15 +54,22 @@ PY_MAJOR_MINOR=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.v
 git clone --recursive ${PACKAGE_URL}
 cd ${PACKAGE_DIR}
 
+# Checkout the requested release tag
+echo "Checking out tag: ${PACKAGE_VERSION}"
+git checkout "${PACKAGE_VERSION}"
+git submodule update --init --recursive
+
 # Allow the detected Python version in uv's environment filter
 echo -e "\n[tool.uv]\nenvironments = [\"python_version == '3.11' or python_version == '3.12' or python_version == '3.13' or python_version == '3.14'\"]" >> pyproject.toml
 
 # Pin uv to the same Python that is active on this system
 uv python pin ${PY_MAJOR_MINOR}
 
-sed -i "s/.version=.*/version='"$PACKAGE_VERSION"',/" third-party/faiss/faiss/python/setup.py
 export INDEX_URL_DEVPY="https://wheels.developerfirst.ibm.com/ppc64le/linux/+simple"
-sed -i '/^\[project\]/,/^$/ {s/version = "[^"]*"/version = "'"$PACKAGE_VERSION"'"/}' pyproject.toml
+
+echo "Checking package version configuration..."
+grep -n "version" third-party/faiss/faiss/python/setup.py
+grep -n "version" pyproject.toml
 
 uv build --wheel --config-setting wheel.py-api=cp$CP --extra-index-url $INDEX_URL_DEVPY
 
