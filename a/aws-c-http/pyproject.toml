@@ -1,0 +1,42 @@
+[build-system]
+# Minimum requirements for the build system to execute.
+# Do not include sys,subprocess and os as they are default packages
+requires = [
+    "setuptools",
+    "wheel",
+]
+
+# Set build backend to setuptools
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aws-c-http"
+version = "{PACKAGE_VERSION}"
+dependencies = ["aws-c-common", "aws-c-cal", "aws-c-io", "aws-c-compression"]
+description = "AWS C HTTP: C99 implementation of the HTTP/1.1 and HTTP/2 specifications."
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Programming Language :: C",
+  "License :: OSI Approved :: Apache Software License",
+]
+
+[project.urls]
+homepage = "https://github.com/awslabs/aws-c-http"
+upstream = "https://github.com/awslabs/aws-c-http"
+
+# Find package files in local folder — not following standard setuptools directory structure
+[tool.setuptools.packages.find]
+namespaces = true
+where = ["local"]
+
+# Package data: shared libs (aws-c-http plus libs2n), headers, cmake config
+[tool.setuptools.package-data]
+"aws_c_http" = [
+    "lib64/*.so*",
+    "lib64/cmake/**/*",
+    "include/aws/**/*",
+]
+
+[tool.distutils.bdist_wheel]
+plat-name = "linux_ppc64le"   # Explicitly set the platform tag
+universal = false              # Disable universal wheel (forces platform-specific build)
