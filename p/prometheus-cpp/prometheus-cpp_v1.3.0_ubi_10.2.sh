@@ -35,24 +35,8 @@ else
 fi
 
 # Install dependencies
-yum install -y --allowerasing \
-    git \
-    gcc \
-    gcc-c++ \
-    cmake \
-    make \
-    wget \
-    pkg-config \
-    zlib \
-    zlib-devel \
-    libcurl \
-    libcurl-devel \
-    openssl \
-    openssl-devel \
-    python3 \
-    python3-devel \
-    python3-pip \
-    file
+yum install -y --allowerasing git gcc gcc-c++ cmake make wget pkg-config zlib zlib-devel \
+    libcurl libcurl-devel openssl openssl-devel python3 python3-devel python3-pip file
 
 # Apply CPU optimization flags
 export CFLAGS="${CPU_FLAGS}"
@@ -88,6 +72,8 @@ if ! cmake .. \
         -DENABLE_COMPRESSION=ON \
         -DENABLE_TESTING=ON \
         -DGENERATE_PKGCONFIG=ON \
+        -DCMAKE_INSTALL_RPATH="\$ORIGIN" \
+        -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
         -DCMAKE_INSTALL_PREFIX="${WORKING_DIR}/prometheus-cpp-install" \
         -Wno-dev; then
     echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
@@ -101,6 +87,12 @@ fi
 
 cmake --install .
 
+# Also install to system /usr/local and update ldconfig so auditwheel and system tools find the libraries
+cmake --install . --prefix /usr/local
+echo "/usr/local/lib" > /etc/ld.so.conf.d/prometheus-cpp.conf 2>/dev/null || true
+echo "/usr/local/lib64" >> /etc/ld.so.conf.d/prometheus-cpp.conf 2>/dev/null || true
+ldconfig 2>/dev/null || true
+
 cd "$SOURCE_DIR"
 
 # Stage shared libraries for the Python wheel
@@ -109,17 +101,21 @@ LIBDIR=$(find "${WORKING_DIR}/prometheus-cpp-install" -maxdepth 1 -type d \( -na
 LOCAL_PKG="${SOURCE_DIR}/local/prometheus_cpp"
 mkdir -p "${LOCAL_PKG}/lib"
 
-# Copy shared libraries from the install tree (resolve symlinks to real files)
-for SO in libprometheus-cpp-core.so libprometheus-cpp-pull.so libprometheus-cpp-push.so; do
-    SO_PATH=$(find "${LIBDIR}" -name "${SO}" | head -1)
-    cp -v "$(readlink -f "${SO_PATH}")" "${LOCAL_PKG}/lib/${SO}"
+# Copy all shared libraries (including versioned soname files and symlinks)
+cp -d "${LIBDIR}"/libprometheus-cpp-*.so* "${LOCAL_PKG}/lib/"
+
+# Ensure RPATH is set to $ORIGIN for all shared libraries so auditwheel and runtime linker can locate internal dependencies
+for so_file in "${LOCAL_PKG}/lib"/*.so*; do
+    if [ -f "$so_file" ] && [ ! -L "$so_file" ]; then
+        patchelf --set-rpath '$ORIGIN' "$so_file" 2>/dev/null || true
+    fi
 done
 
 touch "${LOCAL_PKG}/__init__.py"
 
-python3 -m pip install --upgrade pip setuptools wheel build
+python3 -m pip install --upgrade pip setuptools wheel build patchelf
 
-# Locate pyproject.toml — try two known paths before wget
+# Locate pyproject.toml — try local paths first, fallback to remote repo
 _PYPROJECT_SRC=""
 if [ -f "$(dirname "$BUILD_SCRIPT_PATH")/pyproject.toml" ]; then
     _PYPROJECT_SRC="$(dirname "$BUILD_SCRIPT_PATH")/pyproject.toml"
@@ -171,9 +167,9 @@ d = os.path.dirname(p.__file__)
 print('prometheus-cpp', version('prometheus-cpp'), '|', d)
 assert version('prometheus-cpp') == '${PACKAGE_VERSION#v}', \
     f'Version mismatch: {version(\"prometheus-cpp\")} != ${PACKAGE_VERSION#v}'
-assert glob.glob(d + '/lib/libprometheus-cpp-core.so'), 'libprometheus-cpp-core.so missing'
-assert glob.glob(d + '/lib/libprometheus-cpp-pull.so'), 'libprometheus-cpp-pull.so missing'
-assert glob.glob(d + '/lib/libprometheus-cpp-push.so'), 'libprometheus-cpp-push.so missing'
+assert glob.glob(d + '/lib/libprometheus-cpp-core.so*'), 'libprometheus-cpp-core.so missing'
+assert glob.glob(d + '/lib/libprometheus-cpp-pull.so*'), 'libprometheus-cpp-pull.so missing'
+assert glob.glob(d + '/lib/libprometheus-cpp-push.so*'), 'libprometheus-cpp-push.so missing'
 print('Wheel library check: PASSED')
 "; then
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
