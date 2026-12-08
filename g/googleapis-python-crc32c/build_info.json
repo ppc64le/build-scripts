@@ -5,7 +5,7 @@
     "github_url": "https://github.com/googleapis/python-crc32c",
     "version": "v1.7.1",
     "default_branch": "main",
-    "package_dir": "g/google-crc32c",
+    "package_dir": "g/googleapis-python-crc32c",
     "build_script": "google-crc32c_ubi_9.6.sh",
     "validate_build_script": "true",
     "use_non_root_user": "false",
