@@ -4,7 +4,7 @@
     # Package       : aws-sdk-cpp
     # Version       : 1.11.833
     # Source repo   : https://github.com/aws/aws-sdk-cpp
-    # Tested on     : UBI:10.2
+    # Tested on     : UBI 10.2
     # Language      : C++
     # Ci-Check      : True
     # Script License: Apache License, Version 2 or later
@@ -21,7 +21,6 @@
     PACKAGE_NAME=aws-sdk-cpp
     PACKAGE_DIR=aws-sdk-cpp
     PACKAGE_URL=https://github.com/aws/aws-sdk-cpp
-    # Upstream tags have no "v" prefix (1.11.833); accept both forms as $1.
     PACKAGE_VERSION=${1:-1.11.833}
     PACKAGE_TAG=${PACKAGE_VERSION#v}
     WORKING_DIR=$(pwd)
