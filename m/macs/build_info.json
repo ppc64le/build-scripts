@@ -1,9 +1,8 @@
 {
   "maintainer": "aastha-sharma2",
   "package_name": "MACS",
-  "wheel_name": "macs3",
   "github_url": "https://github.com/macs3-project/MACS",
-  "version": "v3.0.1",
+  "version": "v3.0.3",
   "default_branch": "master",
   "package_dir": "m/macs",
   "build_script": "macs.sh",
@@ -11,5 +10,24 @@
   "docker_build": false,
   "validate_build_script": true,
   "v2-enabled": true,
-  "resource_class": "heavy"
+  "resource_class": "heavy",
+  "build_deps": [
+    "numpy:v2.2.5",
+    "scipy:v1.15.2",
+    "scikit-learn:1.7.0"
+  ],
+  "v3.0.1": {
+    "build_deps": [
+      "numpy:v2.2.5",
+      "scipy:v1.15.2",
+      "scikit-learn:1.7.0"
+    ],
+    "build_script": "macs.sh",
+    "patches": {
+      "MACS_HMMR_EM_LONG_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/m/macs/patches/macs_v3.0.1.patch"
+    }
+  },
+  "*": {
+    "build_script": "macs.sh"
+  }
 }

@@ -100,8 +100,8 @@ post_clone() {
         # Ensure special_i1 and special_expit have proper declarations
         # This addresses "expected class-name before '{' token" and
         # "'at::_ops::special_i1' has not been declared" errors
-        sed -i '/^  - func: special_i1(/a\    dispatch:\n      CPU: true' aten/src/ATen/native/native_functions.yaml 2>/dev/null || true
-        sed -i '/^  - func: special_expit(/a\    dispatch:\n      CPU: true' aten/src/ATen/native/native_functions.yaml 2>/dev/null || true
+        sed -i '/^  - func: special_i1(/a\    dispatch:\n      CPU: true' aten/src/ATen/native/native_functions.yaml
+        sed -i '/^  - func: special_expit(/a\    dispatch:\n      CPU: true' aten/src/ATen/native/native_functions.yaml
     fi
 }
 
@@ -112,11 +112,18 @@ custom_install() {
     local ARTIFACT_DIR
     ARTIFACT_DIR="$(artifact_dir pytorch "${PACKAGE_VERSION}")"
 
-    # Check if already built (idempotency)
+    # Check if already built for THIS Python version (idempotency).
+    # The artifact dir is keyed only by PyTorch version, so env.sh alone does not
+    # prove a wheel exists for the active interpreter; match the wheel ABI tag too.
+    local python_abi
+    python_abi=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
+    if [[ -f "${ARTIFACT_DIR}/env.sh" ]] \
+        && compgen -G "${ARTIFACT_DIR}/wheels/torch-*-${python_abi}-${python_abi}-*.whl" >/dev/null; then
+        log_info "PyTorch artifact already exists at ${ARTIFACT_DIR} for ${python_abi}"
+        return 0
+    fi
     if [[ -f "${ARTIFACT_DIR}/env.sh" ]]; then
-        log_info "PyTorch artifact already exists at ${ARTIFACT_DIR}"
-        false  # force non-zero to surface this as an unexpected condition if needed, or simply return
-        return
+        log_info "PyTorch artifact exists at ${ARTIFACT_DIR} but not for ${python_abi}; building for this Python version"
     fi
 
     # -------------------------------------------------------------------------
@@ -229,50 +236,45 @@ custom_install() {
     # NOTE: PyTorch uses setup.py, NOT python -m build (PEP 517)
     # -------------------------------------------------------------------------
 
-    # --- Memory Management ---
-    # PyTorch C++ compilation is extremely memory-intensive due to heavy templates.
-    # Each parallel job can consume 2-8GB RAM. Calculate MAX_JOBS based on available memory.
-    # Target: ~10GB per job to avoid OOM kills.
-    local total_mem_kb
-    total_mem_kb=$(grep MemTotal /proc/meminfo | awk '{print $2}')
-    local total_mem_gb=$((total_mem_kb / 1024 / 1024))
-    # PyTorch's heaviest generated TUs (RegisterCompositeExplicitAutograd_*.cpp,
-    # VariableType_*.cpp) each need 8-12 GB.  Using 4 GB/job causes OOM kills on
-    # those files even when total RAM looks sufficient.  Use 10 GB/job and cap
-    # at a hard maximum of 8 jobs to avoid OOM killer on large multi-core hosts.
-    local mem_per_job_gb=10
-    local max_jobs_by_mem=$((total_mem_gb / mem_per_job_gb))
-    local cpu_count
-    cpu_count=$(nproc --all)
+    # --- Parallel jobs ---
+    # Cap at 8 jobs (or fewer if the host has fewer cores) to avoid OOM on heavy translation units.
+    local _nproc; _nproc=$(nproc 2>/dev/null || echo 4)
+    local jobs=$(( _nproc > 8 ? 8 : _nproc ))
 
-    if [[ ${max_jobs_by_mem} -lt 1 ]]; then
-        max_jobs_by_mem=1
-    fi
-    # Cap at cpu_count
-    if [[ ${max_jobs_by_mem} -gt ${cpu_count} ]]; then
-        max_jobs_by_mem=${cpu_count}
-    fi
-    # Hard cap at 8 parallel jobs to avoid memory exhaustion from simultaneous heavy translation units
-    local max_allowed_jobs=8
-    if [[ ${max_jobs_by_mem} -gt ${max_allowed_jobs} ]]; then
-        max_jobs_by_mem=${max_allowed_jobs}
-    fi
-
-    export MAX_JOBS=${max_jobs_by_mem}
-    export CPU_COUNT=${max_jobs_by_mem}
+    export MAX_JOBS=${jobs}
+    export CPU_COUNT=${jobs}
     # MAKEFLAGS is read by setup.py's internal make invocation
-    export MAKEFLAGS="-j${max_jobs_by_mem}"
+    export MAKEFLAGS="-j${jobs}"
 
-    log_info "Building PyTorch (this will take 2 hours)..."
-    log_info "Total memory: ${total_mem_gb}GB, CPU cores: ${cpu_count}"
-    log_info "Limiting parallel jobs to MAX_JOBS=${MAX_JOBS} (capped at max ${max_allowed_jobs} jobs)"
+    log_info "Building PyTorch (parallel jobs: ${jobs})"
 
     # --- CMake arguments (passed via CMAKE_ARGS environment variable) ---
     # CMAKE_POLICY_VERSION_MINIMUM=3.5 fixes "Compatibility with CMake < 3.5 removed" errors
     # BUILD_CUSTOM_PROTOBUF=OFF ensures we use our artifact protobuf
     # CMAKE_BUILD_PARALLEL_LEVEL overrides any -j the CI template appends to cmake --build
     export CMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_CUSTOM_PROTOBUF=OFF"
-    export CMAKE_BUILD_PARALLEL_LEVEL=${max_jobs_by_mem}
+    export CMAKE_BUILD_PARALLEL_LEVEL=${jobs}
+
+    # --- Limit concurrent PyTorch builds (each uses 10-20GB+ of shared host disk) ---
+    # Counting semaphore built on flock over the shared artifact workspace.
+    # The lock is released automatically if this process exits or is killed.
+    local max_concurrent="${PYTORCH_MAX_CONCURRENT:-8}"
+    local lock_dir="${ARTIFACT_WORKSPACE}/.pytorch-build-locks"
+    local lock_fd="" slot
+    mkdir -p "${lock_dir}"
+    log_info "Waiting for a PyTorch build slot (max concurrent builds: ${max_concurrent})..."
+    while [[ -z "${lock_fd}" ]]; do
+        for slot in $(seq 1 "${max_concurrent}"); do
+            exec {lock_fd}>"${lock_dir}/slot-${slot}.lock"
+            if flock -n "${lock_fd}"; then
+                log_info "Acquired PyTorch build slot ${slot}/${max_concurrent}"
+                break
+            fi
+            exec {lock_fd}>&-
+            lock_fd=""
+        done
+        [[ -n "${lock_fd}" ]] || sleep 30
+    done
 
     # Build wheel into dist/ (templates/python.sh will automatically detect and process it into output artifacts)
     mkdir -p dist
@@ -282,6 +284,13 @@ custom_install() {
     # Install to artifact directory for dependent packages (reuses already-compiled objects in build/)
     log_info "Installing PyTorch into artifact directory ${ARTIFACT_DIR}..."
     python setup.py install --prefix="${ARTIFACT_DIR}"
+
+    log_info "Releasing PyTorch build slot"
+    exec {lock_fd}>&-
+
+    # Copy built wheel to artifact directory for downstream wheel consumers
+    mkdir -p "${ARTIFACT_DIR}/wheels"
+    cp dist/*.whl "${ARTIFACT_DIR}/wheels/"
 
     # -------------------------------------------------------------------------
     # Step 5: Organize artifact directory structure
@@ -349,8 +358,89 @@ EOF
     log_info "PyTorch installed to ${ARTIFACT_DIR}"
     log_info "Build completed successfully!"
 }
+BUILD_WHEEL="true"
 
-SKIP_TESTS="true"
+# =============================================================================
+# CALLBACK: pre_test — install artifact NumPy into the isolated .venv-test
+# .venv-test does not inherit packages from .venv-build; torch's smoke-test
+# requires numpy, so source it from the numpy artifact wheel.
+# =============================================================================
+pre_test() {
+    log_info "Installing artifact NumPy into test venv (.venv-test does not inherit .venv-build)"
+    source_artifact numpy v2.2.5 || { log_error "numpy artifact not found — build numpy first: n/numpy/numpy.sh"; false; }
+
+    local python_abi numpy_wheel
+    python_abi=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
+    numpy_wheel=$(find "${NUMPY_PREFIX}/wheels" -name "numpy-*-${python_abi}-${python_abi}-*.whl" -print 2>/dev/null | head -1)
+    if [[ -n "${numpy_wheel}" ]]; then
+        log_info "Installing NumPy wheel from artifact into test venv: ${numpy_wheel}"
+        python -m pip install --force-reinstall --no-deps "${numpy_wheel}"
+    else
+        log_info "No numpy wheel found in artifact; installing from PYTHONPATH (env.sh)"
+    fi
+}
+
+
+
+# =============================================================================
+# CALLBACK: post_build — package PyTorch artifact (env.sh + wheels/) for consumers
+# Mirrors the pattern used by numpy.sh/scipy post_build.
+# =============================================================================
+post_build() {
+    log_info "Packaging PyTorch artifact..."
+
+    local ARTIFACT_DIR
+    ARTIFACT_DIR="$(artifact_dir pytorch "${PACKAGE_VERSION}")"
+
+    local wheel_file
+    wheel_file=$(ls dist/*.whl 2>/dev/null | head -1)
+
+    if [[ -z "${wheel_file}" ]]; then
+        log_warn "No PyTorch wheel found in dist/ — artifact will not be created"
+        return
+    fi
+
+    local python_version
+    python_version=$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+
+    log_info "Packaging PyTorch artifact to ${ARTIFACT_DIR} for Python ${python_version}..."
+    mkdir -p "${ARTIFACT_DIR}"
+
+    local site_packages="${ARTIFACT_DIR}/lib/python${python_version}/site-packages"
+    mkdir -p "${site_packages}"
+    python -m pip install --target="${site_packages}" --no-deps "${wheel_file}"
+
+    mkdir -p "${ARTIFACT_DIR}/wheels"
+    cp "${wheel_file}" "${ARTIFACT_DIR}/wheels/"
+
+    if [[ -f "LICENSE" ]]; then
+        cp LICENSE "${ARTIFACT_DIR}/LICENSE"
+    fi
+
+    cat > "${ARTIFACT_DIR}/env.sh" << 'EOF'
+# PyTorch environment
+export PYTORCH_PREFIX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TORCH_HOME="${PYTORCH_PREFIX}"
+_pytorch_python_version="$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" 2>/dev/null || python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")"
+export PYTHONPATH="${PYTORCH_PREFIX}/lib/python${_pytorch_python_version}/site-packages:${PYTHONPATH:-}"
+export LD_LIBRARY_PATH="${PYTORCH_PREFIX}/lib:${LD_LIBRARY_PATH:-}"
+export LIBRARY_PATH="${PYTORCH_PREFIX}/lib:${LIBRARY_PATH:-}"
+export CPATH="${PYTORCH_PREFIX}/include:${CPATH:-}"
+export CMAKE_PREFIX_PATH="${PYTORCH_PREFIX}:${CMAKE_PREFIX_PATH:-}"
+export TORCH_INSTALL_PREFIX="${PYTORCH_PREFIX}"
+export Torch_DIR="${PYTORCH_PREFIX}/share/cmake/Torch"
+export USE_CUDA=0
+export USE_CUDNN=0
+unset _pytorch_python_version
+EOF
+
+    generate_artifact_manifest "${ARTIFACT_DIR}" \
+        "pytorch" "${PACKAGE_VERSION}" \
+        "${PACKAGE_URL}" "BSD-3-Clause" \
+        "openblas" "abseil-cpp" "libprotobuf" "numpy"
+
+    log_info "PyTorch artifact created at ${ARTIFACT_DIR} for Python ${python_version}"
+}
 
 # =============================================================================
 # CALLBACK: custom_test_command — smoke-test torch import (full test suite skipped for artifact build)
