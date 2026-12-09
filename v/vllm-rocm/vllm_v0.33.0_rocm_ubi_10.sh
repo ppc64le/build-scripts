@@ -645,6 +645,21 @@ export VLLM_TARGET_DEVICE="rocm"
 
 echo "Installing vLLM ROCm build requirements"
 [[ -f "requirements/build/rocm.txt" ]] || { echo "ERROR: requirements/build/rocm.txt not found"; exit 1; }
+
+# error:
+# Attempting uninstall: idna
+#   Found existing installation: idna 3.7
+# error: uninstall-no-record-file
+# × Cannot uninstall idna 3.7
+# ╰─> The package's contents are unknown: no RECORD file was found for idna.
+# hint: The package was installed by rpm.
+#
+# idna and requests are RPM-managed on UBI (no RECORD file), so pip cannot
+# upgrade them in place. Overlay newer copies into /usr/local first.
+$PYTHON -m pip install --prefer-binary --ignore-installed \
+    --extra-index-url "${DEVPI_INDEX}" \
+    idna "requests>=2.33.0"
+
 $PYTHON -m pip install --prefer-binary -r requirements/build/rocm.txt --extra-index-url "${DEVPI_INDEX}"
 
 # Install matching AMDSMI Python bindings from system ROCm (not PyPI)
