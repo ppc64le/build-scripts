@@ -28,6 +28,7 @@ yum install -y git gcc gcc-c++ make wget openssl-devel bzip2-devel libffi-devel 
 
 # Clone the repository
 git clone $PACKAGE_URL
+echo $PACKAGE_NAME
 cd $PACKAGE_NAME  # Change directory to the cloned repository
 git checkout $PACKAGE_VERSION  # Checkout the specified version
 

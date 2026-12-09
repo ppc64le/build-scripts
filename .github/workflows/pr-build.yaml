@@ -72,9 +72,101 @@ jobs:
             echo "should_build=false" >> $GITHUB_OUTPUT
             echo "Skipping PR build CI check - no changes related to build_info.json, build scripts (.sh), or Dockerfile"
           fi
+  
+  build_script_security_scan:
+    needs: check_changes
+    if: needs.check_changes.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
+    - name: Install ShellCheck
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y shellcheck
+
+    - name: Install Semgrep
+      run: |
+        python3 -m pip install --upgrade pip
+        pip3 install semgrep
+
+    - name: Find changed package build scripts
+      run: |
+        echo "${{ needs.check_changes.outputs.changed_files }}" \
+          | grep '\.sh$' \
+          | grep -vE '^(gha-script|process_bom|script|templates|travis-currency-ymls|travis-ymls)/' \
+          > changed_scripts.txt || true
+
+        echo "======================================"
+        echo "Changed package build scripts"
+        echo "======================================"
+
+        if [ -s changed_scripts.txt ]; then
+          cat changed_scripts.txt
+        else
+          echo "No package build scripts changed."
+        fi
+
+    - name: Run ShellCheck
+      run: |
+        if [ ! -s changed_scripts.txt ]; then
+          echo "No scripts to scan."
+          exit 0
+        fi
+
+        while read -r script; do
+          [ -f "$script" ] || continue
+
+          echo ""
+          echo "======================================"
+          echo "Running ShellCheck on: $script"
+          echo "======================================"
+
+          shellcheck "$script" || true
+        done < changed_scripts.txt
+
+    - name: Run Semgrep
+      run: |
+        if [ ! -s changed_scripts.txt ]; then
+          echo "No scripts to scan."
+          exit 0
+        fi
+
+        while read -r script; do
+          [ -f "$script" ] || continue
+
+          echo ""
+          echo "======================================"
+          echo "Running Semgrep on: $script"
+          echo "======================================"
+
+          semgrep --config=auto "$script"
+        done < changed_scripts.txt
+
+    - name: Security Scan Summary
+      if: always()
+      run: |
+        echo "# Build Script Security Scan" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        if [ -s changed_scripts.txt ]; then
+          echo "### Scripts Scanned" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat changed_scripts.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+        else
+          echo "No package build scripts were modified." >> $GITHUB_STEP_SUMMARY
+        fi
+
 
   build_info:
-    needs: check_changes
+    needs: 
+     - check_changes
+     - build_script_security_scan
     if: needs.check_changes.outputs.should_build == 'true'
     runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-24.04-ppc64le-p10' || inputs.large-runner }}
     outputs:
