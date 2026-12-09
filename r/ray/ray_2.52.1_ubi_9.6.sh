@@ -40,10 +40,10 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > sh.rustup.rs && \
 sh ./sh.rustup.rs -y && export PATH=$PATH:$HOME/.cargo/bin && . "$HOME/.cargo/env"
 
 # Install bazel
-mkdir bazel
+mkdir -p bazel
 cd bazel
 wget https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-dist.zip
-unzip bazel-${BAZEL_VERSION}-dist.zip
+unzip -q bazel-${BAZEL_VERSION}-dist.zip
 env EXTRA_BAZEL_ARGS="--tool_java_runtime_version=local_jdk" bash ./compile.sh
 cp output/bazel /usr/local/bin
 export PATH=/usr/local/bin:$PATH
@@ -93,26 +93,33 @@ cd $CURRENT_DIR/$PACKAGE_NAME
 cd python/
 export GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=1
 export GRPC_PYTHON_BUILD_SYSTEM_ZLIB=1
-export RAY_INSTALL_CPP=1
-export BAZEL_ARGS="--define=USE_OPENSSL=1 --jobs=10 --define=SKIP_RULES_PERL=1 --strategy=CppCompile=standalone"
 
-# Disable Java build to prevent coursier/maven download timeouts
+# Dynamically set CPU jobs and RAM limits to avoid OOM or thrashing
+MAX_JOBS=$(nproc)
+export BAZEL_ARGS="--define=USE_OPENSSL=1 --jobs=${MAX_JOBS} --define=SKIP_RULES_PERL=1 --strategy=CppCompile=standalone --local_ram_resources=HOST_RAM*0.7"
+
+# Disable Java to prevent Coursier/Maven download timeouts
 export RAY_INSTALL_JAVA=0
 export SKIP_JAVA=1
 
 pip install Cython
-# Installing ray-cpp
-pip install .
 
+# 1. Build and install ray-cpp with verbose logs
+export RAY_INSTALL_CPP=1
+if ! pip install -v --no-build-isolation . ; then
+    echo "------------------ ray-cpp: install_fails ------------------"
+    exit 1
+fi
+
+# 2. Build and install ray with verbose logs
 unset RAY_INSTALL_CPP
-# Build and install ray
-if ! pip install . ; then
-    echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
+if ! pip install -v --no-build-isolation . ; then
+    echo "------------------ $PACKAGE_NAME: install_fails ------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
-    echo "$PACKAGE_NAME  |  $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail |  Install_Fails"
+    echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail | Install_Fails"
     exit 1
 else
-    echo "------------------$PACKAGE_NAME:install_success-------------------------"
+    echo "------------------ $PACKAGE_NAME: install_success ------------------"
 fi
 
 echo "Validating Ray with dashboard build..."
