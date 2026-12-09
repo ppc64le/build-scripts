@@ -1,0 +1,16 @@
+{
+    "maintainer": "Pratikt2312",
+    "package_name": "aws-c-event-stream",
+    "github_url": "https://github.com/awslabs/aws-c-event-stream",
+    "version": "v0.7.1",
+    "default_branch": "main",
+    "build_script": "aws-c-event-stream_0.7.1_ubi_10.2.sh",
+    "package_dir": "a/aws-c-event-stream",
+    "docker_build": false,
+    "validate_build_script": true,
+    "use_non_root_user": false,
+    "wheel_build": true,
+    "*": {
+        "build_script": "aws-c-event-stream_0.7.1_ubi_10.2.sh"
+    }
+}
