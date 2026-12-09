@@ -27,7 +27,7 @@ ARROW_VERSION=16.1.0
 BAZEL_VERSION=6.5.0
 CURRENT_DIR=${PWD}
 
-yum install -y git make pkgconfig zip unzip cmake zip tar wget python3 python3-devel python3-pip gcc-toolset-13 java-11-openjdk java-11-openjdk-devel java-11-openjdk-headless gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc zlib-devel libjpeg-devel libxml2-devel libxslt-devel openssl-devel libyaml-devel patch perl libxcrypt-compat procps bzip2
+yum install -y git make pkgconfig zip unzip cmake tar wget python3 python3-devel python3-pip gcc-toolset-13 java-11-openjdk java-11-openjdk-devel java-11-openjdk-headless gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc zlib-devel libjpeg-devel libxml2-devel libxslt-devel openssl-devel libyaml-devel patch perl libxcrypt-compat procps bzip2
 
 export GCC_TOOLSET_PATH=/opt/rh/gcc-toolset-13/root/usr
 export PATH=$GCC_TOOLSET_PATH/bin:$PATH
@@ -39,7 +39,7 @@ export PATH=$PATH:$JAVA_HOME/bin
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > sh.rustup.rs && \
 sh ./sh.rustup.rs -y && export PATH=$PATH:$HOME/.cargo/bin && . "$HOME/.cargo/env"
 
-#Install bazel
+# Install bazel
 mkdir bazel
 cd bazel
 wget https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-dist.zip
@@ -51,12 +51,11 @@ cd $CURRENT_DIR
 
 export PYTHON_BIN_PATH=$(which python3)
 export PYTHON3_BIN_PATH=$(which python3)
-ln -s $PYTHON_BIN_PATH /usr/bin/python
+ln -sf $PYTHON_BIN_PATH /usr/bin/python
 
 git clone $PACKAGE_URL
 cd $PACKAGE_NAME
 git checkout $PACKAGE_VERSION
-
 
 # Apply Ray version-specific patches
 if [ "$PACKAGE_VERSION" = "ray-2.52.1" ]; then
@@ -96,14 +95,17 @@ export GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=1
 export GRPC_PYTHON_BUILD_SYSTEM_ZLIB=1
 export RAY_INSTALL_CPP=1
 export BAZEL_ARGS="--define=USE_OPENSSL=1 --jobs=10 --define=SKIP_RULES_PERL=1 --strategy=CppCompile=standalone"
-export RAY_INSTALL_JAVA=1
+
+# Disable Java build to prevent coursier/maven download timeouts
+export RAY_INSTALL_JAVA=0
+export SKIP_JAVA=1
 
 pip install Cython
-#Installing ray-cpp
+# Installing ray-cpp
 pip install .
 
 unset RAY_INSTALL_CPP
-#Build package
+# Build and install ray
 if ! pip install . ; then
     echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
@@ -112,7 +114,6 @@ if ! pip install . ; then
 else
     echo "------------------$PACKAGE_NAME:install_success-------------------------"
 fi
-
 
 echo "Validating Ray with dashboard build..."
 
