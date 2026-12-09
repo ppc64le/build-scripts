@@ -159,15 +159,25 @@ if ! python3 -m pip install pytest 'aiohttp>=3.10.5' psutil 'pyOpenSSL~=26.4.0';
     exit 2
 fi
 
+# test_write_buffer_full assumes a 64KiB pipe; size it from the real capacity (64KiB-page hosts)
+PATCH_FILE=$(find "${SCRIPT_PATH}" "${WORKDIR}/$(dirname "${BUILD_SCRIPT_PATH:-.}")" -maxdepth 1 -name "${PACKAGE_NAME}_${SCRIPT_PACKAGE_VERSION}.patch" 2>/dev/null | head -1)
+if [ ! -f "${PATCH_FILE}" ]; then
+    echo "------------------${PACKAGE_NAME}:patch_not_found------------------------------------"
+    exit 1
+fi
+
+cd "${WORKDIR}/${PACKAGE_DIR}"
+if ! git apply "${PATCH_FILE}"; then
+    echo "------------------${PACKAGE_NAME}:patch_fails---------------------------------------"
+    exit 1
+fi
+
 TEST_ROOT="${WORKDIR}/uvloop_upstream_tests"
 rm -rf "${TEST_ROOT}"
 mkdir -p "${TEST_ROOT}"
 cp -r "${WORKDIR}/${PACKAGE_DIR}/tests" "${TEST_ROOT}/tests"
 rm -f "${TEST_ROOT}/tests/test_sourcecode.py"
-
-# test_write_buffer_full assumes a 64KiB pipe; size it from the real capacity (64KiB-page hosts)
 cd "${TEST_ROOT}"
-git apply "${SCRIPT_PATH}/${PACKAGE_NAME}_${SCRIPT_PACKAGE_VERSION}.patch"
 
 echo "Running upstream ${PACKAGE_NAME} tests..."
 if ! python3 -m pytest tests -v \
