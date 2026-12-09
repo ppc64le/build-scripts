@@ -89,7 +89,7 @@ if ! python3 -m build --wheel --no-isolation --outdir "${WORKDIR}/dist"; then
     exit 1
 fi
 
-# Tag the wheel.
+# Tag the wheel with the highest manylinux policy it satisfies
 if ! python3 -m auditwheel repair --plat auto -w "${WORKDIR}/wheelhouse" "${WORKDIR}"/dist/${PACKAGE_NAME}-*.whl; then
     echo "------------------${PACKAGE_NAME}:wheel_repair_fails--------------------------------"
     exit 1
@@ -167,11 +167,7 @@ rm -f "${TEST_ROOT}/tests/test_sourcecode.py"
 
 # test_write_buffer_full assumes a 64KiB pipe; size it from the real capacity (64KiB-page hosts)
 cd "${TEST_ROOT}"
-PATCH_FILE="${SCRIPT_PATH}/${PACKAGE_NAME}_${SCRIPT_PACKAGE_VERSION}.patch"
-if ! git apply --check "${PATCH_FILE}" || ! git apply "${PATCH_FILE}"; then
-    echo "------------------${PACKAGE_NAME}:patch_fails---------------------------------------"
-    exit 1
-fi
+git apply "${SCRIPT_PATH}/${PACKAGE_NAME}_${SCRIPT_PACKAGE_VERSION}.patch"
 
 echo "Running upstream ${PACKAGE_NAME} tests..."
 if ! python3 -m pytest tests -v \
