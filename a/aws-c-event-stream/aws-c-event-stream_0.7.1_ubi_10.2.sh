@@ -211,7 +211,7 @@ if ! (cmake -S . -B build_cmake \
 fi
 
 export LD_LIBRARY_PATH="${SOURCE_DIR}/build_cmake:${AWS_C_COMMON_DIR}/lib64:${AWS_CHECKSUMS_DIR}/lib64:${AWS_C_CAL_DIR}/lib64:${S2N_TLS_INSTALL}/lib64:${AWS_C_IO_DIR}/lib64"
-if ! (cd build_cmake && ctest --output-on-failure -j"$(nproc)"); then
+if ! (cd build_cmake && ctest --output-on-failure -j4); then
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_success_but_test_Fails"
@@ -262,7 +262,7 @@ if ldd "${AWS_C_EVENT_STREAM_WHEEL_DIR}/lib64/libaws-c-event-stream.so" | grep -
     echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_success_but_test_Fails"
     exit 2
 fi
-if ! (cd build_cmake && ctest --output-on-failure -j"$(nproc)"); then
+if ! (cd build_cmake && ctest --output-on-failure -j4); then
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_success_but_test_Fails"
