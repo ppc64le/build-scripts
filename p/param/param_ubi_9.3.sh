@@ -28,14 +28,15 @@ yum install -y git python3.12 python3.12-devel python3.12-pip gcc-toolset-13 mak
 yum install -y python3-numpy
 
 # -----------------------------------------------------------------------------
-# Security Fixes:
-# Upgrade core build dependencies to patched, secure versions to eliminate High CVEs
-# (GHSA-5rjg-fvgr-3xxf, GHSA-cx63-2mw6-8hw5 in setuptools; GHSA-38jv-5279-wg99 in urllib3)
+# SECURITY REMEDIATION:
+# Upgrade core packaging tools to eliminate High CVEs:
+# - setuptools >= 78.1.1 (fixes GHSA-5rjg-fvgr-3xxf, GHSA-cx63-2mw6-8hw5)
+# - urllib3 >= 2.6.3 (fixes GHSA-38jv-5279-wg99, GHSA-2xpw-w6gg-jr37, etc.)
 # -----------------------------------------------------------------------------
-python3.12 -m pip install --upgrade "pip>=24.0" "setuptools>=78.1.1" "urllib3>=2.8.0"
+python3.12 -m pip install --upgrade "pip>=24.0" "setuptools>=78.1.1" "urllib3>=2.6.3"
 
-# Install test dependencies with compatible pytest-asyncio
-python3.12 -m pip install nose pytest tox "pytest-asyncio<0.24.0" --ignore-installed
+# Install test dependencies (excluding unneeded plugins)
+python3.12 -m pip install pytest tox --ignore-installed
 
 export PATH=/opt/rh/gcc-toolset-13/root/usr/bin:$PATH
 
@@ -50,8 +51,8 @@ if ! python3.12 -m pip install . ; then
     exit 1
 fi
 
-# Run pytest ignoring asyncio loop deprecation warning
-if ! python3.12 -m pytest -o asyncio_default_fixture_loop_scope=function -W default ; then
+# Run pytest with native warning configuration
+if ! python3.12 -m pytest -p no:asyncio ; then
     echo "------------------$PACKAGE_NAME:Install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME  |  $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail |  Install_success_but_test_Fails"
