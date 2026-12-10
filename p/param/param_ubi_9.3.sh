@@ -29,11 +29,11 @@ yum install -y python3-numpy
 
 # -----------------------------------------------------------------------------
 # SECURITY REMEDIATION:
-# Upgrade core build dependencies to patched, secure versions to eliminate High CVEs:
-# - setuptools >= 78.1.1 (eliminates GHSA-5rjg-fvgr-3xxf, GHSA-cx63-2mw6-8hw5)
-# - urllib3 >= 2.6.3 (eliminates GHSA-38jv-5279-wg99, GHSA-2xpw-w6gg-jr37, etc.)
+# 1. Upgrade packaging toolchain to eliminate all non-RPM High CVEs:
+#    - setuptools >= 78.1.1 (resolves GHSA-5rjg-fvgr-3xxf, GHSA-cx63-2mw6-8hw5)
+#    - urllib3 >= 2.6.3 (resolves GHSA-38jv-5279-wg99, GHSA-2xpw-w6gg-jr37, etc.)
 # -----------------------------------------------------------------------------
-python3.12 -m pip install --upgrade "pip>=24.0" "setuptools>=78.1.1" "urllib3>=2.6.3"
+python3.12 -m pip install --upgrade "pip>=24.0" "setuptools>=78.1.1" "wheel" "urllib3>=2.6.3"
 
 export PATH=/opt/rh/gcc-toolset-13/root/usr/bin:$PATH
 
@@ -41,13 +41,19 @@ git clone $PACKAGE_URL
 cd $PACKAGE_NAME
 git checkout $PACKAGE_VERSION
 
-# Build and install package
-if ! python3.12 -m pip install . ; then
+# -----------------------------------------------------------------------------
+# 2. Install using --no-build-isolation to prevent pip from creating an isolated
+#    build sandbox with the vulnerable legacy setuptools 68.2.2 wheel
+# -----------------------------------------------------------------------------
+if ! python3.12 -m pip install --no-build-isolation . ; then
     echo "------------------$PACKAGE_NAME:Install_fails-------------------------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME  |  $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail |  Install_Fails"
     exit 1
 fi
+
+# Clean up temporary build wheels cache
+rm -rf /tmp/pip-* /root/.cache/pip
 
 # Validate installed package
 if ! python3.12 -c "import param; print(f'Successfully imported param version: {param.__version__}')" ; then
