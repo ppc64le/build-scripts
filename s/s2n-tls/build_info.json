@@ -1,0 +1,21 @@
+{
+    "maintainer": "prachi-gaonkar",
+    "package_name": "s2n-tls",
+    "github_url": "https://github.com/aws/s2n-tls",
+    "version": "v1.7.4",
+    "default_branch": "main",
+    "build_script": "s2n-tls_1.7.4_ubi_10.2.sh",
+    "package_dir": "s/s2n-tls",
+    "docker_build": false,
+    "validate_build_script": true,
+    "use_non_root_user": false,
+    "wheel_build": true,
+    "v1.7.4": {
+        "build_script": [
+            "s2n-tls_1.7.4_ubi_10.2.sh"
+        ]
+    },
+    "*": {
+        "build_script": "s2n-tls_1.7.4_ubi_10.2.sh"
+    }
+}
