@@ -1,0 +1,42 @@
+[build-system]
+# Minimum requirements for the build system to execute.
+# Do not include sys,subprocess and os as they are default packages
+requires = [
+    "setuptools",
+    "wheel",
+]
+
+# Set build backend to setuptools
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aws-c-event-stream"
+version = "{PACKAGE_VERSION}"
+dependencies = ["aws-c-common", "aws-checksums", "aws-c-cal", "aws-c-io"]
+description = "AWS C Event Stream: C99 implementation of AWS event-stream encoding and RPC."
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Programming Language :: C",
+  "License :: OSI Approved :: Apache-2.0",
+]
+
+[project.urls]
+homepage = "https://github.com/awslabs/aws-c-event-stream"
+upstream = "https://github.com/awslabs/aws-c-event-stream"
+
+# Find package files in local folder — not following standard setuptools directory structure
+[tool.setuptools.packages.find]
+namespaces = true
+where = ["local"]
+
+# Package data: shared lib, headers, cmake config
+[tool.setuptools.package-data]
+"aws_c_event_stream" = [
+    "lib64/*.so*",
+    "lib64/cmake/**/*",
+    "include/aws/**/*",
+]
+
+[tool.distutils.bdist_wheel]
+plat-name = "linux_ppc64le"   # Explicitly set the platform tag
+universal = false              # Disable universal wheel (forces platform-specific build)
