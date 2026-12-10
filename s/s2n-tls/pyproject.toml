@@ -1,0 +1,42 @@
+[build-system]
+# Minimum requirements for the build system to execute.
+# Do not include sys,subprocess and os as they are default packages
+requires = [
+    "setuptools",
+    "wheel",
+]
+
+# Set build backend to setuptools
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "s2n-tls"
+version = "{PACKAGE_VERSION}"
+description = "s2n-tls: a C implementation of the TLS/SSL protocols, built against the system OpenSSL libcrypto."
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Programming Language :: C",
+  "License :: OSI Approved :: Apache Software License",
+]
+
+[project.urls]
+homepage = "https://github.com/aws/s2n-tls"
+upstream = "https://github.com/aws/s2n-tls"
+
+# Find package files in local folder — not following standard setuptools directory structure
+[tool.setuptools.packages.find]
+namespaces = true
+where = ["local"]
+
+# Package data: shared library, headers, cmake config
+[tool.setuptools.package-data]
+"s2n_tls" = [
+    "lib64/*.so*",
+    "lib64/s2n/cmake/**/*",
+    "include/*",
+    "include/**/*",
+]
+
+[tool.distutils.bdist_wheel]
+plat-name = "linux_ppc64le"   # Explicitly set the platform tag
+universal = false              # Disable universal wheel (forces platform-specific build)
