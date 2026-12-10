@@ -1,0 +1,69 @@
+rules:
+  - id: suspicious-eval-execution
+    languages: [bash, sh]
+    message: "Potential command injection or dynamic execution using 'eval'. Avoid eval with untrusted or variable input."
+    severity: ERROR
+    patterns:
+      - pattern: eval ...
+
+  - id: direct-curl-pipe-to-shell
+    languages: [bash, sh]
+    message: "Piping remote download directly into shell (curl/wget | sh/bash). Download to a file, verify integrity or checksum, then execute."
+    severity: WARNING
+    patterns:
+      - pattern-either:
+          - pattern: curl ... | bash
+          - pattern: curl ... | sh
+          - pattern: curl ... | sudo bash
+          - pattern: curl ... | sudo sh
+          - pattern: wget ... | bash
+          - pattern: wget ... | sh
+          - pattern: wget ... -O - | bash
+          - pattern: wget ... -O - | sh
+
+  - id: reverse-shell-pattern
+    languages: [bash, sh]
+    message: "Detected potential reverse shell connection attempt."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern-regex: '/dev/tcp/[0-9a-zA-Z\.\-]+/[0-9]+'
+          - pattern-regex: '/dev/udp/[0-9a-zA-Z\.\-]+/[0-9]+'
+          - pattern-regex: 'nc(\.traditional)?\s+-[e|c]\s+'
+          - pattern-regex: 'ncat\s+.*--exec\s+'
+
+  - id: sensitive-credential-exfiltration
+    languages: [bash, sh]
+    message: "Detected potential exfiltration of sensitive environment variable or credential."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern-regex: 'curl\s+.*(\$GITHUB_TOKEN|\$GHA_CURRENCY_SERVICE_ID|\$AWS_|\$SECRET|\$PASSWORD|\$API_KEY)'
+          - pattern-regex: 'wget\s+.*(\$GITHUB_TOKEN|\$GHA_CURRENCY_SERVICE_ID|\$AWS_|\$SECRET|\$PASSWORD|\$API_KEY)'
+
+  - id: dangerous-sudoers-modification
+    languages: [bash, sh]
+    message: "Build script attempts to modify /etc/sudoers or sudoers.d. Sudo configuration should be managed by container infrastructure."
+    severity: WARNING
+    patterns:
+      - pattern-either:
+          - pattern-regex: 'echo\s+.*>>\s*/etc/sudoers'
+          - pattern-regex: 'echo\s+.*>>\s*/etc/sudoers\.d/'
+
+  - id: base64-decode-to-shell
+    languages: [bash, sh]
+    message: "Obfuscated command execution: base64 decode piped to shell."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: base64 -d ... | bash
+          - pattern: base64 -d ... | sh
+          - pattern: base64 --decode ... | bash
+          - pattern: base64 --decode ... | sh
+
+  - id: dangerous-container-socket-mount
+    languages: [bash, sh]
+    message: "Build script references Docker socket /var/run/docker.sock directly."
+    severity: WARNING
+    patterns:
+      - pattern-regex: '/var/run/docker\.sock'
