@@ -37,6 +37,7 @@
 #   ROCM_INSTALL_MODE    - rpms (default) or path
 #   ROCM_PATH            - Path to ROCm installation (default: /opt/rocm)
 #   ROCM_REPO_URL        - RPM repo baseurl for ROCm
+#   PYTORCH_ROCM_ARCH    - Semicolon-separated GPU targets (default: gfx90a;gfx950)
 #   MOONCAKE_VERSION     - Mooncake tag built from source as
 #                          mooncake-transfer-engine-rocm (default: v0.3.13.post1)
 #   DEVPI_INDEX          - IBM ppc64le devpi wheel index URL
@@ -60,6 +61,8 @@ ROCM_PATH=${ROCM_PATH:-/opt/rocm}
 
 DEVPI_INDEX=${DEVPI_INDEX:-"https://wheels.developerfirst.ibm.com/ppc64le/linux/+simple"}
 DEVPI_ROCM_INDEX=${DEVPI_ROCM_INDEX:-"https://wheels.developerfirst.ibm.com/ppc64le/rocm/+simple"}
+# GPU architecture targets — override via env var
+PYTORCH_ROCM_ARCH=${PYTORCH_ROCM_ARCH:-"gfx90a;gfx950"}
 MOONCAKE_VERSION=${MOONCAKE_VERSION:-"v0.3.13.post1"}
 MOONCAKE_URL=https://github.com/kvcache-ai/Mooncake.git
 
@@ -72,6 +75,7 @@ echo "=== vLLM ROCm Build ==="
 echo "  PACKAGE_VERSION  : $PACKAGE_VERSION"
 echo "  ROCM_INSTALL_MODE: $ROCM_INSTALL_MODE"
 echo "  ROCM_PATH        : $ROCM_PATH"
+echo "  PYTORCH_ROCM_ARCH: $PYTORCH_ROCM_ARCH"
 echo "  MOONCAKE_VERSION : $MOONCAKE_VERSION"
 echo "  DEVPI_INDEX      : $DEVPI_INDEX"
 echo "  DEVPI_ROCM_INDEX : $DEVPI_ROCM_INDEX"
@@ -642,6 +646,10 @@ export CMAKE_PREFIX_PATH="${TORCH_CMAKE_PREFIX}:${ROCM_PATH}:${CMAKE_PREFIX_PATH
 # An inline-only assignment on the build command is not sufficient because
 # get_vllm_version() is invoked at module-scope before the env is propagated.
 export VLLM_TARGET_DEVICE="rocm"
+
+# torch's LoadHIP.cmake (pulled in by vLLM's find_package(Torch)) aborts with
+# "No GPU arch specified for ROCm build" unless PYTORCH_ROCM_ARCH is exported.
+export PYTORCH_ROCM_ARCH
 
 echo "Installing vLLM ROCm build requirements"
 [[ -f "requirements/build/rocm.txt" ]] || { echo "ERROR: requirements/build/rocm.txt not found"; exit 1; }
