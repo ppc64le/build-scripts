@@ -112,11 +112,28 @@ cd "$PACKAGE_DIR"
 git checkout "$PACKAGE_VERSION"
 echo "Resolved commit: $(git rev-parse HEAD)"
 
+# Apply patch to relax pyzmq bound and switch to pycryptodome (available as ppc64le wheel on DevFirst)
+PATCH_FILE="jupyter_enterprise_gateway_v3.2.2.patch"
+if [ -f "${SCRIPT_PATH}/${PATCH_FILE}" ]; then
+    echo "Applying patch from ${SCRIPT_PATH}/${PATCH_FILE}"
+    git apply "${SCRIPT_PATH}/${PATCH_FILE}"
+elif [ -f "${BUILD_HOME}/${PATCH_FILE}" ]; then
+    echo "Applying patch from ${BUILD_HOME}/${PATCH_FILE}"
+    git apply "${BUILD_HOME}/${PATCH_FILE}"
+elif wget -q "https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/j/jupyter_enterprise_gateway/${PATCH_FILE}"; then
+    echo "Applying downloaded patch ${PATCH_FILE}"
+    git apply "${PATCH_FILE}"
+else
+    echo "------------------$PACKAGE_NAME:patch_fails---------------------------------------"
+    echo "Patch file ${PATCH_FILE} not found locally or remotely."
+    exit 1
+fi
+
 # Install dependencies with test extras (excluding pyzmq cap), then install package with --no-deps
 python3 -m pip install --ignore-installed \
     "docker>=3.5.0" "future" "jinja2>=3.1" "jupyter_client>=6.1.12,<7" \
     "jupyter_core>=4.7.0" "kubernetes>=18.20.0" "jupyter_server>=1.3,<2.0" \
-    "paramiko>=2.11" "pexpect>=4.8.0" "pycryptodomex>=3.9.7" "requests>=2.14.2" \
+    "paramiko>=2.11" "pexpect>=4.8.0" "pycryptodome>=3.9.7" "requests>=2.14.2" \
     "tornado>=6.1" "traitlets>=5.3.0" "watchdog>=2.1.3" "yarn-api-client>=1.0" \
     "coverage" "pytest<9" "pytest-tornasync" "ipykernel" "websocket-client"
 
@@ -167,6 +184,7 @@ if [ -n "$PYZMQ_WHEEL" ]; then
 fi
 if ! pip install --force-reinstall --no-deps "$WHEEL_FILE"; then
     echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
+    echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails"
     deactivate
     exit 1
