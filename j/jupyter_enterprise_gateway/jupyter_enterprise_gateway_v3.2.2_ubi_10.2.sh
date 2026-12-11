@@ -112,7 +112,7 @@ cd "$PACKAGE_DIR"
 git checkout "$PACKAGE_VERSION"
 echo "Resolved commit: $(git rev-parse HEAD)"
 
-# Apply patch to relax pyzmq bound and switch to pycryptodome (available as ppc64le wheel on DevFirst)
+# Apply patch to relax pyzmq bound and switch to pycryptodome (available as ppc64le binary wheel on DevFirst)
 PATCH_FILE="jupyter_enterprise_gateway_v3.2.2.patch"
 if [ -n "${BUILD_SCRIPT_PATH:-}" ] && [ -f "$(dirname "$BUILD_SCRIPT_PATH")/${PATCH_FILE}" ]; then
     echo "Applying patch from $(dirname "$BUILD_SCRIPT_PATH")/${PATCH_FILE}"
