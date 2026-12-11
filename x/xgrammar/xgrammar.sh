@@ -24,6 +24,9 @@ PACKAGE_URL="https://github.com/mlc-ai/xgrammar"
 # LD_LIBRARY_PATH)
 # =============================================================================
 BUILD_DEPS="pytorch numpy"
+# Publishes the xgrammar and apache_tvm_ffi wheels for downstream consumers (e.g. vllm)
+PROVIDES_ARTIFACT="xgrammar"
+LICENSE_SPDX="Apache-2.0"
 
 # =============================================================================
 # REQUIRED: Dependencies

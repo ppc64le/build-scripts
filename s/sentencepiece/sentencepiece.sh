@@ -1,12 +1,12 @@
 #!/bin/bash -e
 # -----------------------------------------------------------------------------
 # Package       : sentencepiece
-# Version       : v0.2.1
+# Version       : v0.2.2
 # Source repo   : https://github.com/google/sentencepiece
 # Tested on     : UBI:9.6
 # Language      : Python
 # Script License: Apache License, Version 2 or later
-# Maintainer    : Build Scripts Team <build-scripts@ibm.com>
+# Maintainer    : Sai Kiran Nukala <sai.kiran.nukala@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # REQUIRED: Package metadata
 # =============================================================================
 PACKAGE_NAME="sentencepiece"
-PACKAGE_VERSION="${1:-v0.2.1}"
+PACKAGE_VERSION="${1:-v0.2.2}"
 PACKAGE_URL="https://github.com/google/sentencepiece"
 
 # =============================================================================
@@ -37,9 +37,19 @@ SLES_DEP_PKGS=""
 # =============================================================================
 LICENSE_SPDX="Apache-2.0"
 
+# >=0.2.2 declares "license = \"Apache-2.0\"" (PEP 639) in python/pyproject.toml,
+# which the template's default setuptools<70 rejects; PEP 639 needs setuptools>=77
+pkg_ver=(${PACKAGE_VERSION#v})
+pkg_ver=(${pkg_ver//./ })
+if [[ ${pkg_ver[0]} -gt 0 ]] || [[ ${pkg_ver[1]} -gt 2 ]] || [[ ${pkg_ver[1]} -eq 2 && ${pkg_ver[2]} -ge 2 ]]; then
+    SETUPTOOLS_VERSION=">=77"
+fi
+
 # =============================================================================
 # CALLBACK: custom_install — build the C++ core with cmake, then the Python bindings wheel
 # =============================================================================
+# custom_install runs under "if !", so set -e is inactive: the whole body is one
+# && chain so any failure becomes the function's exit status (no return needed)
 custom_install() {
     local ARTIFACT_DIR
     ARTIFACT_DIR="$(artifact_dir "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}")"
@@ -47,10 +57,8 @@ custom_install() {
     if [[ -f "${ARTIFACT_DIR}/env.sh" ]]; then
         log_info "Artifact already exists at ${ARTIFACT_DIR}"
     else
-        log_info "Building sentencepiece C++ library"
-
-        mkdir -p build
-
+        log_info "Building sentencepiece C++ library" &&
+        mkdir -p build &&
         # SPM_ENABLE_TCMALLOC=OFF: avoid gperftools dependency
         # SPM_USE_BUILTIN_PROTOBUF=ON: use bundled protobuf
         cmake -S . -B build \
@@ -58,38 +66,30 @@ custom_install() {
             -DCMAKE_BUILD_TYPE=Release \
             -DSPM_BUILD_TEST=OFF \
             -DSPM_ENABLE_TCMALLOC=OFF \
-            -DSPM_USE_BUILTIN_PROTOBUF=ON
-
-        cmake --build build -j"$(nproc)"
-        cmake --install build
-
-        mkdir -p "${ARTIFACT_DIR}"
-
-        export PATH="${ARTIFACT_DIR}/bin:${PATH}"
-        export LD_LIBRARY_PATH="${ARTIFACT_DIR}/lib:${LD_LIBRARY_PATH:-}"
-        export PKG_CONFIG_PATH="${ARTIFACT_DIR}/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
-
-        # pybind11 is required by python/setup.py and --no-build-isolation skips build deps
-        log_info "Installing pybind11 for the Python bindings build"
-        python -m pip install pybind11
-
-        log_info "Building and installing the Python bindings wheel"
-        python -m pip wheel ./python --no-build-isolation --no-deps -w dist/
-        python -m pip install dist/sentencepiece-*.whl
-
-        _generate_env_sh "${ARTIFACT_DIR}" "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}"
-
-        cat >> "${ARTIFACT_DIR}/env.sh" << EOF
+            -DSPM_USE_BUILTIN_PROTOBUF=ON &&
+        cmake --build build -j"$(nproc)" &&
+        cmake --install build &&
+        mkdir -p "${ARTIFACT_DIR}" &&
+        _generate_env_sh "${ARTIFACT_DIR}" "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}" &&
+        cat >> "${ARTIFACT_DIR}/env.sh" << EOF &&
 
 export CMAKE_PREFIX_PATH="${ARTIFACT_DIR}:\${CMAKE_PREFIX_PATH:-}"
 EOF
-
         generate_artifact_manifest "${ARTIFACT_DIR}" \
             "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}" \
-            "${PACKAGE_URL}" "${LICENSE_SPDX}"
-
+            "${PACKAGE_URL}" "${LICENSE_SPDX}" &&
         log_info "sentencepiece installed to ${ARTIFACT_DIR}"
-    fi
+    fi &&
+    export PATH="${ARTIFACT_DIR}/bin:${PATH}" &&
+    export LD_LIBRARY_PATH="${ARTIFACT_DIR}/lib:${LD_LIBRARY_PATH:-}" &&
+    export PKG_CONFIG_PATH="${ARTIFACT_DIR}/lib/pkgconfig:${PKG_CONFIG_PATH:-}" &&
+    # Always build the wheel (even when the C++ artifact is cached) so dist/ is populated
+    # pybind11 is required by python/setup.py and --no-build-isolation skips build deps
+    log_info "Installing pybind11 for the Python bindings build" &&
+    python -m pip install pybind11 &&
+    log_info "Building and installing the Python bindings wheel" &&
+    python -m pip wheel ./python --no-build-isolation --no-deps -w dist/ &&
+    python -m pip install dist/sentencepiece-*.whl
 }
 
 # =============================================================================
@@ -102,6 +102,7 @@ custom_test_command() (
     log_info "Installing test dependencies (protobuf is needed by the >=0.2.2 tests)"
     python -m pip install protobuf
     # numpy comes from the BUILD_DEPS artifact; building it from source on ppc64le exceeds the container timeout
+    log_info "Verifying numpy artifact is importable"
     python -c "import numpy; print('NumPy artifact:', numpy.__version__, numpy.__file__)" \
         || log_warn "numpy not importable; numpy tests will be skipped"
     log_info "Running upstream sentencepiece tests"

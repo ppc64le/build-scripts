@@ -16,6 +16,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # =============================================================================
 PACKAGE_NAME="composio"
 PACKAGE_VERSION="${1:-py@0.16.0}"
+# GitHub tags use a "py@" prefix; add it if the caller passed a bare version (e.g. 0.16.0)
+PACKAGE_VERSION="py@${PACKAGE_VERSION#py@}"
 PACKAGE_URL="https://github.com/composiohq/composio"
 
 # Pure-Python package — wheel is py3-none-any; install from PyPI
