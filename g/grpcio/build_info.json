@@ -15,6 +15,15 @@
   "provides_artifact": "grpcio",
   "v2-enabled": true,
   "build_deps": ["re2", "abseil-cpp", "c-ares", "zlib"],
+  "v1.85.1 | v1.85.0": {
+    "build_deps": [
+      "re2:2022-04-01",
+      "abseil-cpp:20260526.0",
+      "c-ares:v1.34.5",
+      "zlib:v1.3.1"
+    ],
+    "build_script": "grpcio.sh"
+  },
   "v1.82.1 | v1.81.1 | v1.81.0 | v1.80.0 | v1.78.1 | v1.78.0|v1.76.0 | v1.75.1 | v1.75.0": {
     "build_deps": [
       "re2:2022-04-01",

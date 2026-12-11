@@ -31,6 +31,30 @@ RH_DEP_PKGS="git gcc gcc-c++ python3-devel zlib-devel libjpeg-devel libjpeg-turb
 DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
+
+# =============================================================================
+# HELPER: install_pillow — install Pillow from artifact wheel or pinned fallback
+# =============================================================================
+install_pillow() {
+    local python_abi pillow_dir pillow_wheel=""
+    python_abi=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
+    pillow_dir="${PILLOW_WHEEL_DIR:-${PILLOW_PREFIX:+${PILLOW_PREFIX}/wheels}}"
+
+    if [[ -n "${pillow_dir}" && -d "${pillow_dir}" ]]; then
+        pillow_wheel=$(find "${pillow_dir}" -iname "pillow-*-${python_abi}-${python_abi}-*.whl" 2>/dev/null | head -1)
+    fi
+
+    if [[ -n "${pillow_wheel}" ]]; then
+        log_info "Installing Pillow wheel from artifact: ${pillow_wheel}"
+        python -m pip install --force-reinstall --no-deps "${pillow_wheel}"
+    else
+        log_warn "No Pillow wheel for ${python_abi} found in '${pillow_dir:-<unset>}' — falling back to source build"
+        python -m pip install --no-binary pillow --force-reinstall "pillow==${PILLOW_VERSION:-12.3.0}"
+    fi
+}
+
+
+
 # =============================================================================
 # CALLBACK: post_clone — read and apply setuptools version from pyproject.toml
 # =============================================================================
@@ -73,16 +97,7 @@ subprocess.run([sys.executable, '-m', 'pip', 'install'] + requires, check=True)
     python -m pip install huggingface-hub
 
     log_info "Installing Pillow wheel from artifact into build venv"
-    local python_abi pillow_wheel=""
-    python_abi=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
-    pillow_wheel=$(find "/artifacts/pillow" -iname "pillow-*-${python_abi}-${python_abi}-*.whl" 2>/dev/null | head -1)
-    if [[ -n "${pillow_wheel}" ]]; then
-        log_info "Installing Pillow wheel: ${pillow_wheel}"
-        python -m pip install --no-deps "${pillow_wheel}"
-    else
-        log_warn "No Pillow wheel for ${python_abi} found in artifact — falling back to source build"
-        python -m pip install --no-binary pillow --force-reinstall pillow
-    fi
+    install_pillow
 }
 
 # =============================================================================
@@ -93,16 +108,7 @@ pre_test() {
     python -m pip install --upgrade pip setuptools wheel
     python -m pip install huggingface-hub
 
-    local python_abi pillow_wheel=""
-    python_abi=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
-    pillow_wheel=$(find "/artifacts/pillow" -iname "pillow-*-${python_abi}-${python_abi}-*.whl" 2>/dev/null | head -1)
-    if [[ -n "${pillow_wheel}" ]]; then
-        log_info "Installing Pillow wheel into test venv: ${pillow_wheel}"
-        python -m pip install --no-deps "${pillow_wheel}"
-    else
-        log_warn "No Pillow wheel for ${python_abi} found in artifact — falling back to source build"
-        python -m pip install --no-binary pillow --force-reinstall pillow
-    fi
+    install_pillow
 }
 
 # =============================================================================
