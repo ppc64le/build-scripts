@@ -114,9 +114,15 @@ echo "Resolved commit: $(git rev-parse HEAD)"
 
 # Apply patch to relax pyzmq bound and switch to pycryptodome (available as ppc64le wheel on DevFirst)
 PATCH_FILE="jupyter_enterprise_gateway_v3.2.2.patch"
-if [ -f "${SCRIPT_PATH}/${PATCH_FILE}" ]; then
+if [ -n "${BUILD_SCRIPT_PATH:-}" ] && [ -f "$(dirname "$BUILD_SCRIPT_PATH")/${PATCH_FILE}" ]; then
+    echo "Applying patch from $(dirname "$BUILD_SCRIPT_PATH")/${PATCH_FILE}"
+    git apply "$(dirname "$BUILD_SCRIPT_PATH")/${PATCH_FILE}"
+elif [ -f "${SCRIPT_PATH}/${PATCH_FILE}" ]; then
     echo "Applying patch from ${SCRIPT_PATH}/${PATCH_FILE}"
     git apply "${SCRIPT_PATH}/${PATCH_FILE}"
+elif [ -f "${BUILD_HOME}/j/jupyter_enterprise_gateway/${PATCH_FILE}" ]; then
+    echo "Applying patch from ${BUILD_HOME}/j/jupyter_enterprise_gateway/${PATCH_FILE}"
+    git apply "${BUILD_HOME}/j/jupyter_enterprise_gateway/${PATCH_FILE}"
 elif [ -f "${BUILD_HOME}/${PATCH_FILE}" ]; then
     echo "Applying patch from ${BUILD_HOME}/${PATCH_FILE}"
     git apply "${BUILD_HOME}/${PATCH_FILE}"
