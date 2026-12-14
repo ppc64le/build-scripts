@@ -47,6 +47,9 @@
   "v0.28.0": {
     "build_script": "vllm_v0.28.0_rocm_ubi_10.sh"
   },
+  "v0.31.0": {
+    "build_script": "vllm_v0.31.0_rocm_ubi_10.sh"
+  },
   "v0.33.0": {
     "build_script": "vllm_v0.33.0_rocm_ubi_10.sh"
   },
