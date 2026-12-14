@@ -2,6 +2,7 @@
     "maintainer": "Pratikt2312",
     "package_name": "aws-sdk-cpp",
     "github_url": "https://github.com/aws/aws-sdk-cpp",
+    "required_versions":{"Releases": ["*"], "Tags": ["1.11.833"]},
     "version": "1.11.833",
     "default_branch": "main",
     "build_script": "aws-sdk-cpp_1.11.833_ubi_10.2.sh",
