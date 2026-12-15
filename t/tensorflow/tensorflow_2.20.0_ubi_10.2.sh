@@ -8,7 +8,7 @@
 # Language      : C
 # Ci-Check  : True
 # Script License: Apache License 2.0
-# Maintainer    : Ramnath Nayak <Ramnath.Nayak@ibm.com>
+# Maintainer    : Veenious D Geevarghese <Veenious.Geevarghese@ibm.com>
 #
 # Disclaimer: This script has been tested in root mode on given
 # ==========  platform using the mentioned version of the package.
