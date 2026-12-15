@@ -109,10 +109,7 @@ build_opts+=(USE_THREAD=1)
 build_opts+=(NUM_THREADS=120)
 # Disable CPU/memory affinity handling to avoid problems with NumPy and R
 build_opts+=(NO_AFFINITY=1)
-# Build OpenBLAS
-# On UBI 10.2 (GCC 15) the BLAS reference tests run by the default "all" target report DGEMV/DGEMM failures
-# only when launched by make; the same binaries pass when run by hand. Build only the "shared" target
-# (it already depends on libs and netlib; naming libs/netlib explicitly races and corrupts the archive).
+# Build OpenBLAS shared library target
 make ${build_opts[@]} CFLAGS="${CF}" FFLAGS="${FFLAGS}" prefix=${OPENBLAS_PREFIX} shared
 # Install OpenBLAS
 CFLAGS="${CF}" FFLAGS="${FFLAGS}" make install PREFIX="${OPENBLAS_PREFIX}" ${build_opts[@]}
@@ -271,9 +268,7 @@ export USE_DEFAULT_PYTHON_LIB_PATH=1
 # Build the bazelrc
 BAZEL_RC_DIR=$(pwd)/tensorflow
 ARCH=`uname -p`
-# XNNPACK must be true: with false, the TFLite XNNPACK delegate objects end up in lib_pywrap_tensorflow_common.so with
-# 53 undefined xnn_* symbols and "import tensorflow" fails with "undefined symbol: xnn_delete_runtime".
-# The official TensorFlow 2.20.0 wheels (x86_64, aarch64) are built with true.
+# Enable XNNPACK to resolve xnn_* delegate symbols in lib_pywrap_tensorflow_common.so
 XNNPACK_STATUS=true
 NL=$'\n'
 if [ -n "${CPU_FLAGS}" ]; then
@@ -327,11 +322,7 @@ echo "----------------------------------Created bazelrc-------------------------
 
 export BUILD_TARGET="//tensorflow/tools/pip_package:wheel"
 
-#Install
-# Parallel jobs: GCC 15 (cc1plus) needs up to ~6 GB on the largest MLIR files, so too many jobs hit the OOM killer on a small host.
-# On a 14 GB host, 3 jobs was enough for the build but the test step needed 2. Default is 3; override with BAZEL_JOBS=<n>.
-# Build and test share BAZEL_OPTS so that both steps run with the same resource limits.
-# The Bazel output base is kept next to the checkout (not in $HOME/.cache), so the build cache survives if the container is removed.
+# Build wheel package
 BAZEL_USER_ROOT=${BAZEL_USER_ROOT:-$(pwd)/../bazel-cache}
 BAZEL_JOBS=${BAZEL_JOBS:-3}
 BAZEL_OPTS="--jobs=${BAZEL_JOBS} --local_cpu_resources=HOST_CPUS --local_ram_resources=HOST_RAM*0.75 --config=opt"
@@ -347,21 +338,14 @@ echo "-------------------------------tensroflow installation successful---------
 
 find ./bazel-bin/tensorflow/tools/pip_package/wheel_house -iname "*.whl" -exec cp {} $CURRENT_DIR  \;
 
-# Run TensorFlow unit tests.
-# Upstream used //tensorflow/tools/pip_package/..., but every test in that package is tagged "manual", which the "..." wildcard skips,
-# so Bazel found no tests ("No test targets were found") and nothing was ever tested. Real test targets are named explicitly here.
-# Override with TEST_TARGETS="<space-separated Bazel targets>" to run a different set.
-# import_api_packages_test_cpu imports every API package from the built wheel, so it catches broken extension modules.
-# Not in the default list: //tensorflow/tools/pip_package:manylinux_compliance_test, which fails because the wheel
-# needs libsqlite3.so.0 (TF_SYSTEM_LIBS="org_sqlite").
+# Run explicit TensorFlow unit tests
 TEST_TARGETS=${TEST_TARGETS:-"//tensorflow/core/framework:tensor_test //tensorflow/core/kernels:bias_op_test //tensorflow/core/kernels:matmul_op_test_cpu //tensorflow/tools/pip_package:import_api_packages_test_cpu"}
 
-# The test run must use the same bazelrc and options as the build above. Without them Bazel discards its analysis cache
-# and recompiles everything without -mcpu=power10 and -include cstdint (which fails again in tf_runtime crc32c.cc).
+# Test command reusing bazelrc and build options
 BAZEL_TEST_CMD="bazel --output_user_root=${BAZEL_USER_ROOT} --bazelrc=$BAZEL_RC_DIR/tensorflow.bazelrc test ${BAZEL_OPTS} --test_output=errors"
 BAZEL_TEST_LOG=${CURRENT_DIR}/bazel_test.log
 
-# Run bazel test once and take its own exit code (not tee's), so a failure does not stop the script before the result is reported.
+# Execute bazel test and capture return code
 set +e
 ${BAZEL_TEST_CMD} -k ${TEST_TARGETS} 2>&1 | tee ${BAZEL_TEST_LOG}
 TEST_RC=${PIPESTATUS[0]}
