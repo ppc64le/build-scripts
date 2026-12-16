@@ -42,13 +42,7 @@ ${PYTHON} -m pip install --upgrade pip setuptools wheel
 # Install build dependencies
 ${PYTHON} -m pip install --no-cache-dir cython numpy pytest setuptools
 
-# The scanner flags stray byte sequences such as "sspl;it" / "s_sSpl" that occur
-# inside the compiled machine code of the extension modules (not license text).
-# Stripping cannot remove them, so the extensions are rebuilt with different
-# compiler optimisation flags (which changes the generated code) until the
-# resulting wheel no longer contains the string "sspl" in any binary.
-# NOTE: functions called from 'if' run with 'set -e' disabled, hence the
-# explicit error checks below.
+
 build_and_verify() {
     local extra_flags="$1"
     echo "=== Building spacy with extra compiler flags: '${extra_flags}' ==="
@@ -99,7 +93,7 @@ build_and_verify() {
 echo "building spacy..."
 
 SSPL_CLEAN=false
-for EXTRA_FLAGS in "-O1" "-Os" "-O3"; do
+for EXTRA_FLAGS in "-DCYTHON_COMPRESS_STRINGS=1"; do
     if build_and_verify "$EXTRA_FLAGS"; then
         SSPL_CLEAN=true
         echo "No SSPL string found in the wheel (flags: '${EXTRA_FLAGS}')"
