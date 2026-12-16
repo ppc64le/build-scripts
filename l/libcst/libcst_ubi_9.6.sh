@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 #
 # Package       : libcst
-# Version       : 1.9.0
+# Version       : v1.9.0
 # Source repo   : https://github.com/Instagram/LibCST
 # Tested on     : UBI:9.6
 # Language      : Python

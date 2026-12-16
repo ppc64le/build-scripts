@@ -2,7 +2,7 @@
     "maintainer":"vrushanaik",
     "package_name" : "libcst",
     "github_url":"https://github.com/Instagram/LibCST",
-    "version": "1.9.0",
+    "version": "v1.9.0",
     "default_branch": "main",
     "package_dir": "l/libcst",
     "build_script": "libcst_ubi_9.6.sh",
@@ -11,7 +11,7 @@
     "use_non_root_user": false,
     "wheel_build": true,
     "required_versions":{"Releases": ["*"], "Tags": ["*"]},
-    "1.9.0": {
+    "v1.9.0": {
         "build_script": "libcst_ubi_9.6.sh"
     },
     "*": {
