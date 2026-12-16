@@ -23,8 +23,8 @@
 #   rpms   (default) - Install ROCm RPMs from a provided repo URL
 #   path             - Assume ROCm is already present; use ROCM_PATH as-is
 #
-# PyTorch, torchvision, and torchaudio are installed from the IBM ROCm devpi
-# wheel index (DEVPI_ROCM_INDEX) rather than built from source.
+# PyTorch, torchvision, torchaudio, and mooncake-transfer-engine-rocm are installed
+# from the IBM ROCm devpi wheel index (DEVPI_ROCM_INDEX) rather than built from source.
 #
 # Runtime dependencies that are only available on the IBM devpi index
 # (xgrammar, sentencepiece, etc.) are installed from DEVPI_INDEX before the
@@ -39,8 +39,6 @@
 #   ROCM_PATH            - Path to ROCm installation (default: /opt/rocm)
 #   ROCM_REPO_URL        - RPM repo baseurl for ROCm
 #   PYTORCH_ROCM_ARCH    - Semicolon-separated GPU targets (default: gfx90a;gfx950)
-#   MOONCAKE_WHEEL       - Path to a local mooncake-transfer-engine-rocm wheel.
-#                          Required until the wheel is published to DEVPI_ROCM_INDEX.
 #   DEVPI_INDEX          - IBM ppc64le devpi wheel index URL
 #                          (default: https://wheels.developerfirst.ibm.com/ppc64le/linux/+simple)
 #   DEVPI_ROCM_INDEX     - IBM ppc64le ROCm-specific devpi wheel index URL
@@ -64,7 +62,6 @@ DEVPI_INDEX=${DEVPI_INDEX:-"https://wheels.developerfirst.ibm.com/ppc64le/linux/
 DEVPI_ROCM_INDEX=${DEVPI_ROCM_INDEX:-"https://wheels.developerfirst.ibm.com/ppc64le/rocm/+simple"}
 # GPU architecture targets — override via env var (e.g. gfx90a;gfx950)
 PYTORCH_ROCM_ARCH=${PYTORCH_ROCM_ARCH:-"gfx90a;gfx950"}
-MOONCAKE_WHEEL=${MOONCAKE_WHEEL:-""}
 
 if [[ "$ROCM_INSTALL_MODE" != "rpms" && "$ROCM_INSTALL_MODE" != "path" ]]; then
     echo "ERROR: ROCM_INSTALL_MODE must be one of: rpms, path"
@@ -76,7 +73,6 @@ echo "  PACKAGE_VERSION  : $PACKAGE_VERSION"
 echo "  ROCM_INSTALL_MODE: $ROCM_INSTALL_MODE"
 echo "  ROCM_PATH        : $ROCM_PATH"
 echo "  PYTORCH_ROCM_ARCH: $PYTORCH_ROCM_ARCH"
-echo "  MOONCAKE_WHEEL   : ${MOONCAKE_WHEEL:-"(not set — will install from DEVPI_ROCM_INDEX)"}"
 echo "  DEVPI_INDEX      : $DEVPI_INDEX"
 echo "  DEVPI_ROCM_INDEX : $DEVPI_ROCM_INDEX"
 echo "======================="
@@ -460,24 +456,12 @@ echo "Devpi runtime deps installed"
 # Install mooncake-transfer-engine-rocm
 #
 # vLLM v0.31.0 requires mooncake-transfer-engine-rocm >= 0.3.13 in
-# requirements/rocm.txt.  The wheel is not yet on the IBM devpi index so it
-# is installed from a local path supplied via MOONCAKE_WHEEL.
-#
-# TODO: once the wheel is published to DEVPI_ROCM_INDEX, remove the
-# MOONCAKE_WHEEL local-path branch and the env var.
+# requirements/rocm.txt. Installed from the IBM ROCm devpi index.
 # ---------------------------------------------------------------------------
-if [[ -n "$MOONCAKE_WHEEL" ]]; then
-    [[ -f "$MOONCAKE_WHEEL" ]] || { echo "ERROR: MOONCAKE_WHEEL file not found: ${MOONCAKE_WHEEL}"; exit 1; }
-    echo "Installing mooncake-transfer-engine-rocm from local wheel: ${MOONCAKE_WHEEL}"
-    $PYTHON -m pip install --prefer-binary \
-        --extra-index-url "${DEVPI_INDEX}" \
-        "${MOONCAKE_WHEEL}"
-else
-    echo "Installing mooncake-transfer-engine-rocm from ROCm devpi index"
-    $PYTHON -m pip install --prefer-binary \
-        --extra-index-url "${DEVPI_ROCM_INDEX}" \
-        "mooncake-transfer-engine-rocm>=0.3.13"
-fi
+echo "Installing mooncake-transfer-engine-rocm from ROCm devpi index"
+$PYTHON -m pip install --prefer-binary \
+    --extra-index-url "${DEVPI_ROCM_INDEX}" \
+    "mooncake-transfer-engine-rocm>=0.3.13"
 
 # ---------------------------------------------------------------------------
 # Build vLLM wheel
