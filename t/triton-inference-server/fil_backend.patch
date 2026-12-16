@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index f14add1..0a7eb88 100644
+index 4fd00ec..91cf97f 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -78,7 +78,10 @@ else()
+@@ -74,7 +74,10 @@ else()
    # - Target names -------------------------------------------------------------
    set(BACKEND_NAME "fil")
    set(BACKEND_TARGET "triton_${BACKEND_NAME}")
@@ -14,14 +14,14 @@ index f14add1..0a7eb88 100644
  
    ##############################################################################
    # - Prepare rapids-cmake -----------------------------------------------------
-@@ -274,7 +277,19 @@ else()
+@@ -276,7 +279,19 @@ else()
      TARGETS ${BACKEND_TARGET}
      LIBRARY DESTINATION ${BACKEND_FOLDER}/${BACKEND_NAME}
    )
 +  # nvforest++ is a CPM sub-project target; install(TARGETS) cannot reach it
 +  # from the top-level project. Install the built shared library directly.
 +  install(
-+    FILES $<TARGET_FILE:nvforest::nvforest++>
++    FILES $<TARGET_FILE:nvforest::nvforest>
 +    DESTINATION ${BACKEND_FOLDER}/${BACKEND_NAME}
 +  )
  
@@ -35,7 +35,7 @@ index f14add1..0a7eb88 100644
    # - build test executable ----------------------------------------------------
  
 diff --git a/ops/Dockerfile b/ops/Dockerfile
-index e4b4115..91c63bf 100644
+index e41312d..3334333 100644
 --- a/ops/Dockerfile
 +++ b/ops/Dockerfile
 @@ -46,14 +46,20 @@ RUN gpuci_mamba_retry create -n triton_test \
@@ -67,7 +67,7 @@ index e4b4115..91c63bf 100644
  
  FROM ${SDK_IMAGE} as sdk-image
  
-@@ -80,22 +86,28 @@ ENV PATH="/root/miniconda3/bin:${PATH}"
+@@ -81,22 +87,28 @@ ENV PATH="/root/miniconda3/bin:${PATH}"
  
  # In CI, CPU base image may not have curl, but it also does not need to update
  # the cuda keys
@@ -112,7 +112,7 @@ index e4b4115..91c63bf 100644
  
  # Stage immediately before building; useful for build iteration
  FROM base as build-prep
-@@ -162,7 +174,7 @@ COPY --from=conda-dev /conda/dev /conda/dev
+@@ -159,7 +171,7 @@ COPY --from=conda-dev /conda/dev /conda/dev
  
  SHELL ["/bin/bash", "-c"]
  
@@ -121,7 +121,7 @@ index e4b4115..91c63bf 100644
   && cmake \
        --log-level=VERBOSE \
        -GNinja \
-@@ -185,7 +197,7 @@ ENV CCACHE_DIR=/ccache
+@@ -180,7 +192,7 @@ ENV CCACHE_DIR=/ccache
  
  ARG CCACHE_REMOTE_STORAGE
  

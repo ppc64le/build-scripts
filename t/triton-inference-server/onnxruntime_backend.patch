@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index bf374cd..c53c6b9 100644
+index 43ef398..29e9e5c 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -355,7 +355,7 @@ if(TRITON_ONNXRUNTIME_DOCKER_BUILD)
@@ -23,10 +23,10 @@ index bf374cd..c53c6b9 100644
        COMMAND docker create --name onnxruntime_backend_ort ${TRITON_ONNXRUNTIME_DOCKER_IMAGE}
        COMMAND rm -fr onnxruntime
 diff --git a/tools/gen_ort_dockerfile.py b/tools/gen_ort_dockerfile.py
-index cdb4253..e429a21 100755
+index da62894..05fcda3 100755
 --- a/tools/gen_ort_dockerfile.py
 +++ b/tools/gen_ort_dockerfile.py
-@@ -170,19 +170,29 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
+@@ -198,19 +198,30 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
      # if the changes become more substantial.
      if target_platform() == "rhel":
          df += """
@@ -37,31 +37,32 @@ index cdb4253..e429a21 100755
 +        https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm && \
 +        dnf config-manager --set-enabled crb &&\
 +        dnf install gperf libarchive-devel numactl-devel readline-devel libusb patch -y && \
-+        dnf remove -y centos-gpg-keys-9.0-38.el9.noarch centos-stream-repos-9.0-38.el9.noarch
++        dnf remove -y centos-gpg-keys-9.0-38.el9.noarch centos-stream-repos-9.0-38.el9.noar
  RUN dnf install -y \\
          ca-certificates \\
 -        curl \\
          git \\
 -        gnupg \\
          openssl-devel \\
-+	python3.12 \\
++        python3.12 \\
          python3.12-devel \\
-         python3.12-pip \\
-+	python3.12-numpy \\
++        python3.12-pip \\
++        python3.12-numpy \\
          wget \\
 -        zip
 +        zip \\
-+	cmake \\
-+	g++
++        cmake \\
++        g++
 +
 +RUN ln -sf $(which python3.12) /usr/bin/python3 && ln -sf $(which pip3.12) /usr/bin/pip3 && ln -sf $(which pip3.12) /usr/bin/pip
  
+ ENV PATH="/opt/_internal/pipx/shared/bin:$PATH"
 -RUN pip3 install \\
 +RUN pip3 install --no-cache-dir \\
         cmake==4.0.3 \\
         numpy \\
         packaging \\
-@@ -245,7 +255,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \\
+@@ -274,7 +285,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \\
          wget \\
          zip
  
