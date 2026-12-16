@@ -10,6 +10,13 @@
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": "false",
+  "required_versions": {
+    "Releases": ["*"],
+    "Tags": ["*"]
+  },
+  "release-v3.8.18": {
+    "build_script": "spacy_v3.8.18_ubi_9.6.sh"
+  },
   "*":{
     "build_script":"spacy_ubi_9.6.sh"
   }
