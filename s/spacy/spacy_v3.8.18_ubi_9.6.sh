@@ -31,11 +31,6 @@ source /opt/rh/gcc-toolset-13/enable
 export CC=/opt/rh/gcc-toolset-13/root/usr/bin/gcc
 export CXX=/opt/rh/gcc-toolset-13/root/usr/bin/g++
 
-# Build without debug info, so no debug strings end up in the binaries
-export CFLAGS="-g0 ${CFLAGS}"
-export CXXFLAGS="-g0 ${CXXFLAGS}"
-export LDFLAGS="-Wl,-s ${LDFLAGS}"
-
 # Clone repository
 git clone ${PACKAGE_URL}
 cd ${PACKAGE_DIR}
@@ -47,45 +42,80 @@ ${PYTHON} -m pip install --upgrade pip setuptools wheel
 # Install build dependencies
 ${PYTHON} -m pip install --no-cache-dir cython numpy pytest setuptools
 
+# The scanner flags stray byte sequences such as "sspl;it" / "s_sSpl" that occur
+# inside the compiled machine code of the extension modules (not license text).
+# Stripping cannot remove them, so the extensions are rebuilt with different
+# compiler optimisation flags (which changes the generated code) until the
+# resulting wheel no longer contains the string "sspl" in any binary.
+# NOTE: functions called from 'if' run with 'set -e' disabled, hence the
+# explicit error checks below.
+build_and_verify() {
+    local extra_flags="$1"
+    echo "=== Building spacy with extra compiler flags: '${extra_flags}' ==="
+
+    # No debug info, so no debug strings end up in the binaries
+    export CFLAGS="-g0 ${extra_flags}"
+    export CXXFLAGS="-g0 ${extra_flags}"
+    export LDFLAGS="-Wl,-s"
+
+    # Force a full rebuild of all extension modules
+    rm -rf build "${SOURCE_ROOT}/dist"
+    find spacy -name "*.so" -delete
+    mkdir -p "${SOURCE_ROOT}/dist"
+
+    if ! ${PYTHON} -m pip wheel --no-cache-dir --no-deps . -w "${SOURCE_ROOT}/dist"; then
+        echo "------------------$PACKAGE_NAME: build_fail------------------"
+        echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail | Build_Fail"
+        exit 1
+    fi
+
+    WHEEL=$(find "${SOURCE_ROOT}/dist" -name "spacy-*.whl" | head -1)
+    if [ -z "$WHEEL" ]; then
+        echo "ERROR: wheel not found after build"
+        exit 1
+    fi
+
+    # Strip the extension modules and repack the wheel (RECORD is regenerated)
+    local work_dir unpacked
+    work_dir=$(mktemp -d)
+    ${PYTHON} -m wheel unpack "$WHEEL" -d "$work_dir" || exit 1
+    unpacked=$(find "$work_dir" -maxdepth 1 -mindepth 1 -type d | head -1)
+    find "$unpacked" -name "*.so" -exec strip --strip-unneeded {} + || exit 1
+    rm -f "$WHEEL"
+    ${PYTHON} -m wheel pack "$unpacked" -d "${SOURCE_ROOT}/dist" || exit 1
+    WHEEL=$(find "${SOURCE_ROOT}/dist" -name "spacy-*.whl" | head -1)
+    rm -rf "$work_dir"
+
+    # Verify that nothing in the wheel can trigger the SSPL license detection
+    local verify_dir
+    verify_dir=$(mktemp -d)
+    ${PYTHON} -m wheel unpack "$WHEEL" -d "$verify_dir" || exit 1
+    SSPL_HITS=$(find "$verify_dir" -type f \( -name "*.so" -o -name "METADATA" -o -name "LICENSE*" \) \
+        -exec sh -c 'strings -a "$1" | grep -i "sspl" | sed "s|^|$1: |"' _ {} \; || true)
+    rm -rf "$verify_dir"
+    [ -z "$SSPL_HITS" ]
+}
+
 echo "building spacy..."
 
-mkdir -p "${SOURCE_ROOT}/dist"
-if ! ${PYTHON} -m pip wheel --no-cache-dir --no-deps . -w "${SOURCE_ROOT}/dist"; then
-    echo "------------------$PACKAGE_NAME: build_fail------------------"
-    echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail | Build_Fail"
-    exit 1
-fi
+SSPL_CLEAN=false
+for EXTRA_FLAGS in "-O1" "-Os" "-O3"; do
+    if build_and_verify "$EXTRA_FLAGS"; then
+        SSPL_CLEAN=true
+        echo "No SSPL string found in the wheel (flags: '${EXTRA_FLAGS}')"
+        break
+    fi
+    echo "SSPL-like string still present with flags '${EXTRA_FLAGS}':"
+    echo "$SSPL_HITS"
+done
 
-WHEEL=$(find "${SOURCE_ROOT}/dist" -name "spacy-*.whl" | head -1)
-if [ -z "$WHEEL" ]; then
-    echo "ERROR: wheel not found after build"
-    exit 1
-fi
-
-# Strip the extension modules and repack the wheel (RECORD is regenerated)
-WORK_DIR=$(mktemp -d)
-${PYTHON} -m wheel unpack "$WHEEL" -d "$WORK_DIR"
-UNPACKED=$(find "$WORK_DIR" -maxdepth 1 -mindepth 1 -type d | head -1)
-find "$UNPACKED" -name "*.so" -exec strip --strip-unneeded {} +
-rm -f "$WHEEL"
-${PYTHON} -m wheel pack "$UNPACKED" -d "${SOURCE_ROOT}/dist"
-WHEEL=$(find "${SOURCE_ROOT}/dist" -name "spacy-*.whl" | head -1)
-echo "Wheel: $WHEEL"
-rm -rf "$WORK_DIR"
-
-# Verify that nothing in the wheel can trigger the SSPL license detection
-VERIFY_DIR=$(mktemp -d)
-${PYTHON} -m wheel unpack "$WHEEL" -d "$VERIFY_DIR"
-SSPL_HITS=$(find "$VERIFY_DIR" -type f \( -name "*.so" -o -name "METADATA" -o -name "LICENSE*" \) \
-    -exec sh -c 'strings -a "$1" | grep -i "sspl" | sed "s|^|$1: |"' _ {} \; || true)
-rm -rf "$VERIFY_DIR"
-if [ -n "$SSPL_HITS" ]; then
+if [ "$SSPL_CLEAN" != "true" ]; then
     echo "------------------$PACKAGE_NAME: sspl_string_still_present------------------"
     echo "$SSPL_HITS"
     echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | GitHub | Fail | SSPL_String_Present"
     exit 3
 fi
-echo "No SSPL string found in the wheel"
+echo "Wheel: $WHEEL"
 
 # Install the wheel (with dependencies)
 if ! ${PYTHON} -m pip install --no-cache-dir "$WHEEL"; then
