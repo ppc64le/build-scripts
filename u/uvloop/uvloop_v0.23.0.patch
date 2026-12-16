@@ -1,0 +1,33 @@
+diff --git a/tests/test_pipes.py b/tests/test_pipes.py
+index c2b8a01..77ae074 100644
+--- a/tests/test_pipes.py
++++ b/tests/test_pipes.py
+@@ -1,4 +1,5 @@
+ import asyncio
++import fcntl
+ import io
+ import os
+ import socket
+@@ -250,6 +251,13 @@ class _BasePipeTest:
+ 
+     def test_write_buffer_full(self):
+         rpipe, wpipe = os.pipe()
++        # Default pipe capacity is 16 pages (1MiB with 64KiB pages), so scale
++        # the write budget with it to still reach the high-water mark.
++        try:
++            pipe_size = fcntl.fcntl(wpipe, fcntl.F_GETPIPE_SZ)
++        except (AttributeError, OSError):  # not Linux, or Python < 3.10
++            pipe_size = 0
++        max_writes = max(32, pipe_size // 32768 + 32)
+         pipeobj = io.open(wpipe, 'wb', 1024)
+ 
+         proto = MyWritePipeProto(loop=self.loop)
+@@ -259,7 +267,7 @@ class _BasePipeTest:
+         self.assertIs(transport, proto.transport)
+         self.assertEqual('CONNECTED', proto.state)
+ 
+-        for i in range(32):
++        for i in range(max_writes):
+             transport.write(b'x' * 32768)
+             if proto.paused:
+                 transport.write(b'x' * 32768)
