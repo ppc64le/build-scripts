@@ -59,6 +59,18 @@ def trigger_script_validation_checks(file_name, version, image_name):
                 log_file.write(decoded_line + "\n")
 
             result = container.wait()
+
+            if int(result["StatusCode"]) == 0 and os.environ.get("ENABLE_DEPENDENCY_DELTA_SCAN", "false").lower() == "true":
+                snapshot_tag = f"pr_build_snapshot_{package.lower()}"
+                print(f"Creating container snapshot for dependency delta scan: {snapshot_tag}")
+                try:
+                    container.commit(repository=snapshot_tag)
+                    with open(os.path.join(current_dir, "container_snapshot_tag.txt"), "w") as f:
+                        f.write(snapshot_tag)
+                    with open(os.path.join(current_dir, "base_docker_image.txt"), "w") as f:
+                        f.write(image_name)
+                except Exception as commit_err:
+                    print(f"Warning: Failed to create container snapshot: {commit_err}")
         except Exception as e:
             print(f"Failed to create or run container: {e}")
             raise
