@@ -2,7 +2,7 @@
   "maintainer": "Daniel Schenker <daniel.schenker@ibm.com>",
   "package_name": "vllm-rocm",
   "github_url": "https://github.com/vllm-project/vllm.git",
-  "version": "v0.33.0",
+  "version": "v0.31.0",
   "wheel_build": true,
   "default_branch": "main",
   "package_dir": "v/vllm-rocm",
@@ -46,6 +46,9 @@
   },
   "v0.28.0": {
     "build_script": "vllm_v0.28.0_rocm_ubi_10.sh"
+  },
+  "v0.31.0": {
+    "build_script": "vllm_v0.31.0_rocm_ubi_10.sh"
   },
   "v0.33.0": {
     "build_script": "vllm_v0.33.0_rocm_ubi_10.sh"
