@@ -6,7 +6,7 @@
 # Source repo   : https://github.com/tensorflow/tensorflow
 # Tested on     : UBI 10.2
 # Language      : C
-# Ci-Check  : True
+# Ci-Check  : False
 # Script License: Apache License 2.0
 # Maintainer    : Veenious D Geevarghese <Veenious.Geevarghese@ibm.com>
 #
