@@ -1,23 +1,16 @@
 {
-  "maintainer": "akash-kaothalkar",
+  "maintainer": "IBM Build Team",
   "package_name": "vllm",
+  "language": "python",
   "github_url": "https://github.com/vllm-project/vllm",
-  "version": "v0.33.0",
+  "version": "v0.8.4",
   "wheel_build": true,
-  "default_branch": "main",
-  "build_script": "vllm_v0.33.0_ubi_9.6.sh",
   "package_dir": "v/vllm",
+  "default_branch": "main",
+  "build_script": "vllm.sh",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": false,
-  "required_versions": {
-    "Releases": [
-      "*"
-    ],
-    "Tags": [
-      "v0.33.0"
-    ]
-  },
   "auditwheel_exclude": [
     "libc10.so",
     "libtorch.so",
@@ -25,64 +18,28 @@
     "libtorch_python.so",
     "libshm.so"
   ],
+  "tier": 5,
+  "tier_description": "Final target package - consumer of all prior tiers",
+  "build_deps": [
+    "pytorch",
+    "torchvision",
+    "torchaudio",
+    "pyarrow"
+  ],
+  "notes": [
+    "vLLM is the end goal of the build pipeline",
+    "Requires PyTorch built from source on ppc64le",
+    "CPU-only builds on POWER architecture (no CUDA)",
+    "Uses artifact system to source pre-built dependencies"
+  ],
   "v0.8.4": {
-    "build_script": "vllm_ubi_9.3.sh"
-  },
-  "v0.10.*": {
-    "build_script": "vllm_v0.10.0_ubi_9.3.sh"
-  },
-  "v0.11.1": {
-    "build_script": "vllm_v0.11.1_ubi_9.5.sh"
-  },
-  "v0.15.1": {
-    "build_script": "vllm_v0.15.1_ubi_9.5.sh"
-  },
-  "v0.16.0": {
-    "build_script": "vllm_v0.16.0_ubi_9.6.sh"
-  },
-  "v0.18.1": {
-    "build_script": "vllm_v0.18.1_ubi_9.5.sh"
-  },
-  "v0.21.0": {
-    "build_script": "vllm_v0.21.0_ubi_9.5.sh"
-  },
-  "v0.22.0": {
-    "build_script": "vllm_v0.22.0_ubi_9.5.sh"
-  },
-  "v0.23.0": {
-    "build_script": "vllm_v0.23.0_ubi_9.5.sh"
-  },
-  "v0.24.0": {
-    "build_script": "vllm_v0.23.0_ubi_9.5.sh"
-  },
-  "v0.25.0": {
-    "build_script": "vllm_v0.23.0_ubi_9.5.sh"
-  },
-  "v0.25.1": {
-    "build_script": "vllm_v0.25.1_ubi_9.5.sh"
-  },
-  "v0.26.0": {
-    "build_script": "vllm_v0.25.1_ubi_9.5.sh"
-  },
-  "v0.27.*": {
-    "build_script": "vllm_v0.27.0_ubi_9.5.sh"
-  },
-  "v0.28.0": {
-    "build_script": "vllm_v0.27.0_ubi_9.5.sh"
-  },
-  "v0.29.0": {
-    "build_script": "vllm_v0.27.0_ubi_9.5.sh"
-  },
-  "v0.30.0": {
-    "build_script": "vllm_v0.27.0_ubi_9.5.sh"
-  },
-  "v0.33.*": {
-    "build_script": "vllm_v0.33.0_ubi_9.6.sh"
-  },
-  "v0.33.0": {
-    "build_script": "vllm_v0.33.0_ubi_9.6.sh"
+    "build_script": "vllm.sh",
+    "pytorch_version": "v2.6.0",
+    "torchvision_version": "v0.21.0",
+    "torchaudio_version": "v2.6.0",
+    "pyarrow_version": "apache-arrow-19.0.0"
   },
   "*": {
-    "build_script": "vllm_v0.33.0_ubi_9.6.sh"
+    "build_script": "vllm.sh"
   }
 }

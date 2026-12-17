@@ -1,23 +1,20 @@
 {
-  "maintainer": "tejasBadjateIBM",
+  "maintainer": "ibm",
   "package_name": "hdf5",
   "github_url": "https://github.com/HDFGroup/hdf5",
-  "required_versions":{"Releases": ["*"], "Tags": ["hdf5-1_12_1"]}, 
-  "version": "hdf5-1_12_1",
-  "wheel_build" : true,
+  "version": "hdf5-1_14_3",
+  "wheel_build": false,
   "package_dir": "h/hdf5",
   "default_branch": "develop",
-  "build_script": "hdf5_ubi_9.3.sh",
+  "build_script": "hdf5.sh",
   "docker_build": false,
   "validate_build_script": true,
-  "use_non_root_user": "false",
+  "use_non_root_user": false,
   "auditwheel_exclude": [
     "libhdf5*"
   ],
-  "*":{
-    "build_script":[ 
-      "hdf5_ubi_9.3.sh",
-      "hdf5_ubi_10.2.sh"
-    ]
+  "provides_artifact": "hdf5",
+  "*": {
+    "build_script": "hdf5.sh"
   }
 }

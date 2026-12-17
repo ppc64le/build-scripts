@@ -1,9 +1,9 @@
 {
-  "maintainer": "kiranNukal",
+  "maintainer": "Build Scripts Team",
   "package_name": "sentencepiece",
-  "language": "Python",
+  "language": "python",
   "github_url": "https://github.com/google/sentencepiece",
-  "version": "v0.2.2",
+  "version": "v0.2.1",
   "wheel_build": true,
   "resource_class": "heavy",
   "package_dir": "s/sentencepiece",

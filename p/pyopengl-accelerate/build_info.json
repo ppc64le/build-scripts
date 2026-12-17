@@ -1,19 +1,14 @@
 {
-  "maintainer": "kiranNukal",
+  "maintainer": "ramnathnayak-ibm",
   "package_name": "pyopengl-accelerate",
   "wheel_name": "pyopengl",
   "github_url": "https://github.com/mcfletch/pyopengl",
-  "version": "3.1.10",
-  "wheel_build": true,
+  "version": "release-3.1.9",
   "default_branch": "master",
   "package_dir": "p/pyopengl-accelerate",
   "build_script": "pyopengl-accelerate.sh",
-  "language": "Python",
+  "language": "python",
   "docker_build": false,
   "validate_build_script": true,
-  "v2-enabled": true,
-  "build_deps": ["numpy:v2.2.5"],
-  "*": {
-    "build_script": "pyopengl-accelerate.sh"
-  }
+  "v2-enabled": true
 }

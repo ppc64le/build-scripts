@@ -103,4 +103,3 @@ custom_install() {
 # Execute the build
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/base.sh"
-
