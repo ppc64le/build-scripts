@@ -16,4 +16,3 @@
     "build_script": "confluent-kafka-python.sh"
   }
 }
-

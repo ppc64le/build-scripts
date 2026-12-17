@@ -89,4 +89,3 @@ custom_test_command() {
 # Execute the build (invokes the Python template)
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
-

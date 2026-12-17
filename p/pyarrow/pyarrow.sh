@@ -419,4 +419,3 @@ print(int(int(pandas.__version__.split('.')[0]) >= 3 and not hasattr(pc._pandas_
 # Execute the build (invokes the Python template)
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
-

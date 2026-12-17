@@ -1,19 +1,21 @@
 {
-  "maintainer": "Harithanagothu2",
+  "maintainer": "ibm",
   "package_name": "libvpx",
+  "language": "c",
   "github_url": "https://github.com/webmproject/libvpx",
   "version": "v1.13.1",
-  "wheel_build" : true,
+  "wheel_build": false,
   "package_dir": "l/libvpx",
   "default_branch": "main",
-  "build_script": "libvpx_ubi_9.3.sh",
+  "build_script": "libvpx.sh",
   "docker_build": false,
   "validate_build_script": true,
-  "use_non_root_user": "false",
+  "use_non_root_user": false,
   "auditwheel_exclude": [
     "libvpx*"
   ],
-  "*":{
-    "build_script":"libvpx_ubi_9.3.sh"
+  "provides_artifact": "libvpx",
+  "*": {
+    "build_script": "libvpx.sh"
   }
 }

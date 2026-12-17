@@ -1,9 +1,7 @@
 {
   "maintainer": "IBM",
   "package_name": "torchaudio",
-  "v2-enabled": true,
   "language": "python",
-  "resource_class": "medium",
   "github_url": "https://github.com/pytorch/audio",
   "version": "v2.6.0",
   "default_branch": "main",
@@ -22,106 +20,11 @@
   ],
   "wheel_build": true,
   "provides_artifact": "torchaudio",
-  "build_deps": [
-    "openblas:v0.3.29",
-    "libprotobuf:v26.1",
-    "abseil-cpp:20240116.2",
-    "pytorch:v2.6.0"
-  ],
+  "build_deps": ["pytorch:v2.6.0"],
   "v2.6.*": {
-    "build_deps": [
-      "openblas:v0.3.29",
-      "libprotobuf:v26.1",
-      "abseil-cpp:20240116.2",
-      "pytorch:v2.6.0"
-    ],
-    "patches": {
-      "LICENSE_EXCLUDE_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/0001-Excluded-source-that-has-commercial-license.patch",
-      "TORCHAUDIO_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/torchaudio_v2.6.0.patch"
-    },
-    "build_script": "torchaudio.sh"
-  },
-  "v2.7.*": {
-    "build_deps": [
-      "openblas:v0.3.29",
-      "libprotobuf:v26.1",
-      "abseil-cpp:20240116.2",
-      "pytorch:v2.7.1"
-    ],
-    "patches": {
-      "LICENSE_EXCLUDE_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/0001-Excluded-source-that-has-commercial-license.patch",
-      "TORCHAUDIO_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/torchaudio_v2.7.1.patch"
-    },
-    "build_script": "torchaudio.sh"
-  },
-  "v2.8.*": {
-    "build_deps": [
-      "openblas:v0.3.29",
-      "libprotobuf:v26.1",
-      "abseil-cpp:20240116.2",
-      "pytorch:v2.8.0"
-    ],
-    "patches": {
-      "LICENSE_EXCLUDE_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/0001-Excluded-source-that-has-commercial-license.patch",
-      "TORCHAUDIO_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/torchaudio_v2.8.0.patch"
-    },
-    "build_script": "torchaudio.sh"
-  },
-  "v2.9.0": {
-    "build_deps": [
-      "openblas:v0.3.29",
-      "libprotobuf:v26.1",
-      "abseil-cpp:20240116.2",
-      "pytorch:v2.9.0"
-    ],
-    "patches": {
-      "LICENSE_EXCLUDE_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/0001-Excluded-source-that-has-commercial-license-new.patch",
-      "TORCHAUDIO_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/torchaudio_v2.9.0.patch"
-    },
-    "build_script": "torchaudio.sh"
-  },
-  "v2.9.1": {
-    "build_deps": [
-      "openblas:v0.3.29",
-      "libprotobuf:v26.1",
-      "abseil-cpp:20240116.2",
-      "pytorch:v2.9.1"
-    ],
-    "patches": {
-      "LICENSE_EXCLUDE_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/0001-Excluded-source-that-has-commercial-license-new.patch",
-      "TORCHAUDIO_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/torchaudio_v2.9.1.patch"
-    },
-    "build_script": "torchaudio.sh"
-  },
-  "v2.10.*": {
-    "build_deps": [
-      "openblas:v0.3.29",
-      "libprotobuf:v26.1",
-      "abseil-cpp:20240116.2",
-      "pytorch:v2.10.0"
-    ],
-    "patches": {
-      "LICENSE_EXCLUDE_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/0001-Excluded-source-that-has-commercial-license-new.patch",
-      "TORCHAUDIO_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/torchaudio_v2.9.1.patch"
-    },
-    "build_script": "torchaudio.sh"
-  },
-  "v2.11.*": {
-    "build_deps": [
-      "openblas:v0.3.29",
-      "libprotobuf:v26.1",
-      "abseil-cpp:20240116.2",
-      "pytorch:v2.11.0"
-    ],
-    "patches": {
-      "LICENSE_EXCLUDE_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/0001-Excluded-source-that-has-commercial-license-new.patch"
-    },
     "build_script": "torchaudio.sh"
   },
   "*": {
-    "patches": {
-      "LICENSE_EXCLUDE_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/t/torchaudio/patches/0001-Excluded-source-that-has-commercial-license-new.patch"
-    },
     "build_script": "torchaudio.sh"
   }
 }

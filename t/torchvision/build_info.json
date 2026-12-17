@@ -1,16 +1,17 @@
 {
-  "maintainer": "Siddesh-Sangodkar1",
+  "maintainer": "Build Scripts Team",
   "package_name": "torchvision",
+  "language": "python",
   "github_url": "https://github.com/pytorch/vision",
-  "version": "v0.29.0",
+  "version": "v0.21.0",
+  "wheel_build": true,
+  "resource_class": "medium",
   "default_branch": "main",
   "package_dir": "t/torchvision",
-  "build_script": "torchvision_0.29.0_ubi_10.2.sh",
+  "build_script": "torchvision.sh",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": false,
-  "wheel_build": true,
-  "skip_python_versions": ["3.10"],
   "auditwheel_exclude": [
     "libc10.so",
     "libtorch.so",
@@ -18,28 +19,9 @@
     "libtorch_python.so",
     "libshm.so"
   ],
-  "v*.*.*": {
-    "build_script": "torchvision_0.26.0_ubi_9.6.sh"
-  },
-  "v0.22.0": {
-    "build_script": "torchvision_ubi_9.3.sh"
-  },
-  "v0.22.1": {
-    "build_script": "torchvision_ubi_9.3.sh"
-  },
-  "v0.21.0": {
-    "build_script": "torchvision_ubi_9.3.sh"
-  },
-  "v0.16.1": {
-    "build_script": "torchvision_0.16.1_ubi_9.6.sh"
-  },
-  "v0.24.1": {
-    "build_script": "torchvision_0.24.1_ubi_9.6.sh"
-  },
-  "v0.29.0": {
-    "build_script": [
-      "torchvision_0.26.0_ubi_9.6.sh",
-      "torchvision_0.29.0_ubi_10.2.sh"
-    ]
+  "provides_artifact": "torchvision",
+  "build_deps": ["pytorch"],
+  "*": {
+    "build_script": "torchvision.sh"
   }
 }

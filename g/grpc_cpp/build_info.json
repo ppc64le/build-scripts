@@ -1,0 +1,125 @@
+{
+  "maintainer": "ibm",
+  "package_name": "grpc_cpp",
+  "github_url": "https://github.com/grpc/grpc",
+  "version": "v1.68.0",
+  "wheel_build": true,
+  "package_dir": "g/grpc_cpp",
+  "default_branch": "master",
+  "build_script": "grpc_cpp.sh",
+  "docker_build": false,
+  "resource_class": "heavy",
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "auditwheel_exclude": [
+    "libaddress*",
+    "libgpr*",
+    "libgrpc*",
+    "libupb*",
+    "libutf8_range_lib*"
+  ],
+  "provides_artifact": "grpc_cpp",
+  "build_deps": ["c-ares", "re2", "libprotobuf", "abseil-cpp"],
+  "v1.80.0 | v1.78.1 | v1.78.0": {
+    "build_deps": [
+      "c-ares:v1.34.4",
+      "re2:2024-07-02",
+      "libprotobuf:v29.3",
+      "abseil-cpp:20240722.0"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.76.0": {
+    "build_deps": [
+      "c-ares:v1.34.3",
+      "re2:2024-07-02",
+      "libprotobuf:v29.2",
+      "abseil-cpp:20240722.0"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.75.1 | v1.75.0": {
+    "build_deps": [
+      "c-ares:v1.34.3",
+      "re2:2024-07-02",
+      "libprotobuf:v29.1",
+      "abseil-cpp:20240722.0"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.74.0": {
+    "build_deps": [
+      "c-ares:v1.34.3",
+      "re2:2024-07-02",
+      "libprotobuf:v29.0",
+      "abseil-cpp:20240722.0"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.73.1 | v1.73.0 | v1.72.1 | v1.72.0 | v1.71.1 | v1.71.0 | v1.70.1 | v1.70.0 | v1.69.0": {
+    "build_deps": [
+      "c-ares:v1.34.3",
+      "re2:2024-07-02",
+      "libprotobuf:v28.3",
+      "abseil-cpp:20240722.0"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.68.1 | v1.68.0": {
+    "build_deps": [
+      "c-ares:v1.33.1",
+      "re2:2024-07-02",
+      "libprotobuf:v28.2",
+      "abseil-cpp:20240722.0"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.67.1": {
+    "build_deps": [
+      "c-ares:v1.33.1",
+      "re2:2024-07-02",
+      "libprotobuf:v27.3",
+      "abseil-cpp:20240722.0"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.64.1": {
+    "build_deps": [
+      "c-ares:cares-1_28_1",
+      "re2:2024-02-01",
+      "libprotobuf:v26.1",
+      "abseil-cpp:20240116.2"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.62.3": {
+    "build_deps": [
+      "c-ares:cares-1_27_0",
+      "re2:2023-09-01",
+      "libprotobuf:v25.3",
+      "abseil-cpp:20240116.1"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.59.3": {
+    "build_deps": [
+      "c-ares:cares-1_19_1",
+      "re2:2023-03-01",
+      "libprotobuf:v23.4",
+      "abseil-cpp:20230802.1"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "v1.55.4 | v1.54.3 | v1.53.0": {
+    "build_deps": [
+      "c-ares:cares-1_19_0",
+      "re2:2022-04-01",
+      "libprotobuf:v21.12",
+      "abseil-cpp:20230125.3"
+    ],
+    "build_script": "grpc_cpp.sh"
+  },
+  "*": {
+    "build_script": "grpc_cpp.sh"
+  }
+}

@@ -1,33 +1,26 @@
-From 5ff67e8a522484241854bf4b05f9e1788c4812f0 Mon Sep 17 00:00:00 2001
-From: Nishidha Panpaliya <nishidha.panpaliya@partner.ibm.com>
-Date: Thu, 4 Sep 2025 07:54:52 -0400
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Build Scripts Team <build-scripts@ibm.com>
+Date: Tue, 17 Mar 2026 21:00:00 -0400
 Subject: [PATCH] Exclude source that has commercial license
 
+SWAG models (regnet, vision_transformer) are released under CC-BY-NC 4.0
+which prohibits commercial use. This patch removes them from the build.
 ---
- README.md                                |    3 -
- torchvision/models/__init__.py           |    4 +-
- torchvision/models/regnet.py             | 1571 ----------------------
- torchvision/models/vision_transformer.py |  864 ------------
- 4 files changed, 2 insertions(+), 2440 deletions(-)
- delete mode 100644 torchvision/models/regnet.py
- delete mode 100644 torchvision/models/vision_transformer.py
-
 diff --git a/README.md b/README.md
-index 1076a7a186..ac74d6cf33 100644
+index 1076a7a..6748101 100644
 --- a/README.md
 +++ b/README.md
-@@ -109,9 +109,6 @@ The pre-trained models provided in this library may have their own licenses or t
+@@ -109,8 +109,6 @@ The pre-trained models provided in this library may have their own licenses or t
  dataset used for training. It is your responsibility to determine whether you have permission to use the models for your
  use case.
  
 -More specifically, SWAG models are released under the CC-BY-NC 4.0 license. See
 -[SWAG LICENSE](https://github.com/facebookresearch/SWAG/blob/main/LICENSE) for additional details.
--
+ 
  ## Citing TorchVision
  
- If you find TorchVision useful in your work, please consider citing the following BibTeX entry:
 diff --git a/torchvision/models/__init__.py b/torchvision/models/__init__.py
-index 6ea0a1f717..190bbe2b4d 100644
+index 6ea0a1f..190bbe2 100644
 --- a/torchvision/models/__init__.py
 +++ b/torchvision/models/__init__.py
 @@ -6,12 +6,12 @@ from .googlenet import *
@@ -47,7 +40,7 @@ index 6ea0a1f717..190bbe2b4d 100644
  from . import detection, optical_flow, quantization, segmentation, video
 diff --git a/torchvision/models/regnet.py b/torchvision/models/regnet.py
 deleted file mode 100644
-index f37b2994e4..0000000000
+index f37b299..0000000
 --- a/torchvision/models/regnet.py
 +++ /dev/null
 @@ -1,1571 +0,0 @@
@@ -1624,7 +1617,7 @@ index f37b2994e4..0000000000
 -    return _regnet(params, weights, progress, **kwargs)
 diff --git a/torchvision/models/vision_transformer.py b/torchvision/models/vision_transformer.py
 deleted file mode 100644
-index f2983ef9db..0000000000
+index f2983ef..0000000
 --- a/torchvision/models/vision_transformer.py
 +++ /dev/null
 @@ -1,864 +0,0 @@
@@ -2492,6 +2485,3 @@ index f2983ef9db..0000000000
 -            model_state = model_state_copy
 -
 -    return model_state
--- 
-2.47.3
-

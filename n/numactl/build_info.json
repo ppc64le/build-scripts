@@ -1,19 +1,20 @@
 {
-    "maintainer": "Balavva-Mirji",
-    "package_name": "numactl",
-    "github_url": "https://github.com/numactl/numactl",
-    "version": "v2.0.19",
-    "wheel_build" : true,
-    "default_branch": "master",
-    "build_script": "numactl_ubi_9.3.sh",
-    "package_dir": "n/numactl",
-    "validate_build_script": true,
-    "use_non_root_user": false,
-    "docker_build": false,
-    "auditwheel_exclude": [
-      "libnuma*"
-    ],
-    "v2.*.*": {
-      "build_script": "numactl_ubi_9.3.sh"
-    }
+  "maintainer": "ibm",
+  "package_name": "numactl",
+  "github_url": "https://github.com/numactl/numactl",
+  "version": "v2.0.19",
+  "wheel_build": false,
+  "package_dir": "n/numactl",
+  "default_branch": "master",
+  "build_script": "numactl.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "auditwheel_exclude": [
+    "libnuma*"
+  ],
+  "provides_artifact": "numactl",
+  "*": {
+    "build_script": "numactl.sh"
+  }
 }

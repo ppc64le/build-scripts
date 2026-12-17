@@ -1,24 +1,20 @@
 {
-    "maintainer": "kiranNukal",
-    "package_name": "tensorflow_model_optimization",
-    "github_url": "https://github.com/tensorflow/model-optimization",
-    "version": "v0.8.0",
-    "wheel_build" : true,
-    "default_branch": "master",
-    "package_dir": "t/tensorflow_model_optimization",
-    "build_script": "tensorflow_model_optimization_ubi_9.3.sh",
-    "docker_build": false,
-    "validate_build_script": true,
-    "use_non_root_user": false,
-    "auditwheel_exclude": [
-      "libtensorflow_framework.so.2",
-      "libpython3.10.so.1.0",
-      "libpython3.11.so.1.0",
-      "libpython3.12.so.1.0",
-      "libpython3.13.so.1.0",
-      "libpython3.14.so.1.0"
-    ],
-    "*": {
-        "build_script": "tensorflow_model_optimization_ubi_9.3.sh"
-     }
+  "maintainer": "kiranNukal",
+  "package_name": "tensorflow_model_optimization",
+  "github_url": "https://github.com/tensorflow/model-optimization",
+  "version": "v0.8.0",
+  "wheel_build": true,
+  "default_branch": "master",
+  "package_dir": "t/tensorflow_model_optimization",
+  "build_script": "tensorflow_model_optimization.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "auditwheel_exclude": [
+    "libtensorflow_framework.so.2",
+    "libpython*"
+  ],
+  "*": {
+    "build_script": "tensorflow_model_optimization.sh"
+  }
 }
