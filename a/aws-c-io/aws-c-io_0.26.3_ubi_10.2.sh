@@ -30,12 +30,13 @@ AWS_C_COMMON_VERSION=v0.14.0
 AWS_C_COMMON_SCRIPT=aws-c-common_${AWS_C_COMMON_VERSION#v}_ubi_10.2.sh
 AWS_C_CAL_VERSION=v0.9.14
 AWS_C_CAL_SCRIPT=aws-c-cal_${AWS_C_CAL_VERSION#v}_ubi_10.2.sh
-S2N_TLS_VERSION=v1.7.14
+S2N_TLS_VERSION=v1.7.4
+S2N_TLS_SCRIPT=s2n-tls_${S2N_TLS_VERSION#v}_ubi_10.2.sh
 
 export INDEX_URL_DEVPY="https://wheels.developerfirst.ibm.com/ppc64le/linux/+simple"
 
 # Detect CPU generation and set optimization flags accordingly
-if grep -q "POWER10" /proc/cpuinfo 2>/dev/null; then
+if grep -iq "POWER10" /proc/cpuinfo || lscpu | grep -iq "POWER10"; then
     CPU_FLAGS="-mcpu=power10 -mtune=power10"
     echo "Detected POWER10 -- applying power10 optimization flags"
 else
@@ -97,28 +98,27 @@ fi
 cd "$WORKING_DIR"
 AWS_C_CAL_DIR=$(python3 -c "import os, aws_c_cal; print(os.path.dirname(aws_c_cal.__file__))")
 
-# s2n-tls is built against the system OpenSSL (same libcrypto as aws-c-cal)
-echo "-------------------Building s2n-tls ${S2N_TLS_VERSION}----------------------"
-rm -rf s2n-tls
-if ! git clone https://github.com/aws/s2n-tls.git s2n-tls; then
-    echo "------------------$PACKAGE_NAME:install_fails (s2n-tls clone failed)--------------"
+echo "-------------------Installing s2n-tls----------------------"
+if python3 -m pip show s2n-tls 2>/dev/null | grep -q "^Version: ${S2N_TLS_VERSION#v}$"; then
+    echo "s2n-tls wheel already installed"
+elif python3 -m pip install --only-binary=s2n-tls "s2n-tls==${S2N_TLS_VERSION#v}" --index-url "${INDEX_URL_DEVPY}"; then
+    echo "s2n-tls wheel installed from DevFirst"
+elif wget -q "https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/s/s2n-tls/${S2N_TLS_SCRIPT}"; then
+    echo "s2n-tls wheel not on DevFirst, building with ${S2N_TLS_SCRIPT}"
+    if ! bash "${S2N_TLS_SCRIPT}" "$S2N_TLS_VERSION"; then
+        echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
+        echo "$PACKAGE_URL $PACKAGE_NAME"
+        echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails"
+        exit 1
+    fi
+else
+    echo "------------------$PACKAGE_NAME:install_fails (s2n-tls not available)----------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails"
     exit 1
 fi
-cd s2n-tls
-git checkout "$S2N_TLS_VERSION"
-S2N_TLS_INSTALL="${WORKING_DIR}/deps/s2n-tls"
-cmake -S . -B build \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_FLAGS="${CPU_FLAGS}" \
-    -DCMAKE_INSTALL_PREFIX="${S2N_TLS_INSTALL}" \
-    -DCMAKE_INSTALL_LIBDIR=lib64 \
-    -DBUILD_SHARED_LIBS=ON \
-    -DBUILD_TESTING=OFF
-cmake --build build -j"$(nproc)"
-cmake --install build
 cd "$WORKING_DIR"
+S2N_TLS_DIR=$(python3 -c "import os, s2n_tls; print(os.path.dirname(s2n_tls.__file__))")
 
 rm -rf "$PACKAGE_DIR"
 if ! git clone "$PACKAGE_URL" "$PACKAGE_DIR"; then
@@ -140,11 +140,11 @@ PREFIX="${SOURCE_DIR}/local/aws_c_io"
 if ! (cmake -S . -B build_cmake \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_C_FLAGS="${CPU_FLAGS}" \
-        -DCMAKE_PREFIX_PATH="${AWS_C_COMMON_DIR};${AWS_C_CAL_DIR};${S2N_TLS_INSTALL}" \
+        -DCMAKE_PREFIX_PATH="${AWS_C_COMMON_DIR};${AWS_C_CAL_DIR};${S2N_TLS_DIR}" \
         -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
         -DCMAKE_INSTALL_LIBDIR=lib64 \
         -DCMAKE_SKIP_BUILD_RPATH=ON \
-        -DCMAKE_INSTALL_RPATH='$ORIGIN:$ORIGIN/../../aws_c_common/lib64:$ORIGIN/../../aws_c_cal/lib64' \
+        -DCMAKE_INSTALL_RPATH='$ORIGIN:$ORIGIN/../../aws_c_common/lib64:$ORIGIN/../../aws_c_cal/lib64:$ORIGIN/../../s2n_tls/lib64' \
         -DBUILD_SHARED_LIBS=ON \
         -DBUILD_TESTING=ON \
       && cmake --build build_cmake -j"$(nproc)" \
@@ -160,7 +160,7 @@ fi
 # that are blocked on restricted networks.
 CTEST_EXCLUDE='^(channel_connect_some_hosts_timeout|tls_client_channel_negotiation_error_socket_closed|connect_timeout|connect_timeout_cancelation|cleanup_before_connect_or_timeout_doesnt_explode|tls_client_channel_negotiation_error_legacy_crypto_tls10|tls_client_channel_negotiation_override_legacy_crypto_tls10|tls_client_channel_negotiation_success_legacy_crypto_tls11|tls_client_channel_negotiation_error_override_legacy_crypto_tls11|tls_client_channel_negotiation_success_tls12)$'
 
-export LD_LIBRARY_PATH="${SOURCE_DIR}/build_cmake:${AWS_C_COMMON_DIR}/lib64:${AWS_C_CAL_DIR}/lib64:${S2N_TLS_INSTALL}/lib64"
+export LD_LIBRARY_PATH="${SOURCE_DIR}/build_cmake:${AWS_C_COMMON_DIR}/lib64:${AWS_C_CAL_DIR}/lib64:${S2N_TLS_DIR}/lib64"
 if ! (cd build_cmake && ctest --output-on-failure -j4 -E "${CTEST_EXCLUDE}"); then
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
@@ -168,8 +168,6 @@ if ! (cd build_cmake && ctest --output-on-failure -j4 -E "${CTEST_EXCLUDE}"); th
     exit 2
 fi
 
-# Ship libs2n in the wheel; libaws-c-io finds it through RUNPATH $ORIGIN
-cp -a "${S2N_TLS_INSTALL}"/lib64/libs2n.so* "${PREFIX}/lib64/"
 touch local/aws_c_io/__init__.py
 
 _PYPROJECT_SRC=""
@@ -202,18 +200,19 @@ if ! python3 -c "import os, aws_c_io; d = os.path.dirname(aws_c_io.__file__); as
 fi
 
 # Test the wheel: run the same upstream tests again, now against the libraries from the
-# installed aws_c_io, aws_c_common and aws_c_cal wheels
+# installed aws_c_io, aws_c_common, aws_c_cal and s2n_tls wheels
 AWS_C_IO_WHEEL_DIR=$(python3 -c "import os, aws_c_io; print(os.path.dirname(aws_c_io.__file__))")
-# libs2n is NOT on LD_LIBRARY_PATH here: it must be resolved from the wheel (RUNPATH $ORIGIN)
+# s2n_tls omitted here to verify libs2n resolves via RUNPATH; added back for the test binaries (no RUNPATH)
 export LD_LIBRARY_PATH="${AWS_C_IO_WHEEL_DIR}/lib64:${AWS_C_COMMON_DIR}/lib64:${AWS_C_CAL_DIR}/lib64"
 ldd "${AWS_C_IO_WHEEL_DIR}/lib64/libaws-c-io.so" | grep -E 'aws|s2n'
-if ! ldd "${AWS_C_IO_WHEEL_DIR}/lib64/libaws-c-io.so" | grep -q "libs2n.so.*${AWS_C_IO_WHEEL_DIR}"; then
-    echo "libs2n is not loaded from the aws_c_io wheel"
+if ! ldd "${AWS_C_IO_WHEEL_DIR}/lib64/libaws-c-io.so" | grep -q "libs2n.so.*s2n_tls/lib64"; then
+    echo "libs2n is not loaded from the s2n_tls wheel"
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_success_but_test_Fails"
     exit 2
 fi
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:${S2N_TLS_DIR}/lib64"
 if ! (cd build_cmake && ctest --output-on-failure -j4 -E "${CTEST_EXCLUDE}"); then
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"

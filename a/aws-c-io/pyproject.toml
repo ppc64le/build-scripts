@@ -12,7 +12,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aws-c-io"
 version = "{PACKAGE_VERSION}"
-dependencies = ["aws-c-common", "aws-c-cal"]
+dependencies = ["aws-c-common", "aws-c-cal", "s2n-tls"]
 description = "AWS C IO: event-driven framework for implementing application protocols, with TLS (s2n)."
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -29,7 +29,7 @@ upstream = "https://github.com/awslabs/aws-c-io"
 namespaces = true
 where = ["local"]
 
-# Package data: shared libs (aws-c-io plus libs2n), headers, cmake config
+# Package data: shared libs, headers, cmake config
 [tool.setuptools.package-data]
 "aws_c_io" = [
     "lib64/*.so*",
