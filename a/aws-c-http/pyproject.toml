@@ -12,7 +12,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aws-c-http"
 version = "{PACKAGE_VERSION}"
-dependencies = ["aws-c-common", "aws-c-cal", "aws-c-io", "aws-c-compression"]
+dependencies = ["aws-c-common", "aws-c-cal", "s2n-tls", "aws-c-io", "aws-c-compression"]
 description = "AWS C HTTP: C99 implementation of the HTTP/1.1 and HTTP/2 specifications."
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -29,7 +29,7 @@ upstream = "https://github.com/awslabs/aws-c-http"
 namespaces = true
 where = ["local"]
 
-# Package data: shared libs (aws-c-http plus libs2n), headers, cmake config
+# Package data: shared libs, headers, cmake config
 [tool.setuptools.package-data]
 "aws_c_http" = [
     "lib64/*.so*",
