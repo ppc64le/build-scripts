@@ -1,5 +1,6 @@
 # Minimum requirements for the build system to execute.
 # Do not include sys,subprocess and os as they are default packages
+[build-system]
 requires = [
     "setuptools",
     "wheel",
@@ -14,18 +15,19 @@ name = "lame"
 version = "{PACKAGE_VERSION}"
 
 #One line description
-description = "High quality MPEG Audio Layer III (MP3) encoder"
+description = "Provides lame for cpp packaging"
 
 #Classifiers to improve pacakage discoverability
 classifiers = [
   "Development Status :: 5 - Production/Stable",
-  "License :: LGPL",
+  "Programming Language :: C",
+  "License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)",
 ]
 
 #Project URLs
 [project.urls]
-homepage = "https://lame.sourceforge.io/"
-upstream = "https://downloads.sourceforge.net/sourceforge/lame/lame/3.100.tar.gz"
+homepage = "https://github.com/enzo1982/lame"
+upstream = "https://github.com/enzo1982/lame"
 
 #Find packages files in local folder, this is needed as we are not following standar directory structure of setuptools
 [tool.setuptools.packages.find]
@@ -37,9 +39,6 @@ where = ["local"]
 #Package data to add bazel in wheel, this is needed as its not a .py file
 [tool.setuptools.package-data]
 lame = ["__init__.py", "bin/*", "lib/*", "include/lame/*", "share/doc/lame/html/*", "share/doc/man/man1/*" ]
-
-[project.scripts]
-lame = "lame:lameCLI"
 
 [tool.distutils.bdist_wheel]
 plat-name = "linux_ppc64le"  # Explicitly set the platform tag

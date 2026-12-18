@@ -1,25 +1,57 @@
 {
-    "maintainer": "shubhamgoel3",
-    "package_name": "statsmodels",
-    "github_url": "https://github.com/statsmodels/statsmodels.git",
-    "version": "v0.15.0",
-    "wheel_build" : true,
-    "default_branch": "main",
-    "package_dir": "s/statsmodels",
-    "build_script": "statsmodels_0.15.0_ubi_10.2.sh",
-    "docker_build": false,
-    "validate_build_script": true,
-    "use_non_root_user": false,
-    "v0.13.5": {
-      "build_script": "statsmodels_ubi_9.3.sh"
-    },
-    "v0.14.0": {
-      "build_script": "statsmodels_0.14.0_ubi_9.3.sh"
-    },
-    "*": {
-      "build_script": [
-        "statsmodels_0.14.6_ubi_9.3.sh",
-        "statsmodels_0.15.0_ubi_10.2.sh"
-      ] 
-    }
+  "maintainer": "Sanket-Kumbhar",
+  "package_name": "statsmodels",
+  "language": "Python",
+  "github_url": "https://github.com/statsmodels/statsmodels",
+  "version": "v0.15.0",
+  "wheel_build": true,
+  "default_branch": "main",
+  "package_dir": "s/statsmodels",
+  "build_script": "statsmodels.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "resource_class": "heavy",
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "build_deps": [
+    "numpy",
+    "scipy",
+    "pandas"
+  ],
+  "v0.14.4": {
+    "build_deps": [
+      "numpy:v2.2.5",
+      "scipy:v1.15.2",
+      "pandas:v2.3.3"
+    ],
+    "build_script": "statsmodels.sh"
+  },
+  "v0.14.5": {
+    "build_deps": [
+      "numpy:v2.2.5",
+      "scipy:v1.15.2",
+      "pandas:v2.3.3"
+    ],
+    "build_script": "statsmodels.sh"
+  },
+  "v0.14.6": {
+    "build_deps": [
+      "numpy:v2.2.5",
+      "scipy:v1.15.2",
+      "pandas:v2.3.3"
+    ],
+    "build_script": "statsmodels.sh"
+  },
+  "v0.15.0": {
+    "build_deps": [
+      "openblas",
+      "numpy:v2.2.5",
+      "scipy:v1.17.1",
+      "pandas:v2.2.3"
+    ],
+    "build_script": "statsmodels.sh"
+  },
+  "*": {
+    "build_script": "statsmodels.sh"
   }
+}

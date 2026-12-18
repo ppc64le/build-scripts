@@ -1,0 +1,18 @@
+{
+  "maintainer": "ibm",
+  "package_name": "lame",
+  "language": "c",
+  "github_url": "https://github.com/enzo1982/lame",
+  "version": "RELEASE__3_100",
+  "default_branch": "master",
+  "build_script": "lame.sh",
+  "v2-enabled": true,
+  "wheel_build": false,
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "lame",
+  "*": {
+    "build_script": "lame.sh"
+  }
+}

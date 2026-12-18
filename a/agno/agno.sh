@@ -49,6 +49,7 @@ pre_test() {
     # Pin mcp<2.0 after [dev] install — mcp>=2.0 uses TypedDict extra_items
     # which requires Python 3.13+ and fails collection on Python 3.11
     python -m pip install "mcp<2.0"
+    python -m pip install "typing-extensions>=4.15.0"
 }
 
 # =============================================================================
@@ -74,6 +75,8 @@ pre_test() {
 # =============================================================================
 custom_test_command() {
     log_info "Running ${PACKAGE_NAME} unit tests"
+    # Ensure typing_extensions>=4.15.0 (for TypeForm) and mcp<2.0 after package wheel install
+    python -m pip install "typing-extensions>=4.15.0" "mcp<2.0"
     # asyncio_mode=auto is already set in pyproject.toml [tool.pytest.ini_options]
     python -m pytest \
         --import-mode=importlib \
@@ -103,4 +106,5 @@ custom_test_command() {
 # Execute the build (invokes the Python template)
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+
 

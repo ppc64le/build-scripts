@@ -1,0 +1,17 @@
+{
+    "maintainer": "sahil-phalle",
+    "package_name": "tree-sitter-c",
+    "github_url": "https://github.com/tree-sitter/tree-sitter-c",
+    "version": "v0.24.1",
+    "default_branch": "master",
+    "build_script": "tree-sitter-c.sh",
+    "package_dir": "t/tree-sitter-c",
+    "docker_build": false,
+    "wheel_build": true,
+    "v2-enabled": true,
+    "validate_build_script": true,
+    "language": "Python",
+    "*": {
+        "build_script": "tree-sitter-c.sh"
+    }
+}

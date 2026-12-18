@@ -1,5 +1,6 @@
 # Minimum requirements for the build system to execute.
 # Do not include sys,subprocess and os as they are default packages
+[build-system]
 requires = [
     "setuptools",
     "wheel",
@@ -14,18 +15,18 @@ name = "ffmpeg"
 version = "{PACKAGE_VERSION}"
 
 #One line description
-description = "Cross-platform solution to record, convert and stream audio and video."
+description = "Provides ffmpeg for cpp packaging"
 
 #Classifiers to improve pacakage discoverability
 classifiers = [
   "Development Status :: 5 - Production/Stable",
-  "Programming Language :: C++",
-  "License :: GPL 3",
+  "Programming Language :: C",
+  "License :: OSI Approved :: GNU Lesser General Public License v2.1 or later (LGPLv2.1+)",
 ]
 
 #Project URLs
 [project.urls]
-homepage = "https://www.ffmpeg.org"
+homepage = "https://github.com/FFmpeg/FFmpeg"
 upstream = "https://github.com/FFmpeg/FFmpeg"
 
 #Find packages files in local folder, this is needed as we are not following standar directory structure of setuptools
@@ -38,7 +39,7 @@ where = ["local"]
 #Package data to add bazel in wheel, this is needed as its not a .py file
 [tool.setuptools.package-data]
 ffmpeg = ["bin/*", "lib/**/*", "include/**/*", "share/**/*"]
- 
+
 [tool.distutils.bdist_wheel]
 plat-name = "linux_ppc64le"  # Explicitly set the platform tag
 universal = false  # Disable universal wheel (forces platform-specific build)

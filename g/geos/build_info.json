@@ -1,13 +1,18 @@
 {
-  "maintainer": "IBM-Currency-Helper",
+  "maintainer": "kiranNukal",
   "package_name": "geos",
   "github_url": "https://github.com/libgeos/geos",
-  "version": "3.11.1",
-  "default_branch": "master",
-  "build_script": "geos_ubi_8.5.sh",
+  "version": "3.12.1",
+  "wheel_build": false,
   "package_dir": "g/geos",
+  "default_branch": "main",
+  "build_script": "geos.sh",
+  "v2-enabled": true,
   "docker_build": false,
-  "*.*.*": {
-    "build_script": "geos_ubi_8.5.sh"
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "geos",
+  "*": {
+    "build_script": "geos.sh"
   }
 }

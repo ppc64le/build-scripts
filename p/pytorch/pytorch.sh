@@ -276,7 +276,7 @@ custom_install() {
         [[ -n "${lock_fd}" ]] || sleep 30
     done
 
-    # Build wheel into dist/ (templates/python.sh will automatically detect and process it into output artifacts)
+    # Build wheel into dist/ (v2-templates/python.sh will automatically detect and process it into output artifacts)
     mkdir -p dist
     log_info "Building PyTorch wheel into dist/..."
     python setup.py bdist_wheel --dist-dir dist

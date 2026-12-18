@@ -6,7 +6,7 @@
 # Tested on     : UBI:9.6
 # Language      : Python
 # Script License: Apache License, Version 2.0 or later
-# Maintainer    : Build Scripts Team
+# Maintainer    : Sanket-Kumbhar <Sanket.Kumbhar@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -26,7 +26,7 @@ DEB_DEP_PKGS="git gcc g++ libssl-dev libkrb5-dev python3-dev python3-pip python3
 SLES_DEP_PKGS="git gcc gcc-c++ libopenssl-devel krb5-devel python3-devel python3-pip"
 
 # =============================================================================
-# CALLBACK: post_clone
+# CALLBACK: post_clone — apply version-specific patches and pin setuptools_scm
 # Routes to the correct patch file based on version:
 #   v2.2.x (< v2.3.0)   → patches/pymssql_v2.2.x.patch
 #           v2.3.2       → patches/pymssql_v2.3.2.patch
@@ -67,7 +67,7 @@ post_clone() {
 }
 
 # =============================================================================
-# CALLBACK: custom_install
+# CALLBACK: custom_install — build FreeTDS-linked pymssql via dev/build.py and install from dist/
 # pymssql cannot use `python -m build` because it relies on dev/build.py to
 # download and statically link FreeTDS.  The workflow is:
 #   1. Install build-time Python deps (Cython, wheel, setuptools_scm).
@@ -85,6 +85,7 @@ post_clone() {
 # =============================================================================
 custom_install() {
     local version_num="${PACKAGE_VERSION#v}"
+    export SETUPTOOLS_SCM_PRETEND_VERSION="${version_num}"
 
     log_info "Installing Python build dependencies..."
     if [[ -f "dev/requirements-dev.txt" ]]; then
@@ -141,7 +142,7 @@ custom_install() {
 }
 
 # =============================================================================
-# CALLBACK: pre_test
+# CALLBACK: pre_test — install test deps and remove crashing pytest plugins
 # Install test dependencies and sanitise the pytest plugin set before the
 # test runner fires.  Removing pytest-cov and pytest-xdist prevents crashes
 # during entrypoint loading when those plugins are not fully compatible.
