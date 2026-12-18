@@ -27,11 +27,11 @@ SLES_DEP_PKGS=""
 NOARCH="true"
 
 # =============================================================================
-# CALLBACK: pre_test — install test-only dependencies
+# CALLBACK: pre_test — install test deps; pin pytest<8 because pytest-forked --forked exits with status 3 on pytest>=8
 # =============================================================================
 pre_test() {
     log_info "Installing test dependencies..."
-    python -m pip install cryptography pytest-timeout ansible-core pytest-mock pytest-forked
+    python -m pip install "pytest<8" cryptography pytest-timeout ansible-core pytest-mock pytest-forked
     # Uninstall pytest-xdist if present as a transitive dep — its worker pool hangs
     # after suite completion on ppc64le CI
     python -m pip uninstall -y pytest-xdist 2>/dev/null

@@ -1,16 +1,25 @@
-
 {
   "maintainer": "vinodk99",
   "package_name": "torchdata",
   "github_url": "https://github.com/pytorch/data",
   "version": "v0.7.1",
-  "wheel_build" : true,
+  "language": "Python",
+  "wheel_build": true,
   "default_branch": "main",
-  "build_script": "torchdata_ubi_9.3.sh",
+  "build_script": "torchdata.sh",
   "package_dir": "t/torchdata",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": false,
+  "resource_class": "heavy",
+  "v2-enabled": true,
+  "build_deps": [
+    "openblas:v0.3.29",
+    "libprotobuf:v26.1",
+    "abseil-cpp:20240116.2",
+    "pytorch:v2.6.0",
+    "sentencepiece:v0.2.1"
+  ],
   "auditwheel_exclude": [
     "libc10.so",
     "libtorch.so",
@@ -19,6 +28,6 @@
     "libshm.so"
   ],
   "*": {
-   "build_script": "torchdata_ubi_9.3.sh"
- }
+    "build_script": "torchdata.sh"
+  }
 }

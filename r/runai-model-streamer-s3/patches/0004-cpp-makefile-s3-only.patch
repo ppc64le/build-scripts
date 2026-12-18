@@ -1,0 +1,17 @@
+diff --git a/cpp/Makefile b/cpp/Makefile
+index ed15755..b14e5d8 100644
+--- a/cpp/Makefile
++++ b/cpp/Makefile
+@@ -6,12 +6,6 @@ build:
+ 	bazel build streamer:libstreamer.so \
+ 		"--config=${ARCH}" && \
+ 	bazel build s3:libstreamers3.so \
+-		--define USE_SYSTEM_LIBS=${USE_SYSTEM_LIBS} \
+-		"--config=${ARCH}" && \
+-	bazel build gcs:libstreamergcs.so \
+-		--define USE_SYSTEM_LIBS=${USE_SYSTEM_LIBS} \
+-		"--config=${ARCH}" && \
+-	bazel build azure:libstreamerazure.so \
+ 		--define USE_SYSTEM_LIBS=${USE_SYSTEM_LIBS} \
+ 		"--config=${ARCH}"
+ 

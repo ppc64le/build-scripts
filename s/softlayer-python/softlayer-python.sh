@@ -16,6 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # =============================================================================
 PACKAGE_NAME="softlayer-python"
 PACKAGE_VERSION="${1:-v6.2.6}"
+PACKAGE_VERSION="v${PACKAGE_VERSION#v}"
 PACKAGE_URL="https://github.com/softlayer/softlayer-python"
 
 # =============================================================================
@@ -66,24 +67,25 @@ custom_test_command() {
     python -m pytest tests \
         -o "addopts=" \
         --disable-warnings \
-        --deselect tests/CLI/modules/dedicatedhost_tests.py::DedicatedHostsTests::test_cancel_host_abort \  # BUG 1: tests mock wrong function; Click 8.x no_going_back() raises EOFError on non-TTY stdin
-        --deselect tests/CLI/modules/dedicatedhost_tests.py::DedicatedHostsTests::test_cancel_guests_abort \  # BUG 1: same root cause as above
-        --deselect tests/CLI/modules/subnet_tests.py::SubnetTests::test_cancel_fail \  # BUG 1: same root cause as above
-        --deselect tests/CLI/modules/hardware/hardware_basic_tests.py::HardwareCLITests::test_hardware_cancel_no_force \  # BUG 1: same root cause as above
-        --deselect tests/CLI/modules/file_tests.py::FileTests::test_file_snapshot_cancel_force \  # BUG 1: same root cause as above
-        --deselect tests/CLI/modules/file_tests.py::FileTests::test_file_volume_cancel_force \  # BUG 1: same root cause as above
-        --deselect tests/managers/block_tests.py::BlockTests::test_snapshot_cancel_no_force \  # BUG 1: same root cause as above
-        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like \  # BUG 2: Click 8.x no longer suppresses prompts via default_map; EOFError on non-TTY stdin
-        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like_tags \  # BUG 2: same root cause as above
-        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like_image \  # BUG 2: same root cause as above
-        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like_flavor \  # BUG 2: same root cause as above
-        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like_transient \  # BUG 2: same root cause as above
-        --deselect tests/CLI/environment_tests.py::EnvironmentTests::test_getpass_issues1436  # BUG 3: triggers tkinter/_tkinter import; not available in headless UBI container
+        --deselect tests/CLI/modules/dedicatedhost_tests.py::DedicatedHostsTests::test_cancel_host_abort \
+        --deselect tests/CLI/modules/dedicatedhost_tests.py::DedicatedHostsTests::test_cancel_guests_abort \
+        --deselect tests/CLI/modules/subnet_tests.py::SubnetTests::test_cancel_fail \
+        --deselect tests/CLI/modules/hardware/hardware_basic_tests.py::HardwareCLITests::test_hardware_cancel_no_force \
+        --deselect tests/CLI/modules/file_tests.py::FileTests::test_file_snapshot_cancel_force \
+        --deselect tests/CLI/modules/file_tests.py::FileTests::test_file_volume_cancel_force \
+        --deselect tests/managers/block_tests.py::BlockTests::test_snapshot_cancel_no_force \
+        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like \
+        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like_tags \
+        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like_image \
+        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like_flavor \
+        --deselect tests/CLI/modules/vs/vs_create_tests.py::VirtCreateTests::test_create_like_transient \
+        --deselect tests/CLI/environment_tests.py::EnvironmentTests::test_getpass_issues1436
 }
 
 # =============================================================================
 # Execute the build (invokes the Python template)
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+
 
 

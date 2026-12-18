@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pooja-Shah4",
+  "package_name": "ephem",
+  "language": "Python",
+  "wheel_name": "ephem",
+  "github_url": "https://github.com/brandon-rhodes/pyephem",
+  "version": "4.2",
+  "default_branch": "master",
+  "package_dir": "e/ephem",
+  "wheel_build": "true",
+  "build_script": "ephem.sh",
+  "validate_build_script": "true",
+  "use_non_root_user": "false",
+  "docker_build": "false",
+  "*": {
+    "build_script": "ephem.sh"
+  },
+  "v2-enabled": true
+}

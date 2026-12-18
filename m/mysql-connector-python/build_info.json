@@ -1,16 +1,22 @@
 {
-  "maintainer": "vrushanaik",
+  "maintainer": "kiranNukal",
   "package_name": "mysql-connector-python",
   "github_url": "https://github.com/mysql/mysql-connector-python",
   "version": "26.7.0",
+  "language": "Python",
+  "wheel_build": true,
   "default_branch": "trunk",
-  "build_script": "mysql-connector-python_ubi_9.6.sh",
+  "build_script": "mysql-connector-python.sh",
   "package_dir": "m/mysql-connector-python",
   "docker_build": false,
+  "v2-enabled": true,
   "validate_build_script": true,
   "use_non_root_user": false,
-  "wheel_build": true,
+  "build_deps": [
+    "mysql-server:mysql-8.4.4"
+  ],
   "*": {
-    "build_script": "mysql-connector-python_ubi_9.6.sh"
+    "build_script": "mysql-connector-python.sh"
   }
 }
+

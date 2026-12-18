@@ -1,0 +1,13 @@
+diff --git a/MACS3/Signal/HMMR_EM.pyx b/MACS3/Signal/HMMR_EM.pyx
+index 5466b6e..269f988 100644
+--- a/MACS3/Signal/HMMR_EM.pyx
++++ b/MACS3/Signal/HMMR_EM.pyx
+@@ -224,7 +224,7 @@ cdef class HMMR_EM:
+                                              # is for storing
+                                              # intermediate values for
+                                              # the online algorithm
+-        c = np.zeros(3, dtype=long)          # for each category, __c
++        c = np.zeros(3, dtype='i8')          # for each category, __c
+                                              # is for storing
+                                              # intermediate values for
+                                              # the online algorithm

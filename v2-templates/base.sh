@@ -52,7 +52,7 @@
 # Ensure we're being sourced, not executed directly
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "ERROR: This script must be sourced, not executed directly."
-    echo "Usage: source \"\${SCRIPT_DIR}/../templates/base.sh\""
+    echo "Usage: source \"\${SCRIPT_DIR}/../v2-templates/base.sh\""
     exit 1
 fi
 
@@ -72,6 +72,7 @@ source "${TEMPLATE_DIR}/lib/common.sh"
 source "${TEMPLATE_DIR}/lib/distro-packages.sh"
 source "${TEMPLATE_DIR}/lib/automation-stanzas.sh"
 source "${TEMPLATE_DIR}/lib/artifacts.sh"
+source "${TEMPLATE_DIR}/lib/source-scan.sh"
 source "${TEMPLATE_DIR}/lib/container.sh"
 
 # =============================================================================
@@ -588,6 +589,7 @@ if [[ "$SKIP_TESTS" == "true" ]]; then
     if _should_build_container "${SCRIPT_DIR}"; then
         build_container "${PACKAGE_VERSION}" "${SCRIPT_DIR}/Dockerfile"
     fi
+    run_source_scans_if_enabled "${SOURCE_DIR:-$PWD}" "${OUTPUT_DIR}" "${PACKAGE_NAME}" "${PACKAGE_VERSION}" "${SCRIPT_DIR}"
     report_install_only_success
 fi
 
@@ -624,8 +626,11 @@ fi
 
 # =============================================================================
 # REPORT RESULTS
+# Source code scans are executed ONLY upon confirmed package build success,
+# right before reporting success and exiting the container.
 # =============================================================================
 if [[ $test_status -eq 0 ]]; then
+    run_source_scans_if_enabled "${SOURCE_DIR:-$PWD}" "${OUTPUT_DIR}" "${PACKAGE_NAME}" "${PACKAGE_VERSION}" "${SCRIPT_DIR}"
     report_build_test_success
 else
     report_build_success_test_fail

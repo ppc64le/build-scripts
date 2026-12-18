@@ -2,24 +2,22 @@
   "maintainer": "kiranNukal",
   "package_name": "xgrammar",
   "github_url": "https://github.com/mlc-ai/xgrammar",
-  "version": "v0.2.8",
-  "wheel_build" : true,
+  "version": "v0.2.1",
+  "language": "Python",
+  "build_deps": [
+    "pytorch",
+    "numpy"
+  ],
+  "wheel_build": true,
   "package_dir": "x/xgrammar",
   "default_branch": "main",
-  "build_script": "xgrammar_0.2.1_ubi_9.6.sh",
+  "build_script": "xgrammar.sh",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": "false",
-  "auditwheel_exclude": [
-    "libtvm_ffi.so"
-  ],
-  "0.2.1":{
-    "build_script":"xgrammar_0.2.1_ubi_9.6.sh"
-  },
-  "v0.1.33":{
-    "build_script":"xgrammar_ubi_9.6.sh"
-  },
-  "*":{
-    "build_script":"xgrammar_0.2.8_ubi_9.6.sh"
+  "v2-enabled": true,
+  "resource_class": "heavy",
+  "*": {
+    "build_script": "xgrammar.sh"
   }
 }

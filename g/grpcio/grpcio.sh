@@ -120,10 +120,10 @@ pre_build() {
 # CALLBACK: post_build — copy wheel into the artifact directory
 # =============================================================================
 post_build() {
-    log_info "Packaging grpcio wheel into artifact directory..."
-
     local ARTIFACT_DIR
     ARTIFACT_DIR="$(artifact_dir "grpcio" "${PACKAGE_VERSION}")"
+
+    log_info "Packaging grpcio wheel into artifact directory..."
 
     # Find the repaired wheel (written to OUTPUT_DIR by _process_and_package_wheels)
     local wheel_file
@@ -143,6 +143,10 @@ post_build() {
     else
         log_warn "No grpcio wheel found to copy into artifact — skipping wheels/ dir"
     fi
+
+    # Generate env.sh so downstream packages can source this artifact (exports GRPCIO_PREFIX)
+    mkdir -p "${ARTIFACT_DIR}"
+    _generate_env_sh "${ARTIFACT_DIR}" "grpcio" "${PACKAGE_VERSION}"
 }
 
 

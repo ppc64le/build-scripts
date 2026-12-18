@@ -1,7 +1,8 @@
 {
-  "maintainer": "bhagyashrigais",
+  "maintainer": "sahil-phalle",
   "package_name": "setools",
   "github_url": "https://github.com/SELinuxProject/setools.git",
+  "language": "Python",
   "version": "4.4.4",
   "wheel_build": true,
   "package_dir": "s/setools",
@@ -12,7 +13,6 @@
   "v2-enabled": true,
   "use_non_root_user": "false",
   "*": {
-    "build_script": "sphinx.sh"
+    "build_script": "setools.sh"
   }
 }
-

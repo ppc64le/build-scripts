@@ -1,23 +1,19 @@
 {
-   "maintainer": "Salil4IBM",
-   "package_name": "pyproj",
-   "github_url": "https://github.com/pyproj4/pyproj",
-   "version": "3.8.0",
-   "wheel_build" : true,
-   "default_branch": "main",
-   "build_script": "pyproj_3.8.0_ubi_9.6.sh",
-   "package_dir": "p/pyproj",
-   "docker_build": false,
-   "validate_build_script": true,
-   "use_non_root_user": false,
-   "required_versions": {"Releases": ["*"], "Tags": ["*"]},
-   "3.7.0": {
-      "build_script": "pyproj_ubi_9.3.sh"
-   },
-   "3.8.0": {
-      "build_script": "pyproj_3.8.0_ubi_9.6.sh"
-   },
-   "*": {
-      "build_script": "pyproj_3.8.0_ubi_9.6.sh"
-   }
+  "maintainer": "kiranNukal",
+  "package_name": "pyproj",
+  "github_url": "https://github.com/pyproj4/pyproj",
+  "version": "3.7.0",
+  "wheel_build": true,
+  "default_branch": "main",
+  "build_script": "pyproj.sh",
+  "v2-enabled": true,
+  "package_dir": "p/pyproj",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "build_deps": ["proj.4:9.3.0", "geos:3.12.1"],
+  "*": {
+    "build_script": "pyproj.sh"
+  }
 }
+

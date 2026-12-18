@@ -1,0 +1,134 @@
+diff --git a/cpp/WORKSPACE b/cpp/WORKSPACE
+index d115b41..9e8ef88 100644
+--- a/cpp/WORKSPACE
++++ b/cpp/WORKSPACE
+@@ -5,13 +5,13 @@ load_toolchain_deps()
+ 
+ new_local_repository(
+     name = "aws",
+-    path = "/opt",
++    path = "/tmp/aws-install",
+     build_file = "//third_party:aws.BUILD"
+ )
+ 
+ new_local_repository(
+     name = "azure",
+-    path = "/opt",
++    path = "/tmp/aws-install",
+     build_file = "//third_party:azure.BUILD"
+ )
+ 
+diff --git a/cpp/third_party/aws.BUILD b/cpp/third_party/aws.BUILD
+index 7cab4ea..23a3cbc 100644
+--- a/cpp/third_party/aws.BUILD
++++ b/cpp/third_party/aws.BUILD
+@@ -25,13 +25,23 @@ config_setting(
+     ],
+ )
+ 
++config_setting(
++    name = "target_ppc64le",
++    constraint_values = [
++        "@platforms//cpu:ppc",
++    ],
++)
++
+ aws_library(name = "aws_aarch", arch = "aarch64")
+ aws_library(name = "aws_x86_64", arch = "x86_64")
++aws_library(name = "aws_ppc64le", arch = "ppc64le")
+ 
+ alias(
+     name = "aws",
+     actual = select({
+         ":target_x86_64": ":aws_x86_64",
+         ":target_aarch64": ":aws_aarch",
++        ":target_ppc64le": ":aws_ppc64le",
++        "//conditions:default": ":aws_ppc64le",
+     }),
+ )
+diff --git a/cpp/third_party/aws.bzl b/cpp/third_party/aws.bzl
+index 4387fc1..a53a9e2 100644
+--- a/cpp/third_party/aws.bzl
++++ b/cpp/third_party/aws.bzl
+@@ -10,33 +10,64 @@ def aws_library(name, arch):
+         strip_include_prefix = "%s-aws/include" % arch,
+         linkopts = [
+             "-lpthread",
+-            "-l:libaws-cpp-sdk-s3-crt.a",
+-            "-l:libaws-cpp-sdk-core.a",
+-            "-l:libaws-crt-cpp.a",
+-            "-l:libaws-c-mqtt.a",
+-            "-l:libaws-c-event-stream.a",
+-            "-l:libaws-c-s3.a",
+-            "-l:libaws-c-auth.a",
+-            "-l:libaws-c-http.a",
+-            "-l:libaws-c-io.a",
+-            "-l:libs2n.a",
+-            "-l:libaws-c-compression.a",
+-            "-l:libaws-c-cal.a",
+-            "-l:libaws-c-sdkutils.a",
+-            "-l:libaws-checksums.a",
+-            "-l:libaws-c-common.a",
+-            "-ldl -lm -lrt",
++            "-L/tmp/aws-install/%s-aws/lib" % arch,
++            "-L/tmp/aws-install/%s-aws/lib64" % arch,
+             "-L/opt/%s-curl/lib" % arch,
+             "-L/opt/%s-ssl/lib" % arch,
+             "-L/opt/%s-zlib/lib" % arch,
+             "-L/opt/%s-aws/lib" % arch,
++            "-Wl,-rpath,/tmp/aws-install/%s-aws/lib" % arch,
++            "-Wl,-rpath,/tmp/aws-install/%s-aws/lib64" % arch,
++            "-Wl,-rpath,/opt/%s-aws/lib" % arch,
++            "-Wl,-rpath,/opt/%s-aws/lib64" % arch,
+         ] + select({
+-            "//:dynamic_link": ["-lz", "-lssl", "-lcrypto", "-lcurl"],
++            "//:dynamic_link": [
++                "-laws-cpp-sdk-s3-crt",
++                "-laws-cpp-sdk-core",
++                "-laws-crt-cpp",
++                "-laws-c-mqtt",
++                "-laws-c-event-stream",
++                "-laws-c-s3",
++                "-laws-c-auth",
++                "-laws-c-http",
++                "-laws-c-io",
++                "-ls2n",
++                "-laws-c-compression",
++                "-laws-c-cal",
++                "-laws-c-sdkutils",
++                "-laws-checksums",
++                "-laws-c-common",
++                "-lz",
++                "-lssl",
++                "-lcrypto",
++                "-lcurl",
++                "-ldl",
++                "-lm",
++                "-lrt",
++            ],
+             "//conditions:default": [
++                "-l:libaws-cpp-sdk-s3-crt.a",
++                "-l:libaws-cpp-sdk-core.a",
++                "-l:libaws-crt-cpp.a",
++                "-l:libaws-c-mqtt.a",
++                "-l:libaws-c-event-stream.a",
++                "-l:libaws-c-s3.a",
++                "-l:libaws-c-auth.a",
++                "-l:libaws-c-http.a",
++                "-l:libaws-c-io.a",
++                "-l:libs2n.a",
++                "-l:libaws-c-compression.a",
++                "-l:libaws-c-cal.a",
++                "-l:libaws-c-sdkutils.a",
++                "-l:libaws-checksums.a",
++                "-l:libaws-c-common.a",
+                 "-l:libz.a",
+                 "-l:libcurl.a",
+                 "-l:libssl.a",
+                 "-l:libcrypto.a",
++                "-ldl",
++                "-lm",
++                "-lrt",
+             ],
+         }),
+     )

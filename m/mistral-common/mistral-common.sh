@@ -1,12 +1,12 @@
 #!/bin/bash -e
 # -----------------------------------------------------------------------------
 # Package       : mistral-common
-# Version       : v1.11.5
+# Version       : v1.11.7
 # Source repo   : https://github.com/mistralai/mistral-common
 # Tested on     : UBI:9.6
 # Language      : Python
 # Script License: Apache License, Version 2 or later
-# Maintainer    : Shubham Garud <Shubham.Garud@ibm.com>
+# Maintainer    : Archana Shinde <archana.shinde2@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # REQUIRED: Package metadata
 # =============================================================================
 PACKAGE_NAME="mistral-common"
-PACKAGE_VERSION="${1:-v1.11.5}"
+PACKAGE_VERSION="${1:-v1.11.7}"
 PACKAGE_VERSION="v${PACKAGE_VERSION#v}"
 PACKAGE_URL="https://github.com/mistralai/mistral-common"
 NOARCH="true"

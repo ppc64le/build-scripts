@@ -38,7 +38,7 @@ where = ["local"]
 
 #Package data to add bazel in wheel, this is needed as its not a .py file
 [tool.setuptools.package-data]
-libprotobuf = ["bin/**/*", "lib64/**/*", "include/**/*"]
+libprotobuf = ["bin/**/*", "lib64/**/*", "lib/**/*", "include/**/*"]
 
 [tool.distutils.bdist_wheel]
 plat-name = "linux_ppc64le"  # Explicitly set the platform tag

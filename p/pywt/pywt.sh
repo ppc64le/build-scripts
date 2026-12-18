@@ -26,6 +26,18 @@ DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
 # =============================================================================
+# Artifact dependencies — numpy comes from the prebuilt artifact. python.sh
+# sources it before the venvs are created, so numpy is importable in .venv-build
+# through the PYTHONPATH exported by the numpy env.sh. .venv-test installs the
+# artifact's numpy wheel instead, because the tests run under 'python -I'.
+# v2.3.x: pywt v1.9.0 requires numpy>=2.3.2 on Python 3.14, and numpy 2.4
+# deprecates numpy.testing.assert_warns, which pywt's tests use (pytest.ini
+# turns warnings into errors).
+# =============================================================================
+NUMPY_ARTIFACT_VERSION="${NUMPY_ARTIFACT_VERSION:-v2.3.5}"
+BUILD_DEPS="numpy:${NUMPY_ARTIFACT_VERSION}"
+
+# =============================================================================
 # CALLBACK: post_clone — read setuptools requirement from pyproject.toml
 # =============================================================================
 post_clone() {
@@ -40,67 +52,49 @@ post_clone() {
             log_info "No setuptools pin found in pyproject.toml — using template default"
         fi
     else
-        # No pyproject.toml (v1.4.1 uses setup.py) — pin setuptools for legacy build
-        SETUPTOOLS_VERSION="<65"
+        # No pyproject.toml — fall back to a safe upper bound
+        SETUPTOOLS_VERSION="<82"
         log_info "No pyproject.toml found — falling back to SETUPTOOLS_VERSION='${SETUPTOOLS_VERSION}'"
     fi
 }
 
 # =============================================================================
-# CALLBACK: pre_build — version-aware build deps
-# v1.4.1: legacy setup.py build — requires Cython<3 and pinned numpy
-# v1.8.0+: meson-python build — requires Cython>=3 and numpy>=2
+# CALLBACK: pre_build — meson-python build deps (numpy comes from the BUILD_DEPS artifact)
 # =============================================================================
 pre_build() {
-    if [[ "${PACKAGE_VERSION}" == "v1.4.1" ]]; then
-        # v1.4.1 — legacy setup.py build system
-        log_info "Installing legacy build deps for pywt ${PACKAGE_VERSION}..."
-        # numpy 1.21.6 does not support Python 3.11+; use 1.23.3 there
-        local lang_ver=(${PYTHON_VERSION//./ })
-        if [[ ${lang_ver[0]} -gt 3 ]] || [[ ${lang_ver[0]} -eq 3 && ${lang_ver[1]} -ge 11 ]]; then
-            python -m pip install "numpy==1.23.3"
-        else
-            python -m pip install "numpy==1.21.6"
-        fi
-        python -m pip install "Cython<3.0,>=0.29.24"
-    else
-        # v1.8.0+ — meson-python build system
-        log_info "Installing meson-python build deps for pywt ${PACKAGE_VERSION}..."
-        python -m pip install meson ninja meson-python
-        python -m pip install "cython>=3.0" "numpy>=2.0"
-    fi
+    # Hooks run inside 'if ! hook', where bash ignores -e, so the steps are
+    # chained with && to fail the hook when numpy is missing or an install fails.
+    log_info "Verifying numpy from artifact is importable in the build venv..."
+    python -c "import numpy; print('NumPy', numpy.__version__, numpy.__file__)" \
+        && log_info "Installing meson-python build deps for pywt ${PACKAGE_VERSION}..." \
+        && python -m pip install meson ninja meson-python "cython>=3.0"
 }
 
 # =============================================================================
-# CALLBACK: pre_test — mirror build deps into the test venv
+# CALLBACK: pre_test — install artifact numpy wheel (tests run with python -I,
+# which ignores PYTHONPATH) and mirror pre_build dependencies
 # =============================================================================
 pre_test() {
     log_info "Installing build backend and mirrored build deps into test venv..."
     python -m pip install --upgrade pip setuptools wheel
+    python -m pip install meson ninja meson-python "cython>=3.0"
 
-    if [[ "${PACKAGE_VERSION}" == "v1.4.1" ]]; then
-        # v1.4.1 — mirror legacy build deps; must exactly match the numpy
-        # version used in pre_build() to avoid ABI mismatch
-        local lang_ver=(${PYTHON_VERSION//./ })
-        if [[ ${lang_ver[0]} -gt 3 ]] || [[ ${lang_ver[0]} -eq 3 && ${lang_ver[1]} -ge 11 ]]; then
-            python -m pip install "numpy==1.23.3"
-        else
-            python -m pip install "numpy==1.21.6"
-        fi
-        python -m pip install "Cython<3.0,>=0.29.24"
-        log_info "Installing test dependencies..."
-        # Do NOT install matplotlib here — it requires numpy>=1.25 which would
-        # override the numpy==1.21.6/1.23.3 pin and cause an ABI mismatch
-        python -m pip install "pytest<9"
+    # Hooks run inside 'if ! hook', where bash ignores -e, so the failure path
+    # below ends the function with a failing command rather than relying on -e.
+    local python_abi numpy_wheel
+    python_abi="$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")"
+    numpy_wheel="$(find "${NUMPY_PREFIX:-/nonexistent}/wheels" -name "numpy-*-${python_abi}-${python_abi}-*.whl" 2>/dev/null | head -1)"
+    if [[ -z "${numpy_wheel}" ]]; then
+        log_error "No NumPy ${python_abi} wheel found in artifact (NUMPY_PREFIX=${NUMPY_PREFIX:-<unset>})"
+        log_error "Expected build order: openblas -> numpy:${NUMPY_ARTIFACT_VERSION} -> pywt:${PACKAGE_VERSION}"
+        false
     else
-        # v1.8.0+ — mirror meson-python build deps
-        python -m pip install meson ninja meson-python
-        # pytest<9: pywt uses itertools.product in @pytest.mark.parametrize
+        log_info "Installing NumPy wheel from artifact into test venv: ${numpy_wheel}"
+        python -m pip install --force-reinstall --no-deps "${numpy_wheel}" \
+            && log_info "Installing test dependencies..." \
+            && python -m pip install "pytest<9" matplotlib pillow
+        # pytest<9 above: pywt uses itertools.product in @pytest.mark.parametrize
         # which became a hard collection error in pytest 9
-        # numpy<2: pywt tests use numpy.testing.assert_warns removed in NumPy 2.x
-        python -m pip install "cython>=3.0" "numpy<2"
-        log_info "Installing test dependencies..."
-        python -m pip install "pytest<9" matplotlib pillow
     fi
 }
 
@@ -110,14 +104,13 @@ pre_test() {
 custom_test_command() {
     log_info "Running pytest against installed pywt package..."
     python -m pip uninstall -y pytest-cov pytest-xdist 2>/dev/null
-    # CWD is inside the clone root so 'pywt/' source dir shadows the installed
-    # wheel on sys.path. Prepend all site-packages paths (lib and lib64) via
-    # PYTHONPATH so the installed wheel's compiled .so extensions are found
-    # first. Pass the absolute path to the installed tests directory so pytest
-    # never touches the source tree.
-    # pywt/tests has no __init__.py so --pyargs pywt.tests does not work.
-    PYTHONPATH="$(python -c 'import site; print(":".join(site.getsitepackages()))')${PYTHONPATH:+:$PYTHONPATH}" \
-    python -m pytest "$(python -c 'import site; print(site.getsitepackages()[0])')/pywt/tests" \
+    # CWD is inside the clone root so 'pywt/' source dir would shadow the installed
+    # wheel on sys.path. -I isolates Python from the CWD/source tree (and PYTHONPATH),
+    # so the installed wheel's compiled .so extensions are used. PYTHONPATH is also
+    # unset so subprocesses spawned by tests do not import the artifact or source tree.
+    # Pass the absolute path to the installed tests directory so pytest never touches
+    # the source tree. pywt/tests has no __init__.py so --pyargs pywt.tests does not work.
+    env -u PYTHONPATH python -I -m pytest "$(python -c 'import site; print(site.getsitepackages()[0])')/pywt/tests" \
         --import-mode=importlib \
         -o "addopts=" \
         --disable-warnings

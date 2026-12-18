@@ -1,0 +1,21 @@
+{
+  "maintainer": "kiranNukal",
+  "package_name": "mysql-server",
+  "language": "C++",
+  "github_url": "https://github.com/mysql/mysql-server",
+  "version": "mysql-8.4.4",
+  "wheel_build": false,
+  "resource_class": "heavy",
+  "package_dir": "m/mysql-server",
+  "default_branch": "trunk",
+  "build_script": "mysql-server.sh",
+  "docker_build": false,
+  "v2-enabled": true,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "mysql-server",
+  "*": {
+    "build_script": "mysql-server.sh"
+  }
+}
+

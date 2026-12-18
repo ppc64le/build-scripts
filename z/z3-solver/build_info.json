@@ -8,7 +8,7 @@
   "package_dir": "z/z3-solver",
   "build_script": "z3-solver.sh",
   "validate_build_script": "true",
-  "resource_class": "medium",
+  "resource_class": "heavy",
   "use_non_root_user": "false",
   "wheel_build": true,
   "docker_build": "false",

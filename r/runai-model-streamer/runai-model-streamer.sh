@@ -79,13 +79,13 @@ custom_install() {
 # again; PIP_NO_DEPS=1 makes that second install skip the dependency check too.
 # torch's pure-Python dependencies come from PyPI.
 pre_test() {
-    log_info "Installing runtime dependencies into the test venv" \
-     python -m pip install --upgrade pip setuptools wheel \
-     python -m pip install humanize "safetensors>=0.5.3" \
-        filelock typing_extensions sympy networkx jinja2 fsspec \
-     log_info "Installing runai_model_streamer wheel with --no-deps (torch/numpy come from artifacts)" \
-     python -m pip install --no-deps "${OUTPUT_DIR}"/runai_model_streamer-*.whl \
-     export PIP_NO_DEPS=1
+    log_info "Installing runtime dependencies into the test venv"
+    python -m pip install --upgrade pip setuptools wheel
+    python -m pip install humanize "safetensors>=0.5.3" \
+        filelock typing_extensions sympy networkx jinja2 fsspec
+    log_info "Installing runai_model_streamer wheel with --no-deps (torch/numpy come from artifacts)"
+    python -m pip install --no-deps "${OUTPUT_DIR}"/runai_model_streamer-*.whl
+    export PIP_NO_DEPS=1
 }
 
 # =============================================================================

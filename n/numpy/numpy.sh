@@ -203,8 +203,14 @@ pre_build() {
     log_info "Installing pyproject build dependencies..."
     install_pyproject_dependencies
 
-    # Cython compatibility flag
-    export CFLAGS="${CFLAGS:-} -DCYTHON_PEP489_MULTI_PHASE_INIT=0"
+    # Cython compatibility flag — only for numpy < 2.3. With it, compiled modules
+    # have no __spec__ and numpy.random._generator emits an ImportWarning, which
+    # fails packages whose pytest config sets filterwarnings=error (e.g. pywt).
+    local pkg_ver=(${PACKAGE_VERSION#v})
+    pkg_ver=(${pkg_ver//./ })
+    if [[ ${pkg_ver[0]} -lt 2 ]] || [[ ${pkg_ver[0]} -eq 2 && ${pkg_ver[1]} -lt 3 ]]; then
+        export CFLAGS="${CFLAGS:-} -DCYTHON_PEP489_MULTI_PHASE_INIT=0"
+    fi
 }
 
 # =============================================================================

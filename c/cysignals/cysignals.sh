@@ -3,9 +3,9 @@
 # Package       : cysignals
 # Version       : 1.11.4
 # Source repo   : https://github.com/sagemath/cysignals
-# Tested on     : UBI 9.6
+# Tested on     : UBI:9.6
 # Language      : Python, C
-# Script License: GNU Lesser General Public License v3.0
+# Script License: Apache License, Version 2.0 or later
 # Maintainer    : Vrusha Naik <Vrusha.Naik@ibm.com>
 # -----------------------------------------------------------------------------
 
@@ -33,7 +33,7 @@ SLES_DEP_PKGS=""
 # Build system varies by version: setuptools (<=1.11.x) or meson-python (>=1.12)
 
 # =============================================================================
-# CALLBACK: pre_build - Install build dependencies
+# CALLBACK: pre_build — Install build dependencies
 # =============================================================================
 pre_build() {
     log_info "Installing build dependencies..."
@@ -49,7 +49,7 @@ pre_build() {
         log_info "Extracting build-system requirements from pyproject.toml..."
         
         # Install requirements one by one to handle environment markers correctly
-        python3 -c "
+        python -c "
 import tomli
 import subprocess
 import sys
@@ -63,16 +63,17 @@ subprocess.run([sys.executable, '-m', 'pip', 'install'] + requires, check=True)
     else
         # Fallback for older versions without pyproject.toml (unlikely for cysignals)
         log_warn "pyproject.toml not found, using fallback dependencies"
-        log_info "Installing setuptools and Cython (common build dependencies)"
-        python -m pip install setuptools "cython>=0.28"
+        log_info "Installing Cython (common build dependency)"
+        python -m pip install "cython>=0.28"
     fi
     
     # Install setuptools-scm for version detection from git tags
-    python -m pip install setuptools-scm
+    python -m pip install setuptools-scm "ninja>=1.8.2"
+
 }
 
 # =============================================================================
-# CALLBACK: custom_test_command - Run cysignals tests
+# CALLBACK: custom_test_command — Run cysignals tests
 # =============================================================================
 custom_test_command() {
     log_info "Running cysignals test suite..."

@@ -1,16 +1,19 @@
 {
-  "maintainer": "Harithanagothu2",
+  "maintainer": "kiranNukal",
   "package_name": "sklearn-pandas",
-  "github_url": " https://github.com/scikit-learn-contrib/sklearn-pandas.git",
+  "github_url": "https://github.com/scikit-learn-contrib/sklearn-pandas",
   "version": "v2.2.0",
-  "wheel_build" : true,
+  "v2-enabled": true,
+  "wheel_build": true,
   "package_dir": "s/sklearn-pandas/",
   "default_branch": "master",
-  "build_script": "sklearn-pandas_ubi_9.6.sh",
+  "build_script": "sklearn-pandas.sh",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": "false",
-  "*":{
-    "build_script":"sklearn-pandas_ubi_9.6.sh"
+  "language": "Python",
+  "*": {
+    "build_script": "sklearn-pandas.sh"
   }
 }
+

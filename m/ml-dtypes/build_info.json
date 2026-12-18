@@ -1,0 +1,12 @@
+{
+  "maintainer": "ibm",
+  "package_name": "ml_dtypes",
+  "github_url": "https://github.com/jax-ml/ml_dtypes",
+  "version": "v0.5.4",
+  "default_branch": "main",
+  "package_dir": "m/ml-dtypes",
+  "build_script": "ml-dtypes.sh",
+  "v2-enabled": true,
+  "language": "python",
+  "validate_build_script": true
+}

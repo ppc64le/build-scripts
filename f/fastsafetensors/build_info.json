@@ -1,20 +1,25 @@
 {
-  "maintainer": "ameil.kumar",
+  "maintainer": "IBM",
   "package_name": "fastsafetensors",
-  "github_url": "https://github.com/foundation-model-stack/fastsafetensors.git",
+  "github_url": "https://github.com/foundation-model-stack/fastsafetensors",
   "version": "0.4.0",
+  "language": "Python, C++",
   "wheel_build": true,
-  "default_branch": "main",
+  "v2-enabled": true,
   "package_dir": "f/fastsafetensors",
-  "build_script": "fastsafetensors_0.4.0_ubi_10.sh",
+  "default_branch": "main",
+  "build_script": "fastsafetensors.sh",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": false,
-  "wheel_name": "fastsafetensors",
-  "0.4.0": {
-    "build_script": "fastsafetensors_0.4.0_ubi_10.sh"
-  },
+  "resource_class": "medium",
+  "build_deps": [
+      "numpy:v2.2.5",
+      "pytorch:v2.10.0",
+      "libprotobuf:v26.1",
+      "abseil-cpp:20240116.2"
+  ],
   "*": {
-    "build_script": "fastsafetensors_0.4.0_ubi_10.sh"
+    "build_script": "fastsafetensors.sh"
   }
 }

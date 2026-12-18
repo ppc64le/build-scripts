@@ -1,7 +1,7 @@
 {
   "maintainer": "Harithanagothu2",
   "package_name": "flatbuffers",
-  "github_url": "https://github.com/google/flatbuffers.git",
+  "github_url": "https://github.com/google/flatbuffers",
   "version": "v2.0.0",
   "wheel_build": true,
   "default_branch": "master",
@@ -11,6 +11,7 @@
   "use_non_root_user": false,
   "docker_build": false,
   "v2-enabled": true,
+  "language": "Python",
   "*": {
     "build_script": "flatbuffers.sh"
   }

@@ -1,30 +1,26 @@
 {
-  "maintainer": "rushi-sathe",
+  "maintainer": "ibm",
   "package_name": "protobuf",
+  "language": "c++",
   "github_url": "https://github.com/protocolbuffers/protobuf",
-  "version": "v6.31.0",
+  "version": "v25.3",
+  "wheel_build": false,
+  "resource_class": "heavy",
+  "package_dir": "p/protobuf",
   "default_branch": "main",
-  "wheel_build" : true,
-  "package_dir": "p/protobuf/",
+  "build_script": "protobuf.sh",
+  "v2-enabled": true,
   "docker_build": false,
-  "build_script": "protobuf_v6.31.0_ubi_9.3.sh",
   "validate_build_script": true,
   "use_non_root_user": false,
-  "required_versions": {"Releases": ["*"], "Tags": ["v6.31.0"]},
-  "v21.*": {
-    "build_script": "protobuf_v21.12_ubi_8.5.sh"
-  },
-  "v22.*, v3.22.*": {
-    "build_script": "protobuf_v22.2_ubi_8.5.sh"
-  },
-  "v4.*.*": {
-    "build_script": "protobuf_v4.25.3_ubi_9.3.sh"
-  },
-  "v6.*.*":{
-    "build_script": "protobuf_v6.31.0_ubi_9.3.sh"
-  },
-  "*": {
-  "build_script": "protobuf_v6.31.0_ubi_9.3.sh"
+  "provides_artifact": "protobuf",
+  "build_deps": [
+    "bazel:7.3.1"
+  ],
+  "v3.*.*|v4.22.*|v4.23.*|v4.24.*|v22.*|v23.*|v24.*|v21.*": {
+    "build_deps": [
+      "abseil-cpp:20230125.3"
+    ],
+    "build_script": "protobuf.sh"
   }
 }
-

@@ -53,6 +53,9 @@ custom_test_command() {
     python -m pytest -v \
         --import-mode=importlib \
         -o "addopts=" \
+        -o "asyncio_default_fixture_loop_scope=function" \
+        -W "ignore::pytest.PytestDeprecationWarning" \
+        -W "ignore::DeprecationWarning" \
         --disable-warnings \
         --ignore=tests/inprocess \
         --deselect tests/test_ipkernel_direct.py::test_do_apply \
@@ -64,4 +67,5 @@ custom_test_command() {
 # Execute the build (invokes the Python template)
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+
 

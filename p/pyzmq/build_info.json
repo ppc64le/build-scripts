@@ -1,31 +1,19 @@
 {
-  "maintainer": "tejasBadjateIBM",
+  "maintainer": "kiranNukal",
   "package_name": "pyzmq",
   "github_url": "https://github.com/zeromq/pyzmq",
-  "required_versions":{"Releases": ["*"], "Tags": ["v25.1.2","v27.2.0","v27.3.0"]}, 
-  "version": "v27.3.0",
-  "wheel_build" : true,
+  "version": "v27.0.0",
+  "wheel_build": true,
   "package_dir": "p/pyzmq",
   "default_branch": "main",
-  "build_script": "pyzmq_v27.3.0_ubi_10.2.sh",
+  "build_script": "pyzmq.sh",
+  "v2-enabled": true,
   "docker_build": false,
   "validate_build_script": true,
-  "use_non_root_user": "false",
-  "v25.1.2": {
-   "build_script": "pyzmq_v25.1.2_ubi_9.3.sh"
-  },
-  "v27.2.0": {
-    "build_script": "pyzmq_v27.2.0_ubi_10.2.sh"
-  },
-  "v27.3.0": {
-    "build_script": "pyzmq_v27.3.0_ubi_10.2.sh"
-  },
+  "use_non_root_user": false,
+  "build_deps": ["zeromq"],
   "*": {
-    "build_script": [ 
-      "pyzmq_v25.1.2_ubi_9.3.sh",
-      "pyzmq_v27.2.0_ubi_10.2.sh",
-      "pyzmq_v27.3.0_ubi_10.2.sh"
-    ]
+    "build_script": "pyzmq.sh"
   }
 }
 
