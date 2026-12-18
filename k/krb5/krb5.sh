@@ -37,7 +37,8 @@ SLES_DEP_PKGS="git python3-devel python3-pip krb5-devel krb5-server"
 # =============================================================================
 pre_build() {
     log_info "Installing cython for building extensions..."
-    python -m pip install cython
+    # pykrb5 pyproject.toml pins Cython==3.2.1 as a build requirement
+    python -m pip install "cython==3.2.1"
 }
 
 # =============================================================================

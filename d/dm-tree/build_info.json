@@ -1,26 +1,17 @@
 {
-   "maintainer": "shivansh-ibm",
-   "package_name": "dm-tree",
-   "github_url": "https://github.com/deepmind/tree",
-   "version": "0.1.10",
-   "default_branch": "master",
-   "build_script": "dm-tree_ubi_9.3.sh",
-   "package_dir": "d/dm-tree",
-   "docker_build": false,
-   "wheel_build": true,
-   "validate_build_script": true,
-   "use_non_root_user": false,
-   "0.1.8": {
-      "build_script": "dm-tree_ubi_0.1.8_9.3.sh"
-   },
-   "0.1.10": {
-   	"build_script": [
-   		"dm-tree_ubi_9.3.sh",
-   		"dm-tree_0.1.10_ubi_10.2.sh"
-   	]
-   },
-   "*":{
-      "build_script": "dm-tree_ubi_9.3.sh"
-   }
-
+  "maintainer": "ramnathnayak-ibm",
+  "package_name": "dm-tree",
+  "github_url": "https://github.com/google-deepmind/tree",
+  "version": "0.1.8",
+  "default_branch": "master",
+  "build_script": "dm-tree.sh",
+  "v2-enabled": true,
+  "package_dir": "d/dm-tree",
+  "docker_build": false,
+  "wheel_build": true,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "dm-tree.sh"
+  }
 }

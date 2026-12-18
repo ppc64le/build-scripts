@@ -23,6 +23,14 @@ PACKAGE_NAME="re2"
 PACKAGE_VERSION="${1:-2024-07-02}"
 PACKAGE_URL="https://github.com/google/re2"
 
+# Normalize version: if input uses dots (e.g. 2022.4.1), convert to hyphen
+# date format required by re2 git tags (e.g. 2022-04-01)
+if [[ "${PACKAGE_VERSION}" == *.* && "${PACKAGE_VERSION}" != *-* ]]; then
+    IFS='.' read -r _yr _mo _dy <<< "${PACKAGE_VERSION}"
+    PACKAGE_VERSION="$(printf '%s-%02d-%02d' "${_yr}" "${_mo#0}" "${_dy#0}")"
+    unset _yr _mo _dy
+fi
+
 # =============================================================================
 # Artifact Declaration (Tier 1 - depends on abseil-cpp)
 # =============================================================================

@@ -1,16 +1,17 @@
 {
   "maintainer": "aastha-sharma2",
   "package_name": "pyspnego",
-  "github_url": "https://github.com/jborean93/pyspnego.git",
+  "github_url": "https://github.com/jborean93/pyspnego",
   "version": "0.10.2",
-  "wheel_build" : true,
+  "wheel_build": true,
   "package_dir": "p/pyspnego",
   "default_branch": "main",
-  "build_script": "pyspnego_ubi_9.3.sh",
+  "build_script": "pyspnego.sh",
+  "v2-enabled": true,
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": "false",
   "*": {
-    "build_script": "pyspnego_ubi_9.3.sh"
+    "build_script": "pyspnego.sh"
   }
 }

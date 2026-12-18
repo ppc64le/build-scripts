@@ -33,8 +33,8 @@ SLES_DEP_PKGS=""
 # PytestDeprecationWarning raised as INTERNALERROR in pytester subprocess tests
 # =============================================================================
 pre_test() {
-    log_info "Pinning pytest-asyncio<0.22 to retain event_loop fixture and fix pytester subprocess tests"
-    python -m pip install "pytest-asyncio<0.22"
+    log_info "Pinning pytest<9.0 and pytest-asyncio<0.22 to retain event_loop fixture and compatibility"
+    python -m pip install "pytest<9.0" "pytest-asyncio<0.22"
 }
 
 # =============================================================================
@@ -53,4 +53,5 @@ custom_test_command() {
 # Execute the build (invokes the Python template)
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+
 

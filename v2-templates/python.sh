@@ -70,6 +70,7 @@ source "${TEMPLATE_DIR}/lib/prereq-checks.sh"
 source "${TEMPLATE_DIR}/lib/wheel-utils.sh"
 source "${TEMPLATE_DIR}/lib/bundled-license-utils.sh"
 source "${TEMPLATE_DIR}/lib/wheel-sbom.sh"
+source "${TEMPLATE_DIR}/lib/source-scan.sh"
 source "${TEMPLATE_DIR}/lib/container.sh"
 
 # Source artifact helpers if BUILD_DEPS or PROVIDES_ARTIFACT is declared
@@ -508,11 +509,13 @@ if [[ "$SKIP_TESTS" == "true" ]]; then
     # Report with wheel status if BUILD_WHEEL was enabled
     if [[ "$BUILD_WHEEL" == "true" ]]; then
         if [[ $wheel_build_status -eq 0 ]]; then
+            run_source_scans_if_enabled "${PWD}" "${OUTPUT_DIR}" "${PACKAGE_NAME}" "${PACKAGE_VERSION}" "${SCRIPT_DIR}"
             report_no_tests_with_wheel
         else
             report_wheel_fail
         fi
     else
+        run_source_scans_if_enabled "${PWD}" "${OUTPUT_DIR}" "${PACKAGE_NAME}" "${PACKAGE_VERSION}" "${SCRIPT_DIR}"
         report_no_tests
     fi
 fi
@@ -679,16 +682,20 @@ fi
 
 # =============================================================================
 # REPORT RESULTS
+# Source code scans are executed ONLY upon confirmed package build success,
+# right before reporting success and exiting the container.
 # =============================================================================
 if [[ $test_status -eq 0 ]]; then
     # Report success with wheel status if BUILD_WHEEL was enabled
     if [[ "$BUILD_WHEEL" == "true" ]]; then
         if [[ $wheel_build_status -eq 0 ]]; then
+            run_source_scans_if_enabled "${PWD}" "${OUTPUT_DIR}" "${PACKAGE_NAME}" "${PACKAGE_VERSION}" "${SCRIPT_DIR}"
             report_success_with_wheel
         else
             report_test_success_wheel_fail
         fi
     else
+        run_source_scans_if_enabled "${PWD}" "${OUTPUT_DIR}" "${PACKAGE_NAME}" "${PACKAGE_VERSION}" "${SCRIPT_DIR}"
         report_success
     fi
 else
@@ -708,6 +715,7 @@ else
         if _should_build_container "${SCRIPT_DIR}"; then
             build_container "${PACKAGE_VERSION}" "${SCRIPT_DIR}/Dockerfile"
         fi
+        run_source_scans_if_enabled "${PWD}" "${OUTPUT_DIR}" "${PACKAGE_NAME}" "${PACKAGE_VERSION}" "${SCRIPT_DIR}"
         report_no_tests
     fi
 fi

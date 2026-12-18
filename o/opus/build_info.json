@@ -1,20 +1,19 @@
 {
-  "maintainer": "SakshiJain0302",
+  "maintainer": "ibm",
   "package_name": "opus",
+  "language": "c",
   "github_url": "https://github.com/xiph/opus",
-  "version": "1.5.2",
-  "required_versions":{"Releases": ["*"], "Tags": ["v1.3.1"]},
-  "wheel_build" : true,
+  "version": "v1.3.1",
+  "wheel_build": false,
   "package_dir": "o/opus",
   "default_branch": "main",
-  "build_script": "opus_ubi_9.3.sh",
+  "build_script": "opus.sh",
+  "v2-enabled": true,
   "docker_build": false,
   "validate_build_script": true,
-  "use_non_root_user": "false",
-  "*":{
-    "build_script": [
-        "opus_ubi_9.3.sh",
-        "opus_ubi_10.2.sh"
-        ]
+  "use_non_root_user": false,
+  "provides_artifact": "opus",
+  "*": {
+    "build_script": "opus.sh"
   }
 }

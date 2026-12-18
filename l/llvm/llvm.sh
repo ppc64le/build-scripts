@@ -42,7 +42,9 @@ custom_install() {
     local ARTIFACT_DIR
     ARTIFACT_DIR="$(artifact_dir "${PROVIDES_ARTIFACT}" "${ARTIFACT_VERSION}")"
 
-    if [[ -f "${ARTIFACT_DIR}/env.sh" ]]; then
+    # env.sh alone is not enough: earlier OOM-killed builds left an env.sh
+    # without bin/llvm-config. Only skip when the install is actually usable.
+    if [[ -f "${ARTIFACT_DIR}/env.sh" && -x "${ARTIFACT_DIR}/bin/llvm-config" ]]; then
         log_info "Artifact already exists at ${ARTIFACT_DIR}, skipping build"
         return 0
     fi
@@ -52,6 +54,20 @@ custom_install() {
     mkdir -p build
     cd build
 
+    # Cap compile parallelism: heavy TUs (SLPVectorizer, LoopVectorize,
+    # PassBuilder) need several GB each, and nproc jobs on a many-core host
+    # exceeds the container memory limit (OOM-killed at 48g).
+    local _nproc
+    _nproc=$(nproc 2>/dev/null || echo 4)
+    local jobs=$(( _nproc > 4 ? 4 : _nproc ))
+    export MAX_JOBS=${jobs}
+    export CMAKE_BUILD_PARALLEL_LEVEL=${jobs}
+    log_info "Configured build concurrency: MAX_JOBS=${MAX_JOBS} (host reports ${_nproc} cores)"
+
+    # base.sh calls custom_install inside 'if !', which disables 'set -e' here,
+    # so check each step explicitly and return 1 on failure. env.sh is only
+    # written below after all steps succeed, so a failed build never publishes
+    # an artifact that consumers (llvmlite) would source.
     cmake ../llvm \
         -G Ninja \
         -DCMAKE_INSTALL_PREFIX="${ARTIFACT_DIR}" \
@@ -70,11 +86,19 @@ custom_install() {
         -DLLVM_INCLUDE_BENCHMARKS=OFF \
         -DLLVM_INCLUDE_DOCS=OFF \
         -DLLVM_PARALLEL_LINK_JOBS=1 \
-        -DLLVM_USE_SPLIT_DWARF=ON
+        -DLLVM_USE_SPLIT_DWARF=ON \
+        || { log_error "LLVM cmake configure failed"; return 1; }
 
-    cmake --build . --parallel "$(nproc)"
-    cmake --install .
+    cmake --build . --parallel "${jobs}" \
+        || { log_error "LLVM build failed"; return 1; }
+    cmake --install . \
+        || { log_error "LLVM install failed"; return 1; }
     cd ..
+
+    if [[ ! -x "${ARTIFACT_DIR}/bin/llvm-config" ]]; then
+        log_error "LLVM install incomplete: ${ARTIFACT_DIR}/bin/llvm-config missing"
+        return 1
+    fi
 
     _cleanup_artifact "${ARTIFACT_DIR}"
     _copy_license "${ARTIFACT_DIR}"
@@ -101,3 +125,4 @@ SKIP_TESTS="true"
 # Execute the build
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/base.sh"
+

@@ -1,5 +1,6 @@
 # Minimum requirements for the build system to execute.
 # Do not include sys,subprocess and os as they are default packages
+[build-system]
 requires = [
     "setuptools",
     "wheel",
@@ -14,12 +15,13 @@ name = "opus"
 version = "{PACKAGE_VERSION}"
 
 #One line description
-description = "Opus Interactive Audio Codec"
+description = "Provides opus for cpp packaging"
 
 #Classifiers to improve pacakage discoverability
 classifiers = [
   "Development Status :: 5 - Production/Stable",
-  "License :: BSD 3-Clause",
+  "Programming Language :: C",
+  "License :: OSI Approved :: BSD License",
 ]
 
 #Project URLs

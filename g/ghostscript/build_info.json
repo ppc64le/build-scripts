@@ -1,0 +1,18 @@
+{
+  "maintainer": "Sanket-Kumbhar",
+  "package_name": "ghostscript",
+  "github_url": "https://github.com/ArtifexSoftware/ghostpdl",
+  "version": "10.03.1",
+  "wheel_build": false,
+  "package_dir": "g/ghostscript",
+  "default_branch": "master",
+  "build_script": "ghostscript.sh",
+  "v2-enabled": true,
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "ghostscript",
+  "*": {
+    "build_script": "ghostscript.sh"
+  }
+}

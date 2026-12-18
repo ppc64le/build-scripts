@@ -9,6 +9,7 @@
   "default_branch": "main",
   "build_script": "tesseract.sh",
   "docker_build": false,
+  "resource_class": "heavy",
   "v2-enabled": true,
   "validate_build_script": true,
   "use_non_root_user": false,
@@ -20,4 +21,5 @@
     "build_script": "tesseract.sh"
   }
 }
+
 
