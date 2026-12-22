@@ -12,7 +12,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aws-c-event-stream"
 version = "{PACKAGE_VERSION}"
-dependencies = ["aws-c-common", "aws-checksums", "aws-c-cal", "aws-c-io"]
+dependencies = ["aws-c-common", "aws-checksums", "aws-c-cal", "aws-c-io", "s2n-tls"]
 description = "AWS C Event Stream: C99 implementation of AWS event-stream encoding and RPC."
 classifiers = [
   "Development Status :: 5 - Production/Stable",
