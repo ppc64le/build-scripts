@@ -34,7 +34,8 @@ AWS_C_CAL_VERSION=v0.9.14
 AWS_C_CAL_SCRIPT=aws-c-cal_${AWS_C_CAL_VERSION#v}_ubi_10.2.sh
 AWS_C_IO_VERSION=v0.26.3
 AWS_C_IO_SCRIPT=aws-c-io_${AWS_C_IO_VERSION#v}_ubi_10.2.sh
-S2N_TLS_VERSION=v1.7.14
+S2N_TLS_VERSION=v1.7.4
+S2N_TLS_SCRIPT=s2n-tls_${S2N_TLS_VERSION#v}_ubi_10.2.sh
 
 export INDEX_URL_DEVPY="https://wheels.developerfirst.ibm.com/ppc64le/linux/+simple"
 
@@ -132,28 +133,28 @@ fi
 cd "$WORKING_DIR"
 AWS_C_CAL_DIR=$(python3 -c "import os, aws_c_cal; print(os.path.dirname(aws_c_cal.__file__))")
 
-# s2n-tls is built against the system OpenSSL (same libcrypto as aws-c-cal)
-echo "-------------------Building s2n-tls ${S2N_TLS_VERSION}----------------------"
-rm -rf s2n-tls
-if ! git clone https://github.com/aws/s2n-tls.git s2n-tls; then
-    echo "------------------$PACKAGE_NAME:clone_fails---------------------------------------"
+echo "-------------------Installing s2n-tls----------------------"
+if python3 -m pip show s2n-tls 2>/dev/null | grep -q "^Version: ${S2N_TLS_VERSION#v}$"; then
+    echo "s2n-tls wheel already installed"
+elif python3 -m pip install --only-binary=s2n-tls "s2n-tls==${S2N_TLS_VERSION#v}" --index-url "${INDEX_URL_DEVPY}"; then
+    echo "s2n-tls wheel installed from DevFirst"
+elif wget -q "https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/s/s2n-tls/${S2N_TLS_SCRIPT}"; then
+    echo "s2n-tls wheel not on DevFirst, building with ${S2N_TLS_SCRIPT}"
+    if ! bash "${S2N_TLS_SCRIPT}" "$S2N_TLS_VERSION"; then
+        echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
+        echo "$PACKAGE_URL $PACKAGE_NAME"
+        echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails"
+        exit 1
+    fi
+else
+    echo "------------------$PACKAGE_NAME:install_fails (s2n-tls not available)----------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
-    echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Clone_Fails"
+    echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails"
     exit 1
 fi
-cd s2n-tls
-git checkout "$S2N_TLS_VERSION"
-S2N_TLS_INSTALL="${WORKING_DIR}/deps/s2n-tls"
-cmake -S . -B build \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_FLAGS="${CPU_FLAGS}" \
-    -DCMAKE_INSTALL_PREFIX="${S2N_TLS_INSTALL}" \
-    -DCMAKE_INSTALL_LIBDIR=lib64 \
-    -DBUILD_SHARED_LIBS=ON \
-    -DBUILD_TESTING=OFF
-cmake --build build -j"$(nproc)"
-cmake --install build
+
 cd "$WORKING_DIR"
+S2N_TLS_DIR=$(python3 -c "import os, s2n_tls; print(os.path.dirname(s2n_tls.__file__))")
 
 echo "-------------------Installing aws-c-io----------------------"
 if python3 -m pip show aws-c-io 2>/dev/null | grep -q "^Version: ${AWS_C_IO_VERSION#v}$"; then
@@ -195,11 +196,11 @@ PREFIX="${SOURCE_DIR}/local/aws_c_event_stream"
 if ! (cmake -S . -B build_cmake \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_C_FLAGS="${CPU_FLAGS}" \
-        -DCMAKE_PREFIX_PATH="${AWS_C_COMMON_DIR};${AWS_CHECKSUMS_DIR};${AWS_C_CAL_DIR};${S2N_TLS_INSTALL};${AWS_C_IO_DIR}" \
+        -DCMAKE_PREFIX_PATH="${AWS_C_COMMON_DIR};${AWS_CHECKSUMS_DIR};${AWS_C_CAL_DIR};${S2N_TLS_DIR};${AWS_C_IO_DIR}" \
         -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
         -DCMAKE_INSTALL_LIBDIR=lib64 \
         -DCMAKE_SKIP_BUILD_RPATH=ON \
-        -DCMAKE_INSTALL_RPATH='$ORIGIN:$ORIGIN/../../aws_c_common/lib64:$ORIGIN/../../aws_checksums/lib64:$ORIGIN/../../aws_c_cal/lib64:$ORIGIN/../../aws_c_io/lib64' \
+        -DCMAKE_INSTALL_RPATH='$ORIGIN:$ORIGIN/../../aws_c_common/lib64:$ORIGIN/../../aws_checksums/lib64:$ORIGIN/../../aws_c_cal/lib64:$ORIGIN/../../s2n_tls/lib64:$ORIGIN/../../aws_c_io/lib64' \
         -DBUILD_SHARED_LIBS=ON \
         -DBUILD_TESTING=ON \
       && cmake --build build_cmake -j"$(nproc)" \
@@ -210,7 +211,7 @@ if ! (cmake -S . -B build_cmake \
     exit 1
 fi
 
-export LD_LIBRARY_PATH="${SOURCE_DIR}/build_cmake:${AWS_C_COMMON_DIR}/lib64:${AWS_CHECKSUMS_DIR}/lib64:${AWS_C_CAL_DIR}/lib64:${S2N_TLS_INSTALL}/lib64:${AWS_C_IO_DIR}/lib64"
+export LD_LIBRARY_PATH="${SOURCE_DIR}/build_cmake:${AWS_C_COMMON_DIR}/lib64:${AWS_CHECKSUMS_DIR}/lib64:${AWS_C_CAL_DIR}/lib64:${S2N_TLS_DIR}/lib64:${AWS_C_IO_DIR}/lib64"
 if ! (cd build_cmake && ctest --output-on-failure -j4); then
     echo "------------------$PACKAGE_NAME:install_success_but_test_fails---------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
@@ -252,8 +253,7 @@ fi
 # Test the wheel: run the same upstream tests again, now against the libraries from the
 # installed aws_c_event_stream wheel and its dependency wheels
 AWS_C_EVENT_STREAM_WHEEL_DIR=$(python3 -c "import os, aws_c_event_stream; print(os.path.dirname(aws_c_event_stream.__file__))")
-# libs2n is NOT on LD_LIBRARY_PATH here: it must be resolved from a dependency wheel (RUNPATH $ORIGIN)
-export LD_LIBRARY_PATH="${AWS_C_EVENT_STREAM_WHEEL_DIR}/lib64:${AWS_C_COMMON_DIR}/lib64:${AWS_CHECKSUMS_DIR}/lib64:${AWS_C_CAL_DIR}/lib64:${AWS_C_IO_DIR}/lib64"
+export LD_LIBRARY_PATH="${AWS_C_EVENT_STREAM_WHEEL_DIR}/lib64:${AWS_C_COMMON_DIR}/lib64:${AWS_CHECKSUMS_DIR}/lib64:${AWS_C_CAL_DIR}/lib64:${AWS_C_IO_DIR}/lib64:${S2N_TLS_DIR}/lib64"
 ldd "${AWS_C_EVENT_STREAM_WHEEL_DIR}/lib64/libaws-c-event-stream.so" | grep -E 'aws|s2n'
 if ldd "${AWS_C_EVENT_STREAM_WHEEL_DIR}/lib64/libaws-c-event-stream.so" | grep -q "not found"; then
     echo "unresolved libraries for libaws-c-event-stream.so in the wheel"
