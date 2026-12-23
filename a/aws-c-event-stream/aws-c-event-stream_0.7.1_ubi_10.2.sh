@@ -89,10 +89,10 @@ install_or_build_dep() {
 
 # Building required Dependencies
 install_or_build_dep "aws-c-common" "${AWS_C_COMMON_VERSION}" "a"
+install_or_build_dep "aws-c-io" "${AWS_C_IO_VERSION}" "a"
 install_or_build_dep "aws-checksums" "${AWS_CHECKSUMS_VERSION}" "a"
 install_or_build_dep "aws-c-cal" "${AWS_C_CAL_VERSION}" "a"
 install_or_build_dep "s2n-tls" "${S2N_TLS_VERSION}" "s"
-install_or_build_dep "aws-c-io" "${AWS_C_IO_VERSION}" "a"
 
 AWS_C_COMMON_DIR=$(python3 -c "import os, aws_c_common; print(os.path.dirname(aws_c_common.__file__))")
 AWS_CHECKSUMS_DIR=$(python3 -c "import os, aws_checksums; print(os.path.dirname(aws_checksums.__file__))")
@@ -174,7 +174,6 @@ if ! python3 -c "import os, aws_c_event_stream; d = os.path.dirname(aws_c_event_
 fi
 
 # Test the wheel: run the same upstream tests again, now against the libraries from the
-# installed aws_c_event_stream wheel and its dependency wheels
 AWS_C_EVENT_STREAM_WHEEL_DIR=$(python3 -c "import os, aws_c_event_stream; print(os.path.dirname(aws_c_event_stream.__file__))")
 ldd "${AWS_C_EVENT_STREAM_WHEEL_DIR}/lib64/libaws-c-event-stream.so" | grep -E 'aws|s2n'
 if ldd "${AWS_C_EVENT_STREAM_WHEEL_DIR}/lib64/libaws-c-event-stream.so" | grep -q "not found"; then
