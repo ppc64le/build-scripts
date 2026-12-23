@@ -1,11 +1,11 @@
 {
-   "maintainer": "Ryder Salinas <rbsalinas@ibm.com>",
+   "maintainer": "amitkumar282",
    "package_name": "uvloop",
    "github_url": "https://github.com/MagicStack/uvloop",
-   "version": "v0.22.1",
+   "version": "v0.23.0",
    "wheel_build" : true,
    "default_branch": "master",
-   "build_script": "uvloop_0.22.1_ubi_9.6.sh",
+   "build_script": "uvloop_0.23.0_ubi_10.2.sh",
    "package_dir": "u/uvloop",
    "docker_build": false,
    "validate_build_script": true,
@@ -15,6 +15,9 @@
   },
    "v0.21.0": {
     "build_script": "uvloop_ubi_9.3.sh"
+  },
+   "v0.23.0": {
+    "build_script": "uvloop_0.23.0_ubi_10.2.sh"
   },
    "*": {
     "build_script": "uvloop_0.22.1_ubi_9.6.sh"
