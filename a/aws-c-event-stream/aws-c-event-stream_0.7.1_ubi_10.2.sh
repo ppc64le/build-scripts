@@ -55,46 +55,50 @@ export CXXFLAGS="${CPU_FLAGS}"
 python3 -m pip install --upgrade pip setuptools wheel
 
 # -----------------------------------------------------------------------------
-# Helper function: install dependency wheel from DevPi or build via script
+# Helper function: install dependency wheel from DevFirst or build via script
 # -----------------------------------------------------------------------------
 install_or_build_dep() {
     local dep_name="$1"
     local dep_ver="$2"
     local dep_subdir="${3:-a}"
-    local mod_name="${dep_name//-/_}"
     local ver_num="${dep_ver#v}"
     local script_name="${dep_name}_${ver_num}_ubi_10.2.sh"
 
-    echo "-------------------Installing ${dep_name}----------------------" >&2
+    echo "-------------------Installing ${dep_name}----------------------"
     if python3 -m pip show "${dep_name}" 2>/dev/null | grep -q "^Version: ${ver_num}$"; then
-        echo "${dep_name} wheel already installed" >&2
-    elif python3 -m pip install --only-binary="${dep_name}" "${dep_name}==${ver_num}" --index-url "${INDEX_URL_DEVPI}"; then
-        echo "${dep_name} wheel installed from DevPi" >&2
+        echo "${dep_name} wheel already installed"
+    elif python3 -m pip install --only-binary="${dep_name}" "${dep_name}==${ver_num}" --index-url "${INDEX_URL_DEVPY}"; then
+        echo "${dep_name} wheel installed from DevFirst"
     elif wget -q "https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/${dep_subdir}/${dep_name}/${script_name}"; then
-        echo "${dep_name} wheel not on DevPi, building with ${script_name}" >&2
+        echo "${dep_name} wheel not on DevFirst, building with ${script_name}"
         if ! bash "${script_name}" "${dep_ver}"; then
-            echo "------------------$PACKAGE_NAME:install_fails-------------------------------------" >&2
-            echo "$PACKAGE_URL $PACKAGE_NAME" >&2
-            echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails" >&2
+            echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
+            echo "$PACKAGE_URL $PACKAGE_NAME"
+            echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails"
             exit 1
         fi
     else
-        echo "------------------$PACKAGE_NAME:install_fails-------------------------------------" >&2
-        echo "${dep_name} build script not available" >&2
-        echo "$PACKAGE_URL $PACKAGE_NAME" >&2
-        echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails" >&2
+        echo "------------------$PACKAGE_NAME:install_fails-------------------------------------"
+        echo "${dep_name} build script not available"
+        echo "$PACKAGE_URL $PACKAGE_NAME"
+        echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Install_Fails"
         exit 1
     fi
     cd "$WORKING_DIR"
-    python3 -c "import os, ${mod_name}; print(os.path.dirname(${mod_name}.__file__))"
 }
 
 # Building required Dependencies
-AWS_C_COMMON_DIR=$(install_or_build_dep "aws-c-common" "${AWS_C_COMMON_VERSION}" "a")
-AWS_CHECKSUMS_DIR=$(install_or_build_dep "aws-checksums" "${AWS_CHECKSUMS_VERSION}" "a")
-AWS_C_CAL_DIR=$(install_or_build_dep "aws-c-cal" "${AWS_C_CAL_VERSION}" "a")
-S2N_TLS_DIR=$(install_or_build_dep "s2n-tls" "${S2N_TLS_VERSION}" "s")
-AWS_C_IO_DIR=$(install_or_build_dep "aws-c-io" "${AWS_C_IO_VERSION}" "a")
+install_or_build_dep "aws-c-common" "${AWS_C_COMMON_VERSION}" "a"
+install_or_build_dep "aws-checksums" "${AWS_CHECKSUMS_VERSION}" "a"
+install_or_build_dep "aws-c-cal" "${AWS_C_CAL_VERSION}" "a"
+install_or_build_dep "s2n-tls" "${S2N_TLS_VERSION}" "s"
+install_or_build_dep "aws-c-io" "${AWS_C_IO_VERSION}" "a"
+
+AWS_C_COMMON_DIR=$(python3 -c "import os, aws_c_common; print(os.path.dirname(aws_c_common.__file__))")
+AWS_CHECKSUMS_DIR=$(python3 -c "import os, aws_checksums; print(os.path.dirname(aws_checksums.__file__))")
+AWS_C_CAL_DIR=$(python3 -c "import os, aws_c_cal; print(os.path.dirname(aws_c_cal.__file__))")
+S2N_TLS_DIR=$(python3 -c "import os, s2n_tls; print(os.path.dirname(s2n_tls.__file__))")
+AWS_C_IO_DIR=$(python3 -c "import os, aws_c_io; print(os.path.dirname(aws_c_io.__file__))")
 
 # Export dependency library search path once for all test runs
 export LD_LIBRARY_PATH="${AWS_C_COMMON_DIR}/lib64:${AWS_CHECKSUMS_DIR}/lib64:${AWS_C_CAL_DIR}/lib64:${S2N_TLS_DIR}/lib64:${AWS_C_IO_DIR}/lib64"
