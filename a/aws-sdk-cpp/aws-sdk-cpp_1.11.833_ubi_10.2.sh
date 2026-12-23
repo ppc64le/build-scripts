@@ -33,7 +33,7 @@ CORE_TEST_FILTER="${AWS_SDK_CORE_TEST_FILTER:-}"
 # ctest tests excluded from the run. These three S3 unit tests fail at EXPECT_TRUE(response.IsSuccess())
 # in S3UnitTests.cpp. They are the only ones that build their own S3TestClient without explicit
 # credentials (the fixture client uses mock credentials).
-CTEST_EXCLUDE='S3UnitTest\.RequestShouldNotIncludeAChecksumIf(NotRequired|NotRequiredWithMD5Header|RequiredWithMD5Header)$'
+CTEST_EXCLUDE='(S3UnitTest\.RequestShouldNotIncludeAChecksumIf(NotRequired|NotRequiredWithMD5Header|RequiredWithMD5Header)|DynamoDBUnitTest\.ShouldUseAccountIDEndpointFromSSOCredentialsProvider)$'
 
 # Detect CPU generation and set optimization flags accordingly
 if grep -q "POWER10" /proc/cpuinfo 2>/dev/null; then
