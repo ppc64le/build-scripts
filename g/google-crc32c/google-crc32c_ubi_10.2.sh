@@ -6,7 +6,7 @@
 # Source repo   : https://github.com/google/crc32c
 # Tested on     : UBI:10.2
 # Language      : C++
-# Ci-Check      : False
+# Ci-Check      : True
 # Script License: Apache License, Version 2 or later
 # Maintainer    : Shivender Singh <shivender.singh2@ibm.com>
 #
