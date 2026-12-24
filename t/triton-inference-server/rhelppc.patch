@@ -1,8 +1,40 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e1e36f0f..6684400d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -127,13 +127,23 @@ FetchContent_Declare(
+ # of ${TRITON_THIRD_PARTY_INSTALL_PREFIX}/{LIB}/lib on Centos
+ set(LIB_DIR "lib")
+ if(LINUX)
+-  file(STRINGS "/etc/os-release" DISTRO_ID_LIKE REGEX "ID_LIKE")
+-  if(${DISTRO_ID_LIKE} MATCHES "rhel|centos")
+-    set (LIB_DIR "lib64")
+-  endif(${DISTRO_ID_LIKE} MATCHES "rhel|centos")
++  if(EXISTS "/etc/os-release")
++    file(READ "/etc/os-release" OS_RELEASE_CONTENT)
++    if(OS_RELEASE_CONTENT MATCHES "(rhel|centos|fedora|rocky|almalinux)")
++      set(LIB_DIR "lib64")
++    endif()
++  endif()
+ endif(LINUX)
+ set(TRITON_CORE_HEADERS_ONLY OFF)
++list(APPEND CMAKE_PREFIX_PATH
++  "${TRITON_THIRD_PARTY_INSTALL_PREFIX}/absl"
++  "${TRITON_THIRD_PARTY_INSTALL_PREFIX}/protobuf"
++  "${TRITON_THIRD_PARTY_INSTALL_PREFIX}/re2"
++  "${TRITON_THIRD_PARTY_INSTALL_PREFIX}/googletest"
++)
+ 
++set(absl_DIR "${TRITON_THIRD_PARTY_INSTALL_PREFIX}/absl/${LIB_DIR}/cmake/absl" CACHE PATH "absl dir")
++set(utf8_range_DIR "${TRITON_THIRD_PARTY_INSTALL_PREFIX}/protobuf/${LIB_DIR}/cmake/utf8_range" CACHE PATH "utf8_range dir")
+ FetchContent_MakeAvailable(repo-third-party repo-core)
+ 
+ #
 diff --git a/build.py b/build.py
-index 326b443d..4588d025 100755
+index e98d4a98..d71000c5 100755
 --- a/build.py
 +++ b/build.py
-@@ -282,6 +282,13 @@ class BuildScript:
+@@ -326,6 +326,13 @@ class BuildScript:
                  f"  git clone --recursive --single-branch --depth=1 -b {tag} {org}/{repo}.git {subdir}; git --git-dir {subdir}/.git log --oneline -1",
                  check_exitcode=True,
              )
@@ -16,7 +48,7 @@ index 326b443d..4588d025 100755
              self.cmd("fi")
  
  
-@@ -404,7 +411,8 @@ def core_cmake_args(components, backends, cmake_dir, install_dir):
+@@ -448,7 +455,8 @@ def core_cmake_args(components, backends, cmake_dir, install_dir):
              "TRITON_THIRD_PARTY_REPO_TAG", "STRING", components["thirdparty"]
          ),
      ]
@@ -26,7 +58,7 @@ index 326b443d..4588d025 100755
      cargs.append(cmake_core_enable("TRITON_ENABLE_LOGGING", FLAGS.enable_logging))
      cargs.append(cmake_core_enable("TRITON_ENABLE_STATS", FLAGS.enable_stats))
      cargs.append(cmake_core_enable("TRITON_ENABLE_METRICS", FLAGS.enable_metrics))
-@@ -589,6 +597,9 @@ def pytorch_cmake_args(images):
+@@ -619,6 +627,9 @@ def pytorch_cmake_args(images):
      cargs = [
          cmake_backend_arg("pytorch", "TRITON_PYTORCH_DOCKER_IMAGE", None, image),
      ]
@@ -36,7 +68,7 @@ index 326b443d..4588d025 100755
  
      # TODO: TPRD-372 TorchTRT extension is not currently supported by our manylinux build
      # TODO: TPRD-373 NVTX extension is not currently supported by our manylinux build
-@@ -853,10 +864,18 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1 CMAKE_POLICY_VERSION_MINIMUM=3.5
+@@ -999,10 +1010,18 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1 CMAKE_POLICY_VERSION_MINIMUM=3.5
  """
      df += """
  # Install docker docker buildx
@@ -57,7 +89,7 @@ index 326b443d..4588d025 100755
  
  # libcurl4-openSSL-dev is needed for GCS
  # python3-dev is needed by Torchvision
-@@ -866,12 +885,15 @@ RUN yum install -y ca-certificates curl gnupg yum-utils \\
+@@ -1012,12 +1031,15 @@ RUN yum install -y ca-certificates curl gnupg yum-utils \\
  RUN yum install -y \\
              autoconf \\
              automake \\
@@ -73,13 +105,10 @@ index 326b443d..4588d025 100755
              libb64-devel \\
              libcurl-devel \\
              libtool \\
-@@ -880,16 +902,105 @@ RUN yum install -y \\
+@@ -1026,13 +1048,105 @@ RUN yum install -y \\
              numactl-devel \\
              openssl-devel \\
              pkg-config \\
--            python3-pip \\
--            python3-scons \\
--            python3-setuptools \\
 +            python3.12 \\
 +            python3.12-pip \\
 +            python3.12-devel \\
@@ -101,8 +130,8 @@ index 326b443d..4588d025 100755
 +            patch  \\
 +            ninja-build
 +RUN ln -sf $(which python3.12) /usr/bin/python3 && ln -sf $(which pip3.12) /usr/bin/pip3 && ln -sf $(which pip3.12) /usr/bin/pip
-+RUN ln -sf $(which python3.12) /usr/bin/python3 && ln -sf $(which pip3.12) /usr/bin/pip3 && ln -sf $(which pip3.12) /usr/bin/pip
-+RUN wget https://wheels.developerfirst.ibm.com/ppc64le/linux/+f/564/0ed0c96830382/torch-2.9.0+ppc64le3-cp312-cp312-manylinux_2_34_ppc64le.whl#sha256=5640ed0c96830382037e88a81718dbc0a7a9445be371404b1724d018d794d87a && pip3 install torch-2.9.0+ppc64le3-cp312-cp312-manylinux_2_34_ppc64le.whl
++
++RUN wget https://wheels.developerfirst.ibm.com/ppc64le/linux/+f/a16/b9fcf9296be3f/torch-2.10.0+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl#sha256=a16b9fcf9296be3f72077e17f14cd444c888f71b9273ecd45f83d34127c9f623 && pip3 install torch-2.10.0+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl
 +RUN wget https://wheels.developerfirst.ibm.com/ppc64le/linux/+f/6bc/8735aba99d30f/torchvision-0.24.1+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl#sha256=6bc8735aba99d30f1c01d8c860cb3cfda877ce3a7b4c5cd6c84de722429462bf && pip3 install torchvision-0.24.1+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl
 +# Copy libtorchvision.so and system libs into the torch lib directory so the
 +# linker and CMake install rules find them at build time.
@@ -179,25 +208,32 @@ index 326b443d..4588d025 100755
 +
 +RUN echo "------------ libprotobuf, protobuf installed --------------"
 +
-+RUN wget https://github.com/Kitware/CMake/releases/download/v4.0.4/cmake-4.0.4.tar.gz && tar -zxvf cmake-4.0.4.tar.gz && cd cmake-4.0.4 && ./bootstrap && make && make install && cd ..
++RUN wget https://github.com/Kitware/CMake/releases/download/v4.3.3/cmake-4.3.3.tar.gz && tar -zxvf cmake-4.3.3.tar.gz && cd cmake-4.3.3 && ./bootstrap && make && make install && cd ..
  """
      if argmap["NVIDIA_BUILD_ID"] is not None:
          df += """
-@@ -925,11 +1036,11 @@ RUN pip3 install --upgrade pip \\
+@@ -1059,17 +1173,17 @@ RUN ccache -p
+ """.format(
+             os.getenv("CCACHE_REMOTE_STORAGE")
+         )
+-    df += set_python_location_to_manylinux_for_rhel()
+-    df += restore_embeddable_python_lib_rhel()
++    # df += set_python_location_to_manylinux_for_rhel()
++    # df += restore_embeddable_python_lib_rhel()
+     df += """
+ 
+ RUN pip3 install --upgrade pip \\
+       && pip3 install --upgrade \\
            auditwheel \\
            build \\
-           wheel \\
--          setuptools \\
-+          "setuptools==78.1.1" \\
+-          cmake==4.0.3 \\
            docker \\
-           virtualenv \\
            patchelf==0.17.2 \\
--          cmake==4.0.3
-+          requests==2.25.1
- """
-     df += f"""
- # Install boost version >= 1.78 for boost::span
-@@ -1041,7 +1152,6 @@ RUN pip3 install --upgrade \\
++          requests==2.25.1 \\
+           scons \\
+           setuptools \\
+           virtualenv \\
+@@ -1185,7 +1299,6 @@ RUN pip3 install --upgrade \\
            docker \\
            virtualenv \\
            patchelf==0.17.2 \\
@@ -205,7 +241,7 @@ index 326b443d..4588d025 100755
            pybind11[global]
  """
  
-@@ -1144,16 +1254,11 @@ ARG TRITON_CONTAINER_VERSION={}
+@@ -1290,16 +1403,11 @@ ARG TRITON_CONTAINER_VERSION={}
      # PyTorch backends need extra CUDA and other
      # dependencies during runtime that are missing in the CPU-only base container.
      # These dependencies must be copied from the Triton Min image.
@@ -223,7 +259,7 @@ index 326b443d..4588d025 100755
  
      df += """
  ############################################################################
-@@ -1167,10 +1272,28 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
+@@ -1313,10 +1421,28 @@ ENV PIP_BREAK_SYSTEM_PACKAGES=1
      df += dockerfile_prepare_container_linux(
          argmap, backends, FLAGS.enable_gpu, target_machine()
      )
@@ -238,9 +274,9 @@ index 326b443d..4588d025 100755
 +# Install torch and torchvision wheels copied out of the builder container.
 +# The final UBI9 image has no torch/torchvision pre-installed, so we install
 +# them here and then stage libtorchvision.so where tritonserver expects it.
-+COPY build/torch-2.9.0+ppc64le3-cp312-cp312-manylinux_2_34_ppc64le.whl /tmp/
++COPY build/torch-2.10.0+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl /tmp/
 +COPY build/torchvision-0.24.1+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl /tmp/
-+RUN pip3 install /tmp/torch-2.9.0+ppc64le3-cp312-cp312-manylinux_2_34_ppc64le.whl && \\
++RUN pip3 install /tmp/torch-2.10.0+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl && \\
 +    pip3 install /tmp/torchvision-0.24.1+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl && \\
 +    rm -f /tmp/torch-*.whl /tmp/torchvision-*.whl
 +# Stage libtorchvision.so and libjpeg.so.62 into the tritonserver pytorch backend
@@ -253,7 +289,7 @@ index 326b443d..4588d025 100755
  
  WORKDIR /opt/tritonserver
  COPY NVIDIA_Deep_Learning_Container_License.pdf .
-@@ -1187,7 +1310,7 @@ RUN set -e; \\
+@@ -1333,7 +1459,7 @@ RUN set -e; \\
          echo "ERROR: ${{pkg}}-*.whl missing from /opt/tritonserver/python -- build did not stage the wheel into the image" >&2; \\
          exit 1; \\
        fi; \\
@@ -262,7 +298,7 @@ index 326b443d..4588d025 100755
      done
  
  RUN pip3 install -r python/openai/requirements.txt
-@@ -1205,7 +1328,7 @@ COPY docker/sagemaker/serve /usr/bin/.
+@@ -1351,7 +1477,7 @@ COPY docker/sagemaker/serve /usr/bin/.
      # stage of the PyTorch backend
      if not FLAGS.enable_gpu and ("pytorch" in backends):
          df += """
@@ -271,19 +307,19 @@ index 326b443d..4588d025 100755
  """
      if "tensorrtllm" in backends:
          df += """
-@@ -1234,6 +1357,11 @@ ENV PATH /opt/tritonserver/bin:${PATH}
- # Remove once https://github.com/openucx/ucx/pull/9148 is available
+@@ -1383,7 +1509,10 @@ ENV PATH /opt/tritonserver/bin:${PATH}
  # in the min container.
  ENV UCX_MEM_EVENTS no
-+"""
-+
+ """
+-
 +    if target_platform() == "rhel":
 +        df += """
 +ENV LD_LIBRARY_PATH /opt/tritonserver/lib64:${LD_LIBRARY_PATH}
- """
- 
++"""
      # Necessary for libtorch.so to find correct HPCX libraries
-@@ -1279,21 +1407,44 @@ RUN userdel tensorrt-server > /dev/null 2>&1 || true \\
+     if "pytorch" in backends:
+         df += """
+@@ -1427,20 +1556,44 @@ RUN userdel tensorrt-server > /dev/null 2>&1 || true \\
  
      if target_platform() == "rhel":
          df += """
@@ -295,7 +331,6 @@ index 326b443d..4588d025 100755
 +        dnf install gperf numactl-devel readline-devel -y && \
 +        dnf install --nodocs -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm &&\
 +        dnf remove -y centos-gpg-keys-9.0-38.el9.noarch centos-stream-repos-9.0-38.el9.noarch
-+
  # Common dependencies.
  RUN yum install -y \\
          git \\
@@ -311,10 +346,10 @@ index 326b443d..4588d025 100755
 +        civetweb-devel \\
 +        libpng-devel \\
          wget \\
+-        numactl-devel
 +        cmake \\
 +        python3.12 \\
-         python3.12-pip \\
--        numactl-devel
++        python3.12-pip \\
 +        python3.12-devel \\
 +        numactl-devel \\
 +        libjpeg-devel \\
@@ -324,13 +359,14 @@ index 326b443d..4588d025 100755
 +        ccache \\
 +        gfortran
 +RUN ln -sf $(which python3.12) /usr/bin/python3 && ln -sf $(which pip3.12) /usr/bin/pip3 && ln -sf $(which pip3.12) /usr/bin/pip
-+RUN pip3 install patchelf==0.17.2 pillow==12.3.0
- 
--RUN pip3 install patchelf==0.17.2
- 
++RUN pip3 install patchelf==0.17.2 pillow==13.0.0
  """
-     else:
-@@ -1363,7 +1514,6 @@ RUN ln -sf ${_CUDA_COMPAT_PATH}/lib.real ${_CUDA_COMPAT_PATH}/lib \\
+-        df += set_python_location_to_manylinux_for_rhel()
++        # df += set_python_location_to_manylinux_for_rhel()
+         df += """
+ RUN pip3 install patchelf==0.17.2
+ 
+@@ -1512,11 +1665,10 @@ RUN ln -sf ${_CUDA_COMPAT_PATH}/lib.real ${_CUDA_COMPAT_PATH}/lib \\
              df += """
  # python3, python3-pip and some pip installs required for the python backend
  RUN yum install -y \\
@@ -338,16 +374,12 @@ index 326b443d..4588d025 100755
          openssl-devel \\
          readline-devel
  """
-@@ -1373,7 +1523,7 @@ RUN yum install -y \\
+-            df += set_python_location_to_manylinux_for_rhel()
++            # df += set_python_location_to_manylinux_for_rhel()
+             df += """
  RUN pip3 install --upgrade pip \\
      && pip3 install --upgrade \\
-         wheel \\
--        setuptools \\
-+        "setuptools==78.1.1" \\
-         \"numpy<2\" \\
-         virtualenv
- """
-@@ -1412,11 +1562,7 @@ ENV PYTHONPATH=/opt/tritonserver/backends/dali/wheel/dali:$PYTHONPATH
+@@ -1560,11 +1712,7 @@ ENV PYTHONPATH=/opt/tritonserver/backends/dali/wheel/dali:$PYTHONPATH
      if target_platform() == "rhel":
          repo_arch = "sbsa" if target_machine == "aarch64" else "x86_64"
          df += """
@@ -359,7 +391,7 @@ index 326b443d..4588d025 100755
  """.format(
              repo_arch=repo_arch
          )
-@@ -1458,38 +1604,12 @@ def add_cpu_libs_to_linux_dockerfile(backends, target_machine):
+@@ -1606,38 +1754,12 @@ def add_cpu_libs_to_linux_dockerfile(backends, target_machine):
          # we must copy these from the Triton min container ourselves.
          cuda_arch = "sbsa" if target_machine == "aarch64" else "x86_64"
          df += """
@@ -400,38 +432,15 @@ index 326b443d..4588d025 100755
  """.format(
              cuda_arch=cuda_arch, libs_arch=libs_arch
          )
-@@ -1501,7 +1621,7 @@ ENV LD_LIBRARY_PATH /usr/local/cuda/targets/{cuda_arch}-linux/lib:/usr/local/cud
+@@ -1649,7 +1771,6 @@ ENV LD_LIBRARY_PATH /usr/local/cuda/targets/{cuda_arch}-linux/lib:/usr/local/cud
          # Since this dependency is not present in the ubuntu base image,
          # we must copy it from the Triton min container ourselves.
          df += """
 -COPY --from=min_container /usr/lib/{libs_arch}-linux-gnu/libnccl.so.2 /usr/lib/{libs_arch}-linux-gnu/libnccl.so.2
-+
  """.format(
              libs_arch=libs_arch
          )
-@@ -1515,20 +1635,7 @@ def change_default_python_version_rhel(version):
- # match the version of python inside the RHEL base container. This means that python packages
- # installed within the container will not be picked up by the python backend stub process pybind
- # bindings. It must instead must be installed via pyenv.
--ENV PYENV_ROOT=/opt/pyenv_build
--RUN curl https://pyenv.run | bash
--ENV PATH="${{PYENV_ROOT}}/bin:$PATH"
--RUN eval "$(pyenv init -)"
--RUN CONFIGURE_OPTS=\"--with-openssl=/usr/lib64\" && pyenv install {version} \\
--    && cp ${{PYENV_ROOT}}/versions/{version}/lib/libpython3* /usr/lib64/
--
--# RHEL image has several python versions. It's important
--# to set the correct version, otherwise, packages that are
--# pip installed will not be found during testing.
--ENV PYVER={version} PYTHONPATH=/opt/python/v
--RUN ln -sf ${{PYENV_ROOT}}/versions/${{PYVER}}* ${{PYTHONPATH}}
--ENV PYBIN=${{PYTHONPATH}}/bin
--ENV PYTHON_BIN_PATH=${{PYBIN}}/python${{PYVER}} PATH=${{PYBIN}}:${{PATH}}
-+
- """
-     return df
- 
-@@ -1727,6 +1834,43 @@ def create_docker_build_script(script_name, container_install_dir, container_ci_
+@@ -1906,6 +2027,42 @@ def create_docker_build_script(script_name, container_install_dir, container_ci_
              ],
              check_exitcode=True,
          )
@@ -439,7 +448,7 @@ index 326b443d..4588d025 100755
 +            [
 +                "docker",
 +                "cp",
-+                "tritonserver_builder:/torch-2.9.0+ppc64le3-cp312-cp312-manylinux_2_34_ppc64le.whl",
++                "tritonserver_builder:/torch-2.10.0+ppc64le2-cp312-cp312-manylinux_2_34_ppc64le.whl",
 +                FLAGS.build_dir,
 +            ],
 +            check_exitcode=True,
@@ -471,11 +480,10 @@ index 326b443d..4588d025 100755
 +            ],
 +            check_exitcode=True,
 +        )
-+
  
          #
          # Final image... tritonserver
-@@ -1938,6 +2082,18 @@ def backend_build(
+@@ -2110,6 +2267,18 @@ def backend_build(
      if be == "tensorrtllm":
          tensorrtllm_be_dir = os.path.join(build_dir, be)
          tensorrtllm_postbuild(cmake_script, repo_install_dir, tensorrtllm_be_dir)
@@ -494,22 +502,3 @@ index 326b443d..4588d025 100755
  
      cmake_script.mkdir(os.path.join(install_dir, "backends"))
      cmake_script.rmdir(os.path.join(install_dir, "backends", be))
-diff --git a/python/openai/requirements.txt b/python/openai/requirements.txt
-index 4b4f631f..9d614e77 100644
---- a/python/openai/requirements.txt
-+++ b/python/openai/requirements.txt
-@@ -25,7 +25,7 @@
- # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- 
- # FastAPI Application
--fastapi==0.121.2
-+fastapi==0.139.0
- # Fix httpx version to avoid bug in openai library:
- # https://community.openai.com/t/error-with-openai-1-56-0-client-init-got-an-unexpected-keyword-argument-proxies/1040332/3
- httpx==0.27.2
-@@ -37,4 +37,4 @@ scipy==1.16.3
- # Minimum starlette version needed to address CVE(s):
- # https://github.com/advisories/GHSA-f96h-pmfr-66vw
- # https://github.com/advisories/GHSA-7f5h-v6xp-fcq8
--starlette>=0.49.1
-+starlette>=1.3.1
