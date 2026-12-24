@@ -17,12 +17,6 @@
   "93": {
     "build_script": "opencv-python_5.0.0.93_ubi_9.7.sh"
   },
-  "4.0.0.84": {
-    "build_script": "opencv-python_ubi_9.3.sh"
-  },
-  "5.0.0.93": {
-    "build_script": "opencv-python_5.0.0.93_ubi_9.7.sh"
-  },
   "*": {
     "build_script": "opencv-python_5.0.0.93_ubi_9.7.sh"
   }
