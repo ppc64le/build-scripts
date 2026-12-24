@@ -2,7 +2,7 @@
   "maintainer": "kiranNukal",
   "package_name": "spacy",
   "github_url": "https://github.com/explosion/spaCy",
-  "version": "release-v3.8.7",
+  "version": "release-v3.8.18",
   "language": "Python",
   "wheel_build": true,
   "package_dir": "s/spacy",

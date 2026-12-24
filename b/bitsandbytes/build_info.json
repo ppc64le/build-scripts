@@ -1,0 +1,17 @@
+{
+  "maintainer": "Saloni Bhosale",
+  "package_name": "bitsandbytes",
+  "wheel_name": "bitsandbytes",
+  "github_url": "https://github.com/bitsandbytes-foundation/bitsandbytes",
+  "version": "0.50.2",
+  "wheel_build": true,
+  "default_branch": "master",
+  "package_dir": "b/bitsandbytes",
+  "build_script": "bitsandbytes_ubi_9_8.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "0.50.*": {
+    "build_script": "bitsandbytes_ubi_9_8.sh"
+  }
+}

@@ -2,7 +2,7 @@
   "maintainer": "Varsha Kumar <varsha.kumar@ibm.com>",
   "package_name": "faiss-cpu",
   "github_url": "https://github.com/faiss-wheels/faiss-wheels",
-  "version": "1.9.0.post1",
+  "version": "v1.13.2",
   "default_branch": "main",
   "build_script": "faiss-cpu.sh",
   "package_dir": "f/faiss-cpu",

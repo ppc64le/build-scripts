@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "libev"
+version = "{PACKAGE_VERSION}"
+description = "High performance full-featured event loop library (libev) with Python packaging for ppc64le"
+readme = "README"
+requires-python = ">=3.8"
+license = "BSD-2-Clause"
+authors = [
+    { name = "IBM Power Ecosystem" }
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+homepage = "http://dist.schmorp.de/libev/"
+upstream = "http://dist.schmorp.de/libev/"
+
+[tool.setuptools]
+package-dir = {"" = "local"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+namespaces = true
+where = ["local"]
+
+[tool.setuptools.package-data]
+"libev" = [
+    "include/**/*",
+    "lib/**/*.so*",
+    "lib/**/*.a",
+    "lib/**/*.la",
+    "share/**/*",
+]
+
+[tool.distutils.bdist_wheel]
+plat-name = "linux_ppc64le"
+universal = false
