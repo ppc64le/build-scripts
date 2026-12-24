@@ -30,7 +30,19 @@ PACKAGE_URL="https://github.com/numba/numba"
 pkg_ver=(${PACKAGE_VERSION#v})
 pkg_ver=(${pkg_ver//./ })
 NUMBA_SUPPORTED="true"
-if [[ ${pkg_ver[1]} -eq 63 ]]; then
+if [[ ${pkg_ver[1]} -eq 67 ]]; then
+    LLVMLITE_ARTIFACT_VERSION="v0.49.0"
+    NUMPY_ARTIFACT_VERSION="${NUMPY_ARTIFACT_VERSION:-v2.4.6}"
+elif [[ ${pkg_ver[1]} -eq 66 ]]; then
+    LLVMLITE_ARTIFACT_VERSION="v0.48.0"
+    NUMPY_ARTIFACT_VERSION="${NUMPY_ARTIFACT_VERSION:-v2.4.6}"
+elif [[ ${pkg_ver[1]} -eq 65 ]]; then
+    LLVMLITE_ARTIFACT_VERSION="v0.47.0"
+    NUMPY_ARTIFACT_VERSION="${NUMPY_ARTIFACT_VERSION:-v2.4.6}"
+elif [[ ${pkg_ver[1]} -eq 64 ]]; then
+    LLVMLITE_ARTIFACT_VERSION="v0.46.0"
+    NUMPY_ARTIFACT_VERSION="${NUMPY_ARTIFACT_VERSION:-v2.4.6}"
+elif [[ ${pkg_ver[1]} -eq 63 ]]; then
     LLVMLITE_ARTIFACT_VERSION="v0.46.0"
     NUMPY_ARTIFACT_VERSION="${NUMPY_ARTIFACT_VERSION:-v2.3.5}"
 elif [[ ${pkg_ver[1]} -eq 62 && "${PACKAGE_VERSION}" != *dev* ]]; then
@@ -50,6 +62,31 @@ elif [[ ${pkg_ver[1]} -eq 60 ]]; then
 elif [[ ${pkg_ver[1]} -eq 59 ]]; then
     LLVMLITE_ARTIFACT_VERSION="v0.42.0"
     NUMPY_ARTIFACT_VERSION="${NUMPY_ARTIFACT_VERSION:-v1.26.4}"
+elif [[ ${pkg_ver[0]} -eq 0 && ${pkg_ver[1]} -gt 67 ]]; then
+    # Unmapped newer series: derive the pins from the release's own setup.py.
+    # min_llvmlite_version is e.g. "0.49.0dev0" -> llvmlite v0.49.0, and
+    # max_numpy_run_version is an exclusive bound e.g. "2.6" -> newest numpy 2.5.x.
+    # The derived artifacts must already be built; otherwise artifact sourcing fails.
+    _setup_py="$(curl -fsSL --retry 3 --max-time 30 \
+        "https://raw.githubusercontent.com/numba/numba/${PACKAGE_VERSION#v}/setup.py" 2>/dev/null || true)"
+    _min_llvmlite="$(sed -n 's/^min_llvmlite_version *= *"\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' <<< "${_setup_py}" | head -1)"
+    _max_numpy="$(sed -n 's/^max_numpy_run_version *= *"\([0-9]*\)\.\([0-9]*\)".*/\1.\2/p' <<< "${_setup_py}" | head -1)"
+    if [[ -n "${_min_llvmlite}" && -n "${_max_numpy}" ]]; then
+        _np_major="${_max_numpy%%.*}"
+        _np_minor=$(( ${_max_numpy#*.} - 1 ))
+        _np_latest="$(git ls-remote --tags https://github.com/numpy/numpy "refs/tags/v${_np_major}.${_np_minor}.*" 2>/dev/null \
+            | grep -oE "refs/tags/v${_np_major}\.${_np_minor}\.[0-9]+$" | sed 's|refs/tags/||' | sort -V | tail -1)"
+        if [[ -n "${_np_latest}" ]]; then
+            LLVMLITE_ARTIFACT_VERSION="v${_min_llvmlite}"
+            NUMPY_ARTIFACT_VERSION="${NUMPY_ARTIFACT_VERSION:-${_np_latest}}"
+            echo "[INFO] numba ${PACKAGE_VERSION}: derived llvmlite:${LLVMLITE_ARTIFACT_VERSION} numpy:${NUMPY_ARTIFACT_VERSION} from setup.py"
+        else
+            NUMBA_SUPPORTED="false"
+        fi
+    else
+        NUMBA_SUPPORTED="false"
+    fi
+    unset _setup_py _min_llvmlite _max_numpy _np_major _np_minor _np_latest
 else
     NUMBA_SUPPORTED="false"
 fi
@@ -67,18 +104,23 @@ DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
 # Helper: install llvmlite and numpy from the sourced artifacts so pip never
-# tries to build them from source
+# tries to build them from source. The artifact wheels/ dirs hold one wheel per
+# Python version, so select the wheel matching the active interpreter's ABI.
 _install_numba_deps() {
-    local python_abi numpy_wheel
+    local python_abi numpy_wheel llvmlite_wheel
     python_abi="$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")"
     numpy_wheel="$(find "${NUMPY_PREFIX}/wheels" -name "numpy-*-${python_abi}-${python_abi}-*.whl" -print | head -1)"
+    llvmlite_wheel="$(find "${LLVMLITE_PREFIX}/wheels" -name "llvmlite-*-${python_abi}-${python_abi}-*.whl" -print | head -1)"
 
-    if [[ -z "${numpy_wheel}" ]]; then
+    if [[ -z "${llvmlite_wheel}" ]]; then
+        log_error "No ${python_abi} llvmlite wheel found in ${LLVMLITE_PREFIX}/wheels"
+        false
+    elif [[ -z "${numpy_wheel}" ]]; then
         log_error "No ${python_abi} numpy wheel found in ${NUMPY_PREFIX}/wheels"
         false
     else
-        log_info "Installing llvmlite wheel from artifact: ${LLVMLITE_PREFIX}/wheels"
-        python -m pip install "${LLVMLITE_PREFIX}"/wheels/*.whl && \
+        log_info "Installing llvmlite wheel from artifact: ${llvmlite_wheel}" && \
+        python -m pip install "${llvmlite_wheel}" && \
         log_info "Installing numpy wheel from artifact: ${numpy_wheel}" && \
         python -m pip install "${numpy_wheel}"
     fi
@@ -89,7 +131,7 @@ _install_numba_deps() {
 # =============================================================================
 pre_clone() {
     if [[ "${NUMBA_SUPPORTED}" != "true" ]]; then
-        log_error "numba ${PACKAGE_VERSION} has no llvmlite/numpy mapping; supported: 0.59.x - 0.63.x"
+        log_error "numba ${PACKAGE_VERSION} has no llvmlite/numpy mapping and none could be derived from setup.py; mapped: 0.59.x - 0.67.x"
         false
     fi
 }
@@ -176,3 +218,4 @@ print('Basic numba JIT tests passed!')
 # Execute the build
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+

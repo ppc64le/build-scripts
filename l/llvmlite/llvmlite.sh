@@ -6,7 +6,7 @@
 # Tested on     : UBI:9.6
 # Language      : Python
 # Script License: Apache License, Version 2 or later
-# Maintainer    : IBM
+# Maintainer    : Sai Kiran Nukala <sai.kiran.nukala@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,9 +49,12 @@ pre_build() {
     pkg_minor="$(echo "${pkg_ver}" | cut -d. -f2)"
 
     local required_llvm_major
-    # v0.45.0+ uses CMake and targets LLVM 20; v0.44.x requires LLVM 15;
+    # v0.48.0+ targets LLVM 22 (LLVMLITE_SUPPORTED_LLVM_VERSION_DEFAULT in ffi/CMakeLists.txt);
+    # v0.45.0 - v0.47.x use CMake and target LLVM 20; v0.44.x requires LLVM 15;
     # v0.43.x and earlier require LLVM 14 (11–14 accepted).
-    if [[ "${pkg_major}" -gt 0 ]] || [[ "${pkg_major}" -eq 0 && "${pkg_minor}" -ge 45 ]]; then
+    if [[ "${pkg_major}" -gt 0 ]] || [[ "${pkg_major}" -eq 0 && "${pkg_minor}" -ge 48 ]]; then
+        required_llvm_major=22
+    elif [[ "${pkg_major}" -eq 0 && "${pkg_minor}" -ge 45 ]]; then
         required_llvm_major=20
     elif [[ "${pkg_major}" -eq 0 && "${pkg_minor}" -eq 44 ]]; then
         required_llvm_major=15
@@ -182,4 +185,3 @@ custom_test_command() {
 # Execute the build
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
-

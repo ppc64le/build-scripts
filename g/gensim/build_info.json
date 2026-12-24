@@ -1,5 +1,5 @@
 {
-  "maintainer": "tejasBadjateIBM",
+  "maintainer": "kiranNukal",
   "package_name": "gensim",
   "github_url": "https://github.com/RaRe-Technologies/gensim",
   "version": "4.3.3",
@@ -9,6 +9,7 @@
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": false,
+  "language": "Python",
   "v2-enabled": true,
   "*": {
     "build_script": "gensim.sh"

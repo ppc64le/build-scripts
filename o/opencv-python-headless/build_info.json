@@ -1,44 +1,26 @@
 {
-  "maintainer": "SakshiJain0302",
+  "maintainer": "Stuti.Wali@ibm.com",
   "package_name": "opencv-python-headless",
+  "language": "Python",
   "github_url": "https://github.com/opencv/opencv-python.git",
   "version": "93",
+  "v2-enabled": true,
   "wheel_build": true,
+  "resource_class": "heavy",
   "package_dir": "o/opencv-python-headless",
-  "default_branch": "5.x",
-  "build_script": "opencv-python-headless_5.0.0.93_ubi_9.5.sh",
+  "default_branch": "4.x",
+  "build_script": "opencv-python-headless.sh",
   "docker_build": false,
   "validate_build_script": true,
-  "use_non_root_user": "false",
-  "required_versions": {"Releases": ["*"],"Tags": ["5.0.0.93", "4.10.0.84","4.13.0.92"]},
-  "84": {
-    "build_script": "opencv-python-headless_4.10.0.84_ubi_9.3.sh"
-  },
-  "92": {
-    "build_script": "opencv-python-headless_4.13.0.92_ubi_9.5.sh"
-  },
-  "93": {
-    "build_script": [
-        "opencv-python-headless_5.0.0.93_ubi_9.5.sh",
-        "opencv-python-headless_ubi_10.2.sh"
-    ]
-  },
-  "4.10.0.84": {
-    "build_script": "opencv-python-headless_4.10.0.84_ubi_9.3.sh"
-  },
-  "4.13.0.92": {
-    "build_script": "opencv-python-headless_4.13.0.92_ubi_9.5.sh"
-  },
-  "5.0.0.93": {
-    "build_script": [
-        "opencv-python-headless_5.0.0.93_ubi_9.5.sh",
-        "opencv-python-headless_ubi_10.2.sh"
-    ]
+  "use_non_root_user": false,
+  "build_deps": ["numpy:v2.2.5", "openblas"],
+  "92 | 4.13.0.92": {
+    "build_script": "opencv-python-headless.sh",
+    "patches": {
+      "OPENCV_VSX_UTILS_PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/master/o/opencv-python-headless/patches/opencv_92_vsx_utils.patch"
+    }
   },
   "*": {
-    "build_script": [
-        "opencv-python-headless_5.0.0.93_ubi_9.5.sh",
-        "opencv-python-headless_ubi_10.2.sh"
-    ]
+    "build_script": "opencv-python-headless.sh"
   }
 }

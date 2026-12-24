@@ -59,10 +59,20 @@ _install_grpcio_wheel() {
 # =============================================================================
 # CALLBACK: pre_test — install grpcio wheel artifact and extra test dependencies
 # =============================================================================
+# traceloop-sdk==0.60.0 imports `LogExporter` from `opentelemetry.sdk._logs.export`
+# (traceloop/sdk/__init__.py) and only caps `opentelemetry-sdk<2,>=1.38.0`.
+# opentelemetry-sdk>=1.46.0 removed the deprecated `LogExporter` alias (replaced by
+# `LogRecordExporter`), causing an ImportError when pip resolves the latest 1.46.x release.
+# Because NOARCH="true" runs `pip install traceloop-sdk==0.60.0` after pre_test(),
+# PIP_CONSTRAINT forces pip to resolve opentelemetry-sdk<1.46.0 along with compatible
+# transitive opentelemetry-* packages.
 pre_test() {
     _install_grpcio_wheel
     log_info "Installing extra test dependencies"
     python -m pip install httpx
+
+    printf 'opentelemetry-sdk<1.46.0\n' > /tmp/traceloop-constraints.txt
+    export PIP_CONSTRAINT="/tmp/traceloop-constraints.txt"
 }
 
 # =============================================================================
@@ -81,6 +91,15 @@ from traceloop.sdk.decorators import task, workflow, agent
 print("traceloop.sdk.decorators import: OK")
 PY_EOF
 }
+
+# =============================================================================
+# CALLBACK: post_test — clean up temporary pip constraint after test phase
+# =============================================================================
+post_test() {
+    unset PIP_CONSTRAINT
+    rm -f /tmp/traceloop-constraints.txt
+}
+
 
 # =============================================================================
 # Execute the build (invokes the Python template)

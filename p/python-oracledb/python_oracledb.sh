@@ -6,7 +6,7 @@
 # Tested on     : UBI:9.6
 # Language      : Python
 # Script License: Apache License, Version 2.0 or later
-# Maintainer    : Anumala Rajesh <Anumala.Rajesh@ibm.com>
+# Maintainer    : Sanket-Kumbhar <Sanket.Kumbhar@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,6 +25,26 @@ RH_DEP_PKGS="git openssl-devel python3-devel"
 DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
+
+# =============================================================================
+# CALLBACK: post_clone — Detect setuptools requirement from pyproject.toml
+# =============================================================================
+post_clone() {
+    if [[ -f "pyproject.toml" ]]; then
+        local setuptools_req
+        setuptools_req="$(grep -oE '["'\'']setuptools[[:space:]]*([<>=!~][^"'\'']*)?["'\'']' pyproject.toml | head -1 | tr -d "\"'" || true)"
+        if [[ -n "$setuptools_req" ]]; then
+            SETUPTOOLS_VERSION="${setuptools_req#setuptools}"
+            SETUPTOOLS_VERSION="${SETUPTOOLS_VERSION//[[:space:]]/}"
+            log_info "Using SETUPTOOLS_VERSION='${SETUPTOOLS_VERSION}' from pyproject.toml"
+        else
+            log_info "No setuptools pin found in pyproject.toml — using template default"
+        fi
+    else
+        SETUPTOOLS_VERSION="<82"
+        log_info "No pyproject.toml found — falling back to SETUPTOOLS_VERSION='${SETUPTOOLS_VERSION}'"
+    fi
+}
 
 # =============================================================================
 # CALLBACK: pre_build — Install Cython build dependency (required for compiling extensions)

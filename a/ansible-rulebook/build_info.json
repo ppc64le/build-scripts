@@ -1,8 +1,8 @@
 {
-  "maintainer": "Harithanagothu2",
+  "maintainer": "Pooja-Shah4",
   "package_name": "ansible-rulebook",
   "github_url": "https://github.com/ansible/ansible-rulebook",
-  "version": "v1.1.2",
+  "version": "v1.1.6",
   "wheel_build": true,
   "default_branch": "main",
   "package_dir": "a/ansible-rulebook",

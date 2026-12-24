@@ -17,6 +17,22 @@
   "use_non_root_user": false,
   "docker_build": false,
   "build_deps": ["llvmlite:v0.45.0", "numpy:v2.2.5"],
+  "0.67.0": {
+    "build_deps": ["llvmlite:v0.49.0", "numpy:v2.4.6"],
+    "build_script": "numba.sh"
+  },
+  "0.66.0": {
+    "build_deps": ["llvmlite:v0.48.0", "numpy:v2.4.6"],
+    "build_script": "numba.sh"
+  },
+  "0.65.1 | 0.65.0": {
+    "build_deps": ["llvmlite:v0.47.0", "numpy:v2.4.6"],
+    "build_script": "numba.sh"
+  },
+  "0.64.0": {
+    "build_deps": ["llvmlite:v0.46.0", "numpy:v2.4.6"],
+    "build_script": "numba.sh"
+  },
   "0.63.1 | 0.63.0": {
     "build_deps": ["llvmlite:v0.46.0", "numpy:v2.3.5"],
     "build_script": "numba.sh"
@@ -45,3 +61,4 @@
     "build_script": "numba.sh"
   }
 }
+

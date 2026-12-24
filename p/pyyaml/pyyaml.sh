@@ -46,7 +46,7 @@ pre_build() {
 
 # =============================================================================
 # CALLBACK: custom_test_command — run pyyaml tests
-# pyyaml 6.0 and 6.0.1 do not ship tests/lib/conftest.py which registers
+# pyyaml 6.0b1, 6.0 and 6.0.1 do not ship tests/lib/conftest.py which registers
 # pytest_generate_tests to parametrize tests over data files in tests/data/;
 # without it all file-based fixtures (canonical_filename, data_filename etc.)
 # fail with "fixture not found" — a smoke import test is used instead.
@@ -63,8 +63,8 @@ pre_build() {
 # =============================================================================
 custom_test_command() {
     log_info "Running pyyaml tests..."
-    if [[ "${PACKAGE_VERSION}" == "6.0" || "${PACKAGE_VERSION}" == "6.0.1" ]]; then
-        log_info "pyyaml ${PACKAGE_VERSION} has no conftest.py — running smoke test..."
+    if [[ ! -f tests/legacy_tests/conftest.py ]]; then
+        log_info "pyyaml ${PACKAGE_VERSION} has no tests/legacy_tests/conftest.py (6.0b1, 6.0, 6.0.1) — running smoke test..."
         python -c "import yaml; print('yaml version:', yaml.__version__)"
         return
     fi
@@ -76,3 +76,4 @@ custom_test_command() {
 # Source the Python template to execute the build workflow
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+

@@ -41,7 +41,7 @@ fi
 # =============================================================================
 # REQUIRED: Dependencies
 # =============================================================================
-RH_DEP_PKGS="git gcc gcc-c++ cmake make ninja-build python3 python3-devel python3-pip patchelf"
+RH_DEP_PKGS="git gcc gcc-c++ cmake make ninja-build python3 python3-devel python3-pip "
 DEB_DEP_PKGS="git gcc g++ cmake make ninja-build python3 python3-dev python3-pip patchelf"
 SLES_DEP_PKGS="git gcc gcc-c++ cmake make ninja python3 python3-devel python3-pip patchelf"
 

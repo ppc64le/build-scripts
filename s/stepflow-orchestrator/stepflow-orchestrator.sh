@@ -42,6 +42,18 @@ pre_build() {
 }
 
 # =============================================================================
+# CALLBACK: custom_install — build the wheel only (skip sdist)
+# `python -m build` builds an sdist first and then the wheel from it. The sdist
+# includes .venv-build (created inside this package directory), whose bin/python3
+# is an absolute symlink, so extraction fails with tarfile.AbsoluteLinkError.
+# --no-isolation: use .venv-build so the hatchling from pre_build is used.
+# =============================================================================
+custom_install() {
+    log_info "Building wheel (skipping sdist to avoid AbsoluteLinkError from .venv-build)"
+    python -m build --no-isolation --wheel
+}
+
+# =============================================================================
 # CALLBACK: pre_test — install build backend dependencies in test venv
 # =============================================================================
 pre_test() {
@@ -75,3 +87,4 @@ custom_test_command() {
 # Execute the build (invokes the Python template)
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+

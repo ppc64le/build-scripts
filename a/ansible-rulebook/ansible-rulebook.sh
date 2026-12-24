@@ -1,12 +1,12 @@
 #!/bin/bash -e
 # -----------------------------------------------------------------------------
 # Package       : ansible-rulebook
-# Version       : v1.1.2
+# Version       : v1.1.6
 # Source repo   : https://github.com/ansible/ansible-rulebook
 # Tested on     : UBI:9.6
 # Language      : Python
 # Script License: Apache License, Version 2 or later
-# Maintainer    : Haritha Nagothu <haritha.nagothu2@ibm.com>
+# Maintainer    : Pooja Shah <Pooja.Shah4@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -57,6 +57,9 @@ pre_test() {
 
     log_info "Pinning pyparsing<3.2.0 for condition parser compatibility"
     python -m pip install "pyparsing>=3.0.0,<3.2.0"
+
+    log_info "Pinning ansible<12 and ansible-core<2.19 for Data Tagging compatibility"
+    python -m pip install "ansible<12" "ansible-core<2.19"
 
     log_info "Installing ansible event-driven-ansible collection"
     ansible-galaxy collection install git+https://github.com/ansible/event-driven-ansible
