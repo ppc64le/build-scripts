@@ -1,6 +1,7 @@
 {
   "maintainer": "vinodk99",
   "package_name": "markupsafe",
+  "language": "Python",
   "github_url": "https://github.com/pallets/markupsafe",
   "version": "2.1.5",
   "default_branch": "main",
@@ -10,6 +11,7 @@
   "use_non_root_user": false,
   "wheel_build": true,
   "v2-enabled": true,
+  "provides_artifact": "markupsafe",
   "*": {
     "build_script": "markupsafe.sh"
   }

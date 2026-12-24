@@ -1,5 +1,5 @@
 {
-  "maintainer": "ibm",
+  "maintainer": "kiranNukal",
   "package_name": "llvmlite",
   "github_url": "https://github.com/numba/llvmlite",
   "version": "v0.47.0",
@@ -13,8 +13,14 @@
   "v2-enabled": true,
   "use_non_root_user": false,
   "provides_artifact": "llvmlite",
-  "build_deps": ["llvm:llvmorg-20.1.8"],
-  "v0.49.0 | v0.48.0 | v0.47.0 | v0.46.0 | v0.45.1 | v0.45.0": {
+  "build_deps": ["llvm:llvmorg-22.1.8"],
+  "v0.50.0 | v0.49.0 | v0.48.0": {
+    "build_deps": [
+      "llvm:llvmorg-22.1.8"
+    ],
+    "build_script": "llvmlite.sh"
+  },
+  "v0.47.0 | v0.46.0 | v0.45.1 | v0.45.0": {
     "build_deps": [
       "llvm:llvmorg-20.1.8"
     ],
@@ -36,4 +42,3 @@
     "build_script": "llvmlite.sh"
   }
 }
-

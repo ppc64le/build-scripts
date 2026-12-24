@@ -137,7 +137,7 @@ if api_key_input:
 
 # Inject image tag if provided
 if image_tag_input:
-    kv_data['ICR_IMAGE_TAG'] = image_tag_input
+    kv_data['POWERCORE_IMAGE_TAG'] = image_tag_input
 
 # Inject build scripts path if provided (e.g. github.workspace in GHA)
 if build_scripts_path_input:

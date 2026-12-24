@@ -6,7 +6,7 @@
 # Tested on     : UBI:9.6
 # Language      : C++, Python
 # Script License: Apache License, Version 2 or later
-# Maintainer    : Haritha Nagothu <haritha.nagothu2@ibm.com>
+# Maintainer    : Archana Shinde <Archana.shinde2@ibm.com>
 # -----------------------------------------------------------------------------
 
 # Get script directory for template sourcing
@@ -32,6 +32,13 @@ SLES_DEP_PKGS="git gcc gcc-c++ python3-devel python3-pip libopenssl-devel"
 if [[ "$PACKAGE_VERSION" == "2.0.1" ]]; then
     export CC="/usr/bin/gcc"
     export CXX="/usr/bin/g++"
+fi
+
+# greenlet >= 3.5.0 declares a PEP 639 license expression in pyproject.toml and
+# requires setuptools >= 77.0.3. The template default (<70) cannot read it, so the
+# wheel is built without License metadata and the SBOM step flags it.
+if [[ "$(printf '%s\n' "3.5.0" "${PACKAGE_VERSION#v}" | sort -V | head -n1)" == "3.5.0" ]]; then
+    SETUPTOOLS_VERSION=">=77.0.3"
 fi
 
 # =============================================================================

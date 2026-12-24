@@ -5,7 +5,7 @@
 # Source repo   : https://github.com/ansible/awx
 # Tested on     : UBI:9.6
 # Language      : Python
-# Script License: Apache License, Version 2 or later
+# Script License: Apache License, Version 2.0 or later
 # Maintainer    : Sai Kiran Nukala <sai.kiran.nukala@ibm.com>
 # -----------------------------------------------------------------------------
 
@@ -17,6 +17,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGE_NAME="awx"
 PACKAGE_VERSION="${1:-24.6.1}"
 PACKAGE_URL="https://github.com/ansible/awx"
+
+# PyPI's "awx" is an unrelated package (AwxReader); explicitly set NOARCH="false"
+# so PowerCore's container NOARCH=true env var does not skip the Git source build.
+NOARCH="false"
 
 # =============================================================================
 # REQUIRED: Dependencies

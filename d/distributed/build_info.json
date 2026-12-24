@@ -1,16 +1,18 @@
 {
-  "maintainer": "kiranNukal",
+  "maintainer": "Rushikesh-Sathe1",
   "package_name": "distributed",
   "github_url": "https://github.com/dask/distributed",
-  "version": "2026.1.0",
-  "wheel_build" : true,
-  "default_branch": "main",
-  "build_script": "distributed_ubi_9.3.sh",
+  "version": "2025.5.1",
   "package_dir": "d/distributed",
+  "default_branch": "main",
+  "build_script": "distributed.sh",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": false,
+  "language": "Python",
+  "wheel_build": true,
+  "v2-enabled": true,
   "*": {
-   "build_script": "distributed_ubi_9.3.sh"
- }
+    "build_script": "distributed.sh"
+  }
 }

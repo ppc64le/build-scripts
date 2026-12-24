@@ -3,23 +3,10 @@
 # Package       : ml_dtypes
 # Version       : v0.4.1
 # Source repo   : https://github.com/jax-ml/ml_dtypes
-# Tested on     : UBI:9.3
+# Tested on     : UBI:9.6
 # Language      : Python, C++
 # Script License: Apache License, Version 2 or later
 # Maintainer    : Sai Kiran Nukala <sai.kiran.nukala@ibm.com>
-#
-# Disclaimer    : This script has been tested in root mode on given
-# ==========      platform using the mentioned version of the package.
-#                 It may not work as expected with newer versions of the
-#                 package and/or distribution. In such case, please
-#                 contact "Maintainer" of this script.
-#
-# Notes:
-#   - ml_dtypes provides custom NumPy dtype extensions (bfloat16, float8, etc.)
-#   - Uses pybind11 for C++ bindings with Eigen headers
-#   - Eigen is vendored as a git submodule (third_party/eigen)
-#   - Container environment provides: gcc/g++, cmake
-#   - Repository is pre-cloned with full history for version flexibility
 # -----------------------------------------------------------------------------
 
 # Get script directory for template sourcing
@@ -40,6 +27,57 @@ PACKAGE_URL="https://github.com/jax-ml/ml_dtypes"
 RH_DEP_PKGS="git python3-devel python3-pip"
 DEB_DEP_PKGS="git python3-dev python3-pip python3-venv"
 SLES_DEP_PKGS="git python3-devel python3-pip"
+
+# Publishes the repaired wheel as an artifact (consumed by TensorFlow) so it
+# is not compiled/fetched from PyPI again. Triggers templates/lib/artifacts.sh.
+PROVIDES_ARTIFACT="ml_dtypes"
+LICENSE_SPDX="Apache-2.0"
+
+# =============================================================================
+# CALLBACK: post_build — Package the repaired wheel as the ml_dtypes artifact
+# =============================================================================
+post_build() {
+    log_info "Packaging ml_dtypes artifact..."
+
+    local ARTIFACT_DIR python_version wheel_file
+    ARTIFACT_DIR="$(artifact_dir "ml_dtypes" "${PACKAGE_VERSION}")"
+    python_version=$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+
+    wheel_file=$(ls "${OUTPUT_DIR:-/tmp}"/ml_dtypes-*.whl 2>/dev/null | head -1)
+    if [[ -z "${wheel_file}" ]]; then
+        wheel_file=$(ls dist/ml_dtypes-*.whl 2>/dev/null | head -1)
+    fi
+    if [[ -z "${wheel_file}" ]]; then
+        log_warn "No ml_dtypes wheel found — artifact will not be created"
+        return 0
+    fi
+
+    log_info "Packaging ml_dtypes artifact to ${ARTIFACT_DIR} for Python ${python_version}..."
+    mkdir -p "${ARTIFACT_DIR}/wheels"
+    cp "${wheel_file}" "${ARTIFACT_DIR}/wheels/"
+
+    local site_packages="${ARTIFACT_DIR}/lib/python${python_version}/site-packages"
+    mkdir -p "${site_packages}"
+    python -m pip install --target="${site_packages}" --no-deps "${wheel_file}"
+
+    if [[ -f "LICENSE" ]]; then
+        cp LICENSE "${ARTIFACT_DIR}/LICENSE"
+    fi
+
+    cat > "${ARTIFACT_DIR}/env.sh" << 'EOF'
+# ml_dtypes environment
+export ML_DTYPES_PREFIX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_ml_dtypes_python_version="$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" 2>/dev/null || python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")"
+export PYTHONPATH="${ML_DTYPES_PREFIX}/lib/python${_ml_dtypes_python_version}/site-packages:${PYTHONPATH:-}"
+unset _ml_dtypes_python_version
+EOF
+
+    generate_artifact_manifest "${ARTIFACT_DIR}" \
+        "ml_dtypes" "${PACKAGE_VERSION}" \
+        "${PACKAGE_URL}" "${LICENSE_SPDX}"
+
+    log_info "ml_dtypes artifact created at ${ARTIFACT_DIR} for Python ${python_version}"
+}
 
 # =============================================================================
 # CALLBACK: post_clone

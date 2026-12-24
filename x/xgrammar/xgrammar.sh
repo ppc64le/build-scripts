@@ -193,6 +193,42 @@ post_build() {
             log_info "post_build: no raw wheel found in dist/, skipping re-repair"
         fi
     fi
+
+    # Publish the final wheel(s) as an artifact for downstream consumers (e.g. vllm)
+    _publish_xgrammar_artifact
+}
+
+# =============================================================================
+# HELPER: _publish_xgrammar_artifact — copy the final xgrammar wheel and a wheel of the
+#   tvm-ffi it was built against into <artifact>/wheels, so consumers can install them
+#   instead of building xgrammar / apache-tvm-ffi from PyPI source.
+# =============================================================================
+_publish_xgrammar_artifact() {
+    local ARTIFACT_DIR
+    ARTIFACT_DIR="$(artifact_dir "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}")"
+    mkdir -p "${ARTIFACT_DIR}/wheels"
+
+    log_info "Publishing xgrammar artifact to ${ARTIFACT_DIR}"
+    local xg_whl
+    xg_whl="$(ls "${OUTPUT_DIR}"/artifacts/xgrammar-*.whl "${OUTPUT_DIR}"/xgrammar-*.whl 2>/dev/null | head -1)"
+    if [[ -z "${xg_whl}" ]]; then
+        log_error "No xgrammar wheel found in ${OUTPUT_DIR} to publish"
+        false
+    fi
+    cp "${xg_whl}" "${ARTIFACT_DIR}/wheels/"
+
+    if [[ -d /tmp/tvm-ffi ]]; then
+        log_info "Building apache-tvm-ffi wheel for the artifact"
+        source .venv-build/bin/activate
+        python -m pip wheel /tmp/tvm-ffi --no-deps --no-build-isolation -w "${ARTIFACT_DIR}/wheels"
+        deactivate
+    fi
+
+    _copy_license "${ARTIFACT_DIR}"
+    _generate_env_sh "${ARTIFACT_DIR}" "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}"
+    generate_artifact_manifest "${ARTIFACT_DIR}" \
+        "${PROVIDES_ARTIFACT}" "${PACKAGE_VERSION}" \
+        "${PACKAGE_URL}" "${LICENSE_SPDX}"
 }
 
 # =============================================================================

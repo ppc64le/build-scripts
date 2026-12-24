@@ -5,8 +5,8 @@
 # Source repo   : https://github.com/hjson/hjson-py.git
 # Tested on     : UBI:9.6
 # Language      : Python
-# Script License: Apache License, Version 2 or later
-# Maintainer    : Aastha Sharma <aastha.sharma4@ibm.com>
+# Script License: Apache License, Version 2.0 or later
+# Maintainer    : Sanket-Kumbhar <Sanket.Kumbhar@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,17 +16,20 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # =============================================================================
 PACKAGE_NAME="hjson-py"
 PACKAGE_VERSION="${1:-v3.0.2}"
-PACKAGE_URL="https://github.com/hjson/hjson-py"
+
+# hjson-py is a pure-Python package published on PyPI as "hjson" (py3-none-any wheel)
+NOARCH="true"
+PYPI_NAME="hjson"
 
 # =============================================================================
 # REQUIRED: Dependencies
 # =============================================================================
-RH_DEP_PKGS="bzip2-devel gcc gcc-c++ git libffi-devel make openssl-devel python3-devel python3-pip wget zlib-devel"
+RH_DEP_PKGS="git"
 DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
 # =============================================================================
-# Test configuration
+# CALLBACK: custom_test_command — run pytest deselecting non-TTY stdin/stdout tests
 # =============================================================================
 custom_test_command() {
     log_info "The two tests are skipped because they test stdin/stdout piping behavior of the hjson command-line tool, which fails in the headless/non-interactive CI environment where stdin is not a TTY."

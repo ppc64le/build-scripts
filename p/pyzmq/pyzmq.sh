@@ -117,6 +117,10 @@ pre_test() {
 #   test_ioloop_authenticator: same tornado io_loop incompatibility.
 #   TestPubLog               : ZMQError on ppc64le containers (IPC/TCP bind timing).
 #   test_retry_poll          : SIGALRM + thread timing unreliable in ppc64le containers.
+#   test_process_teardown    : Python 3.14 defaults multiprocessing to "forkserver";
+#                              the spawned child unpickles a test-module class and
+#                              fails with "ModuleNotFoundError: No module named
+#                              'tests'" (tests/ is run from /tmp, not importable).
 #   test_recv_json_cancelled : async cancel/poll race — cancelled recv consumes
 #                              the socket event before poll() sees it; timing-
 #                              sensitive, fails non-deterministically on ppc64le.
@@ -138,7 +142,7 @@ custom_test_command() {
         --disable-warnings
         --timeout=60
         -v
-        -k "not test_cython and not test_ioloop and not test_zmqstream and not test_ioloop_authenticator and not TestPubLog and not test_retry_poll and not test_recv_json_cancelled"
+        -k "not test_cython and not test_ioloop and not test_zmqstream and not test_ioloop_authenticator and not TestPubLog and not test_retry_poll and not test_recv_json_cancelled and not test_process_teardown"
     )
 
     if [ -d "${SOURCE_DIR}/tests" ]; then
@@ -151,3 +155,4 @@ custom_test_command() {
 }
 
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+

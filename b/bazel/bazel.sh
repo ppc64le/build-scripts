@@ -106,10 +106,12 @@ post_clone() {
     # Patch all bzl/BUILD files in the dist zip that embed this flag.
     # (The GCC compiler used during bootstrap is separately controlled in
     # custom_install() — see the CC/CXX override for Bazel < 6.)
-    local _major
-    _major="$(echo "${PACKAGE_VERSION#v}" | cut -d. -f1)"
-    if [[ "${_major}" -lt 6 ]]; then
-        log_info "Patching C++ standard flags: -std=c++0x → -std=c++17 (Bazel 5.x / abseil C++17 requirement)"
+    local _ver="${PACKAGE_VERSION#v}"
+    local _major="${_ver%%.*}"
+    local _rest="${_ver#*.}"
+    local _minor="${_rest%%.*}"
+    if [[ "${_major}" -lt 6 ]] || [[ "${_major}" -eq 6 && "${_minor}" -lt 5 ]]; then
+        log_info "Patching C++ standard flags: -std=c++0x → -std=c++17 (Bazel < 6.5 / abseil C++17 requirement)"
         find . \( -name "*.bzl" -o -name "*.bazel" -o -name "BUILD" -o -name "BUILD.bazel" \) \
             -print0 | xargs -0 grep -rl -- '-std=c++0x\|-std=gnu++0x' 2>/dev/null | \
             xargs -r sed -i 's/-std=c++0x/-std=c++17/g; s/-std=gnu++0x/-std=gnu++17/g'
@@ -185,6 +187,9 @@ custom_install() {
             local BAZEL_BOOTSTRAP_ARGS=""
             local _bootstrap_cc=""
             local _bootstrap_cxx=""
+            local _b_ver="${PACKAGE_VERSION#v}"
+            local _b_minor="${_b_ver#*.}"
+            _b_minor="${_b_minor%%.*}"
 
             if [[ "${MAJOR_VER}" -ge 8 ]]; then
                 # Java 21: explicit language/runtime version flags
@@ -199,18 +204,14 @@ custom_install() {
                 BAZEL_BOOTSTRAP_ARGS="--tool_java_runtime_version=local_jdk --java_runtime_version=local_jdk"
                 export JAVA_TOOL_OPTIONS="--add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED"
 
-                if [[ "${MAJOR_VER}" -lt 6 ]]; then
-                    # Bazel 5.x on RHEL 9: gcc-toolset-13 is on PATH in the container, but
-                    # abseil lts_20211102 (bundled as external/com_google_absl during bootstrap)
-                    # is incompatible with GCC 13 — it requires C++17 and is missing
-                    # '#include <cstdint>'.  The known-working fix (from the legacy v1 script)
-                    # is to build Bazel 5.x with the system GCC (GCC 11 on RHEL 9).
-                    # Override CC/CXX to /usr/bin/gcc so compile.sh and its embedded Bazel
-                    # invocation both use the system compiler, not gcc-toolset-13.
+                if [[ "${MAJOR_VER}" -lt 6 ]] || [[ "${MAJOR_VER}" -eq 6 && "${_b_minor}" -lt 5 ]]; then
+                    # Bazel < 6.5 on RHEL 9: gcc-toolset-13 is on PATH in the container, but
+                    # bundled abseil requires C++17 and is incompatible with GCC 13 without C++17.
+                    # Override CC/CXX to /usr/bin/gcc so compile.sh uses system GCC (GCC 11).
                     if [[ -x "/usr/bin/gcc" ]]; then
                         _bootstrap_cc="/usr/bin/gcc"
                         _bootstrap_cxx="/usr/bin/g++"
-                        log_info "Bazel 5.x: using system GCC (${_bootstrap_cc}) to avoid gcc-toolset-13/abseil incompatibility"
+                        log_info "Bazel < 6.5: using system GCC (${_bootstrap_cc}) to avoid gcc-toolset-13/abseil incompatibility"
                     fi
                 fi
             fi

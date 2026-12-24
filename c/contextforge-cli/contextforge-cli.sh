@@ -17,6 +17,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGE_NAME="contextforge-cli"
 PACKAGE_VERSION="${1:-v1.0.0b4}"
 PACKAGE_URL="https://github.com/contextforge-org/contextforge-cli"
+# PyPI distribution name differs from the repo/package name (NOARCH install uses this)
+PYPI_NAME="cforge"
 
 
 # =============================================================================
@@ -108,3 +110,4 @@ custom_test_command() {
 # Execute the build (invokes the Python template)
 # =============================================================================
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+

@@ -39,6 +39,23 @@ DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
 # =============================================================================
+# CALLBACK: pre_clone — stop before the build if a required artifact is missing
+# The template calls hooks as "if ! hook", which disables bash -e inside them, so a
+# failing check only stops the build when it is the hook's last command.
+# =============================================================================
+pre_clone() {
+    log_info "Checking required dependency artifacts: ${BUILD_DEPS}"
+    local dep dep_version missing=""
+    for dep in ${BUILD_DEPS}; do
+        dep_version=""
+        [[ "${dep}" == *:* ]] && dep_version="${dep#*:}"
+        artifact_exists "${dep%%:*}" "${dep_version}" || missing+=" ${dep}"
+    done
+    [[ -z "${missing}" ]] || log_error "Missing required artifacts:${missing} (build these first)"
+    [[ -z "${missing}" ]]
+}
+
+# =============================================================================
 # CALLBACK: post_clone — apply ppc64le patch and fix cmake/codegen compatibility
 # =============================================================================
 post_clone() {
@@ -447,7 +464,13 @@ EOF
 # =============================================================================
 custom_test_command() {
     log_info "Verifying torch package import (full test suite skipped)"
-    python -c "import torch; print('torch version:', torch.__version__)"
+    # Run outside the source tree: there, "import torch" loads the uncompiled ./torch folder,
+    # and pip skips the wheel because it sees ./torch.egg-info through PYTHONPATH.
+    (
+        cd "$(mktemp -d)" &&
+        python -m pip install --force-reinstall --no-deps "${OUTPUT_DIR}"/torch-*.whl &&
+        python -c "import torch; print('torch version:', torch.__version__)"
+    )
 }
 
 # =============================================================================

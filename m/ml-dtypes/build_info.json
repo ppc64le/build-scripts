@@ -6,7 +6,11 @@
   "default_branch": "main",
   "package_dir": "m/ml-dtypes",
   "build_script": "ml-dtypes.sh",
+  "language": "Python",
+  "validate_build_script": true,
   "v2-enabled": true,
-  "language": "python",
-  "validate_build_script": true
+  "provides_artifact": "ml_dtypes",
+  "*": {
+    "build_script": "ml-dtypes.sh"
+  }
 }

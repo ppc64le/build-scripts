@@ -1,7 +1,8 @@
 {
-  "maintainer": "Harithanagothu2",
+  "maintainer": "ArchanaShinde2",
   "package_name": "greenlet",
   "github_url": "https://github.com/python-greenlet/greenlet",
+  "language": "Python",
   "version": "2.0.1",
   "wheel_build": true,
   "default_branch": "master",

@@ -4,6 +4,7 @@
   "github_url": "https://github.com/mlc-ai/xgrammar",
   "version": "v0.2.1",
   "language": "Python",
+  "provides_artifact": "xgrammar",
   "build_deps": [
     "pytorch",
     "numpy"

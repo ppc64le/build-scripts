@@ -24,7 +24,7 @@ PACKAGE_URL="https://github.com/giampaolo/psutil"
 RH_DEP_PKGS="git gcc gcc-c++ openssl-devel bzip2-devel libffi-devel zlib-devel procps-ng python3-devel python3-pip"
 DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
-PROVIDES_ARTIFACT="true"
+PROVIDES_ARTIFACT="psutil"
 LICENSE_SPDX="BSD-3-Clause"
 
 # =============================================================================
@@ -37,10 +37,11 @@ post_build() {
     ARTIFACT_DIR="$(artifact_dir "psutil" "${PACKAGE_VERSION}")"
     python_version=$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
 
-    # dist/ holds the freshly built wheel (psutil wheels may be cpXY or cp36-abi3)
-    wheel_file=$(ls dist/psutil-*.whl 2>/dev/null | head -1)
+    # Prefer the repaired wheel written to OUTPUT_DIR by python.sh (psutil wheels
+    # may be cpXY or cp36-abi3); fall back to the raw wheel in dist/
+    wheel_file=$(ls "${OUTPUT_DIR:-/tmp}"/psutil-*.whl 2>/dev/null | head -1)
     if [[ -z "${wheel_file}" ]]; then
-        wheel_file=$(ls "${OUTPUT_DIR:-/tmp}"/psutil-*.whl 2>/dev/null | head -1)
+        wheel_file=$(ls dist/psutil-*.whl 2>/dev/null | head -1)
     fi
 
     if [[ -z "${wheel_file}" ]]; then
