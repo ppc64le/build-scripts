@@ -79,6 +79,8 @@ make install
 cd ../../python
 export BUILD_TYPE=release
 export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:$LD_LIBRARY_PATH
+# Bundle Arrow C++ shared libraries inside the wheel
+export PYARROW_BUNDLE_ARROW_CPP=ON
 python3.12 -m pip install -r requirements-wheel-build.txt
 
 echo "Building pyarrow wheel..."
