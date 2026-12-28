@@ -3,7 +3,7 @@
   "package_name": "torchvision",
   "language": "Python, C++",
   "github_url": "https://github.com/pytorch/vision",
-  "version": "v0.28.0",
+  "version": "v0.29.2",
   "wheel_build": true,
   "resource_class": "medium",
   "default_branch": "main",

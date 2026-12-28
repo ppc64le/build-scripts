@@ -1,0 +1,20 @@
+{
+    "maintainer": "Shivender-Singh",
+    "package_name": "libev",
+    "github_url": "https://dist.schmorp.de/libev",
+    "version": "4.33",
+    "default_branch": "N/A",
+    "build_script": "libev_4.33_ubi_10.2.sh",
+    "package_dir": "l/libev",
+    "docker_build": false,
+    "validate_build_script": true,
+    "use_non_root_user": false,
+    "wheel_build": true,
+    "auditwheel_exclude": [],
+    "4.33": {
+        "build_script": "libev_4.33_ubi_10.2.sh"
+    },
+    "*": {
+        "build_script": "libev_4.33_ubi_10.2.sh"
+    }
+}

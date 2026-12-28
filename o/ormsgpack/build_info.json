@@ -2,7 +2,7 @@
   "maintainer": "vivek8123",
   "package_name": "ormsgpack",
   "github_url": "https://github.com/aviramha/ormsgpack",
-  "version": "1.12.2",
+  "version": "1.13.0",
   "default_branch": "master",
   "package_dir": "o/ormsgpack",
   "build_script": "ormsgpack.sh",
