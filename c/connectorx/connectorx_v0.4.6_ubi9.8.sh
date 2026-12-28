@@ -54,7 +54,13 @@ rustc --version && cargo --version
 # Clone Repository
 # --------------------------- 
 cd "${BUILD_HOME}"
-git clone $PACKAGE_URL
+rm -rf "$PACKAGE_DIR"
+if ! git clone "$PACKAGE_URL" "$PACKAGE_DIR"; then
+    echo "------------------$PACKAGE_NAME:clone_fails---------------------------------------"
+    echo "$PACKAGE_URL $PACKAGE_NAME"
+    echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Clone_Fails"
+    exit 1
+fi
 cd $PACKAGE_DIR
 git checkout $PACKAGE_VERSION
 
@@ -81,8 +87,7 @@ cp "$CONNECTORX_WHEEL" "$BUILD_HOME/"
 # ----------------------------------------------
 python3.12 -m pip install "$CONNECTORX_WHEEL"
 python3.12 -m pip install pandas numpy "poetry==2.4.1"
-python3.12 -m pip install --prefer-binary --no-cache-dir polars==1.44.2 --extra-index-url=https://wheels.developerfirst.ibm.com/ppc64le/linux
-python3.12 -m pip install --prefer-binary --no-cache-dir pyarrow==24.0.0 --extra-index-url=https://wheels.developerfirst.ibm.com/ppc64le/linux
+python3.12 -m pip install --prefer-binary --no-cache-dir polars==1.44.2 pyarrow==24.0.0 --extra-index-url=https://wheels.developerfirst.ibm.com/ppc64le/linux
 unzip -o "$CONNECTORX_WHEEL" 'connectorx/*.so' 'connectorx.libs/*' -d .
 # ---------------------------
 # Test
