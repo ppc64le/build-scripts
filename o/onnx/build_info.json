@@ -2,11 +2,11 @@
     "maintainer": "Siddesh-Sangodkar1",
     "package_name": "onnx",
     "github_url": "https://github.com/onnx/onnx",
-    "version": "v1.21.0",
+    "version": "v1.23.2",
     "wheel_build" : true,
     "package_dir": "o/onnx",
     "default_branch": "main",
-    "build_script": "onnx_1.21.0_ubi_10.2.sh",
+    "build_script": "onnx_1.23.2_ubi_10.2.sh",
     "docker_build": false,
     "validate_build_script": true,
     "use_non_root_user": "false",
@@ -19,7 +19,10 @@
     "v1.21.0": {
         "build_script": "onnx_1.21.0_ubi_10.2.sh"
     },
+    "v1.23.2": {
+        "build_script": "onnx_1.23.2_ubi_10.2.sh"
+    },
     "*": {
-        "build_script": "onnx_1.21.0_ubi_10.2.sh"
+        "build_script": "onnx_1.23.2_ubi_10.2.sh"
     }
 }
