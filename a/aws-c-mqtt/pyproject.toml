@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aws-c-mqtt"
+version = "{PACKAGE_VERSION}"
+description = "C99 implementation of the MQTT 3.1.1 and MQTT 5 protocols (aws-c-mqtt) with Python packaging for ppc64le"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "aws-c-common",
+    "aws-c-cal",
+    "aws-c-io",
+    "aws-c-compression",
+    "aws-c-http",
+    "s2n-tls",
+]
+license = "Apache-2.0"
+authors = [
+    { name = "IBM Power Ecosystem" }
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+homepage = "https://github.com/awslabs/aws-c-mqtt"
+upstream = "https://github.com/awslabs/aws-c-mqtt"
+
+[tool.setuptools]
+package-dir = {"" = "local"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+namespaces = true
+where = ["local"]
+
+[tool.setuptools.package-data]
+"aws_c_mqtt" = [
+    "include/**/*",
+    "lib64/**/*.so*",
+    "lib64/**/*.cmake",
+    "lib64/**/*.pc",
+]
+
+[tool.distutils.bdist_wheel]
+plat-name = "linux_ppc64le"
+universal = false

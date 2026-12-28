@@ -1,0 +1,20 @@
+{
+    "maintainer": "Shivender-Singh",
+    "package_name": "aws-c-mqtt",
+    "github_url": "https://github.com/awslabs/aws-c-mqtt",
+    "version": "v0.16.0",
+    "default_branch": "main",
+    "build_script": "aws-c-mqtt_0.16.0_ubi_10.2.sh",
+    "package_dir": "a/aws-c-mqtt",
+    "docker_build": false,
+    "validate_build_script": true,
+    "use_non_root_user": false,
+    "wheel_build": true,
+    "auditwheel_exclude": [],
+    "v0.16.0": {
+        "build_script": "aws-c-mqtt_0.16.0_ubi_10.2.sh"
+    },
+    "*": {
+        "build_script": "aws-c-mqtt_0.16.0_ubi_10.2.sh"
+    }
+}
