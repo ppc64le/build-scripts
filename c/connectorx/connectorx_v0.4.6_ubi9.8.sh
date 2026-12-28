@@ -54,8 +54,7 @@ rustc --version && cargo --version
 # Clone Repository
 # --------------------------- 
 cd "${BUILD_HOME}"
-rm -rf "$PACKAGE_DIR"
-if ! git clone "$PACKAGE_URL" "$PACKAGE_DIR"; then
+if ! git clone "$PACKAGE_URL"; then
     echo "------------------$PACKAGE_NAME:clone_fails---------------------------------------"
     echo "$PACKAGE_URL $PACKAGE_NAME"
     echo "$PACKAGE_NAME | $PACKAGE_URL | $PACKAGE_VERSION | $OS_NAME | GitHub | Fail | Clone_Fails"
