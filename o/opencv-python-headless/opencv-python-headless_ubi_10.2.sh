@@ -75,7 +75,7 @@ ranlib --version | head -1
 python3.14 -m pip install --upgrade pip wheel
 python3.14 -m pip install --no-cache-dir setuptools "numpy==2.5.0"
 
-python3.14 -m pip install cython pytest scikit-build build wheel cmake ninja
+python3.14 -m pip install cython pytest "scikit-build<1.0" build wheel cmake ninja
 
 # -----------------------------------------------------------------------------
 # Resolve OpenBLAS paths
