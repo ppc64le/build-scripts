@@ -34,6 +34,7 @@ NUMPY_VERSION="2.5.0"
 ML_DTYPES_VERSION="0.6.0"
 XGBOOST_VERSION="3.4.0"
 PYARROW_VERSION_VAL="25.0.0"
+OPENBLAS_VERSION="0.3.34"
 LIGHTGBM_VERSION="4.7.0"
 IBM_WHEELS="https://wheels.developerfirst.ibm.com/ppc64le/linux/+simple/"
 IBM_WHEELS_HOST="wheels.developerfirst.ibm.com"
@@ -67,39 +68,6 @@ echo "Using ninja:  $(ninja --version)"
 echo "Using python: $(python3.14 --version)"
 
 # ---------------------------------------------------------------------------
-# Build and install OpenBLAS v0.3.33 from source
-# ---------------------------------------------------------------------------
-OPENBLAS_VERSION=v0.3.33
-OPENBLAS_URL=https://github.com/OpenMathLib/OpenBLAS
-OPENBLAS_PREFIX="${CURRENT_DIR}/openblas_install"
-
-git clone "${OPENBLAS_URL}"
-cd OpenBLAS
-git checkout "${OPENBLAS_VERSION}"
-git submodule update --init
-
-export CF="${CFLAGS:-} -Wno-unused-parameter -Wno-old-style-declaration"
-unset CFLAGS
-export LDFLAGS="$(echo "${LDFLAGS:-}" | sed 's/-Wl,--gc-sections//g')"
-
-if [ -n "${FFLAGS:-}" ]; then
-    export FFLAGS="${FFLAGS/-fopenmp/ }"
-    export FFLAGS="${FFLAGS} -frecursive"
-    export LAPACK_FFLAGS="${FFLAGS}"
-fi
-
-make -j"$(nproc)" TARGET=POWER9 BUILD_BFLOAT16=1 BINARY=64 USE_OPENMP=1 \
-    USE_THREAD=1 NUM_THREADS=8 DYNAMIC_ARCH=1 INTERFACE64=0 NO_AFFINITY=1 \
-    CFLAGS="${CF}" FFLAGS="${FFLAGS:-}"
-make install PREFIX="${OPENBLAS_PREFIX}"
-
-export LD_LIBRARY_PATH="${OPENBLAS_PREFIX}/lib:${OPENBLAS_PREFIX}/lib64:${LD_LIBRARY_PATH:-}"
-export PKG_CONFIG_PATH="${OPENBLAS_PREFIX}/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
-pkg-config --modversion openblas
-
-cd "${CURRENT_DIR}"
-
-# ---------------------------------------------------------------------------
 # Python build tools
 # ---------------------------------------------------------------------------
 python3.14 -m pip install --upgrade pip setuptools wheel build
@@ -107,16 +75,25 @@ python3.14 -m pip install --upgrade pip setuptools wheel build
 # onnx 1.23.x requires protobuf==6.31.1 (build-system requirement in pyproject.toml, checked strictly when building with --no-isolation).
 python3.14 -m pip install pytest parameterized onnxscript "meson-python>=0.18.0" "Cython>=3.0.6" meson ninja patchelf "numpy==${NUMPY_VERSION}" "protobuf==6.31.1"
 
-# scipy 1.18.0, scikit-learn 1.9.0 — IBM wheels
+# openblas 0.3.34, scipy 1.18.0, scikit-learn 1.9.0 — IBM wheels
 python3.14 -m pip install \
     --trusted-host "${IBM_WHEELS_HOST}" \
     --extra-index-url "${IBM_WHEELS}" \
     --prefer-binary \
+      "openblas==${OPENBLAS_VERSION}" \
       "scipy==1.18.0" \
       "torch==2.13.0" \
       "onnxruntime==1.26.0" \
     "scikit-learn==1.9.0"
 
+# OpenBLAS comes from the IBM wheel (openblas/{include,lib} + openblas.libs).
+# The wheel's openblas.pc uses a relative prefix, so export paths directly.
+OPENBLAS_PREFIX="$(python3.14 -m pip show -f openblas | awk '/^Location:/{print $2}')/openblas"
+export LD_LIBRARY_PATH="${OPENBLAS_PREFIX}/lib:${LD_LIBRARY_PATH:-}"
+export LIBRARY_PATH="${OPENBLAS_PREFIX}/lib:${LIBRARY_PATH:-}"
+export CPATH="${OPENBLAS_PREFIX}/include:${CPATH:-}"
+export CMAKE_PREFIX_PATH="${OPENBLAS_PREFIX}:${CMAKE_PREFIX_PATH:-}"
+python3.14 -m pip show openblas | grep -i '^Version'
 
 cd "${CURRENT_DIR}"
 
