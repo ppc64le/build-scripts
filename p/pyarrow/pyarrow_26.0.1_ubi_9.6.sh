@@ -56,12 +56,15 @@ cmake -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX=/usr/local \
       -DARROW_PYTHON=ON \
       -DARROW_PARQUET=ON \
+      -DPARQUET_REQUIRE_ENCRYPTION=ON \
       -DARROW_ORC=ON \
+      -DARROW_ACERO=ON \
       -DARROW_FILESYSTEM=ON \
       -DARROW_FLIGHT=ON \
       -DARROW_WITH_LZ4=ON \
       -DARROW_WITH_ZSTD=ON \
       -DARROW_WITH_SNAPPY=ON \
+      -DARROW_WITH_BROTLI=ON \
       -DARROW_JSON=ON \
       -DARROW_CSV=ON \
       -DARROW_DATASET=ON \
@@ -75,7 +78,9 @@ make -j$(nproc)
 make install
 cd ../../python
 export BUILD_TYPE=release
-export LD_LIBRARY_PATH=/usr/local/lib64:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:$LD_LIBRARY_PATH
+# Bundle Arrow C++ shared libraries inside the wheel
+export PYARROW_BUNDLE_ARROW_CPP=ON
 python3.12 -m pip install -r requirements-wheel-build.txt
 
 echo "Building pyarrow wheel..."
