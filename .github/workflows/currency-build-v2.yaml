@@ -64,7 +64,7 @@ jobs:
   # writes variable.sh — uploaded as an artifact for all downstream jobs.
   # ---------------------------------------------------------------------------
   build_info:
-    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le' }}
+    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     outputs:
       runner_label: ${{ steps.resolve_runner.outputs.runner_label }}
     steps:
@@ -104,7 +104,7 @@ jobs:
   # ---------------------------------------------------------------------------
   prepare_shared_artifacts:
     needs: build_info
-    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le' }}
+    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -1768,7 +1768,7 @@ jobs:
   build_docker:
     needs: build_info
     if: ${{ inputs.build_docker == 'true' }}
-    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le' }}
+    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     steps:
       - uses: actions/checkout@v4
       - name: Download build-info artifact
@@ -1809,7 +1809,7 @@ jobs:
   image_scanner:
     needs: [build_docker, prepare_shared_artifacts]
     if: ${{ inputs.build_docker == 'true' }}
-    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le' }}
+    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -1911,7 +1911,7 @@ jobs:
        needs.wheel_build_ubi10_py314.result == 'success' ||
        needs.build_package_ubi9.result == 'success' ||
        needs.build_package_ubi10.result == 'success')
-    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le' }}
+    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -1996,7 +1996,7 @@ jobs:
       - build_package_ubi10
       - image_scanner
     if: always()
-    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le' }}
+    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     steps:
       - name: Delete shared GHA artifacts
         uses: geekyeggo/delete-artifact@v5
@@ -2015,7 +2015,7 @@ jobs:
   v2_final_summary:
     needs: [v2_license_extraction]
     if: ${{ always() && (needs.v2_license_extraction.result == 'success' || needs.v2_license_extraction.result == 'failure') }}
-    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le' }}
+    runs-on: ${{ inputs.large-runner-label != '' && inputs.large-runner-label || 'ubuntu-24.04-ppc64le-p10' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
