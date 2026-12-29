@@ -1,0 +1,73 @@
+diff --git a/enterprise_gateway/services/processproxies/processproxy.py b/enterprise_gateway/services/processproxies/processproxy.py
+index 405adfb..0b5103a 100644
+--- a/enterprise_gateway/services/processproxies/processproxy.py
++++ b/enterprise_gateway/services/processproxies/processproxy.py
+@@ -37,9 +37,9 @@ from typing import Any
+ 
+ import paramiko
+ import pexpect
+-from Cryptodome.Cipher import AES, PKCS1_v1_5
+-from Cryptodome.PublicKey import RSA
+-from Cryptodome.Util.Padding import unpad
++from Crypto.Cipher import AES, PKCS1_v1_5
++from Crypto.PublicKey import RSA
++from Crypto.Util.Padding import unpad
+ from jupyter_client import launch_kernel, localinterfaces
+ from jupyter_server import _tz
+ from jupyter_server.serverapp import random_ports
+diff --git a/etc/kernel-launchers/R/scripts/server_listener.py b/etc/kernel-launchers/R/scripts/server_listener.py
+index 2ca755c..4c63f8e 100644
+--- a/etc/kernel-launchers/R/scripts/server_listener.py
++++ b/etc/kernel-launchers/R/scripts/server_listener.py
+@@ -9,10 +9,10 @@ import socket
+ import uuid
+ from threading import Thread
+ 
+-from Cryptodome.Cipher import AES, PKCS1_v1_5
+-from Cryptodome.PublicKey import RSA
+-from Cryptodome.Random import get_random_bytes
+-from Cryptodome.Util.Padding import pad
++from Crypto.Cipher import AES, PKCS1_v1_5
++from Crypto.PublicKey import RSA
++from Crypto.Random import get_random_bytes
++from Crypto.Util.Padding import pad
+ from jupyter_client.connect import write_connection_file
+ 
+ LAUNCHER_VERSION = 1  # Indicate to server the version of this launcher (payloads may vary)
+diff --git a/etc/kernel-launchers/python/scripts/launch_ipykernel.py b/etc/kernel-launchers/python/scripts/launch_ipykernel.py
+index 4ed8b3b..29e51b6 100644
+--- a/etc/kernel-launchers/python/scripts/launch_ipykernel.py
++++ b/etc/kernel-launchers/python/scripts/launch_ipykernel.py
+@@ -13,10 +13,10 @@ import uuid
+ from multiprocessing import Process
+ from threading import Thread
+ 
+-from Cryptodome.Cipher import AES, PKCS1_v1_5
+-from Cryptodome.PublicKey import RSA
+-from Cryptodome.Random import get_random_bytes
+-from Cryptodome.Util.Padding import pad
++from Crypto.Cipher import AES, PKCS1_v1_5
++from Crypto.PublicKey import RSA
++from Crypto.Random import get_random_bytes
++from Crypto.Util.Padding import pad
+ from jupyter_client.connect import write_connection_file
+ 
+ LAUNCHER_VERSION = 1  # Indicate to server the version of this launcher (payloads may vary)
+diff --git a/pyproject.toml b/pyproject.toml
+index 38d02db..7a0f449 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -27,10 +27,11 @@ dependencies = [
+   "jupyter_core>=4.7.0",
+   "kubernetes>=18.20.0",
+   "jupyter_server>=1.7,<2.0",  # Remove cap (increase floor) once EG suport kernel provisioners
++  "nbconvert<7.18",
+   "paramiko>=2.11",
+   "pexpect>=4.8.0",
+-  "pycryptodomex>=3.9.7",
+-  "pyzmq>=20.0,<25.0",  # Pyzmq 25 removes deprecated code that jupyter_client 6 uses, remove if v6 gets updated
++  "pycryptodome>=3.9.7",
++  "pyzmq>=20.0",  # Pyzmq 25 removes deprecated code that jupyter_client 6 uses, remove if v6 gets updated
+   "requests>=2.14.2",
+   "tornado>=6.1,<7.0",
+   "traitlets>=5.3.0",
