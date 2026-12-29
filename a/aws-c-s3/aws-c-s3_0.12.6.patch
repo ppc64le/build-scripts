@@ -1,0 +1,105 @@
+diff --git a/tests/s3_parallel_read_stream_test.c b/tests/s3_parallel_read_stream_test.c
+index e29b2cf..94f4099 100644
+--- a/tests/s3_parallel_read_stream_test.c
++++ b/tests/s3_parallel_read_stream_test.c
+@@ -11,7 +11,9 @@
+ #include "s3_tester.h"
+ #include <aws/common/clock.h>
+ #include <aws/common/file.h>
++#include <aws/common/math.h>
+ #include <aws/common/string.h>
++#include <aws/common/system_info.h>
+ #include <aws/io/event_loop.h>
+ #include <aws/io/future.h>
+ #include <aws/io/stream.h>
+@@ -367,6 +369,12 @@ struct part_streaming_test_fixture {
+     const char *file_path;
+ };
+ 
++/* The part streaming stream needs a buffer of at least two times the page size when page alignment is used. The
++ * given size is enough on 4 KiB pages, but too small on systems with larger pages (e.g. 64 KiB). */
++static size_t s_page_aligned_buffer_size(size_t min_size) {
++    return aws_max_size(min_size, 2 * aws_system_info_page_size());
++}
++
+ /* Helper function to set up part streaming test fixture */
+ static int s_part_streaming_test_setup(
+     struct aws_allocator *allocator,
+@@ -534,7 +542,11 @@ TEST_CASE(part_streaming_stream_from_large_file_test) {
+     size_t file_length = MB_TO_BYTES(100);
+ 
+     ASSERT_SUCCESS(s_part_streaming_test_setup(
+-        allocator, &fixture, "s3_part_streaming_stream_read_large.txt", file_length, KB_TO_BYTES(64)));
++        allocator,
++        &fixture,
++        "s3_part_streaming_stream_read_large.txt",
++        file_length,
++        s_page_aligned_buffer_size(KB_TO_BYTES(64))));
+     /* Test reading from unaligned offset */
+     struct aws_input_stream *part_streaming_stream = aws_part_streaming_input_stream_new(
+         allocator, fixture.parallel_read_stream, fixture.ticket, 0, file_length, true);
+@@ -661,7 +673,11 @@ TEST_CASE(part_streaming_stream_seek_unsupported_test) {
+     size_t file_length = KB_TO_BYTES(10);
+ 
+     ASSERT_SUCCESS(s_part_streaming_test_setup(
+-        allocator, &fixture, "s3_part_streaming_stream_seek_test.txt", file_length, KB_TO_BYTES(32)));
++        allocator,
++        &fixture,
++        "s3_part_streaming_stream_seek_test.txt",
++        file_length,
++        s_page_aligned_buffer_size(KB_TO_BYTES(32))));
+ 
+     /* Test that seek operation is not supported */
+     struct aws_input_stream *part_streaming_stream = aws_part_streaming_input_stream_new(
+@@ -692,7 +708,11 @@ TEST_CASE(part_streaming_stream_get_length_test) {
+     size_t file_length = KB_TO_BYTES(10);
+ 
+     ASSERT_SUCCESS(s_part_streaming_test_setup(
+-        allocator, &fixture, "s3_part_streaming_stream_get_length_test.txt", file_length, KB_TO_BYTES(32)));
++        allocator,
++        &fixture,
++        "s3_part_streaming_stream_get_length_test.txt",
++        file_length,
++        s_page_aligned_buffer_size(KB_TO_BYTES(32))));
+ 
+     /* Test that get_length operation is now supported */
+     struct aws_input_stream *part_streaming_stream = aws_part_streaming_input_stream_new(
+@@ -753,7 +773,11 @@ TEST_CASE(part_streaming_stream_file_deleted_during_read_test) {
+     size_t file_length = MB_TO_BYTES(1);
+ 
+     ASSERT_SUCCESS(s_part_streaming_test_setup(
+-        allocator, &fixture, "s3_part_streaming_stream_delete_test.txt", file_length, KB_TO_BYTES(64)));
++        allocator,
++        &fixture,
++        "s3_part_streaming_stream_delete_test.txt",
++        file_length,
++        s_page_aligned_buffer_size(KB_TO_BYTES(64))));
+ 
+     /* Create the part streaming stream */
+     struct aws_input_stream *part_streaming_stream = aws_part_streaming_input_stream_new(
+@@ -808,7 +832,11 @@ TEST_CASE(part_streaming_stream_zero_length_request_test) {
+     size_t file_length = KB_TO_BYTES(10);
+ 
+     ASSERT_SUCCESS(s_part_streaming_test_setup(
+-        allocator, &fixture, "s3_part_streaming_stream_zero_length_test.txt", file_length, KB_TO_BYTES(32)));
++        allocator,
++        &fixture,
++        "s3_part_streaming_stream_zero_length_test.txt",
++        file_length,
++        s_page_aligned_buffer_size(KB_TO_BYTES(32))));
+ 
+     /* Test with zero length request */
+     struct aws_input_stream *part_streaming_stream =
+@@ -840,7 +868,11 @@ TEST_CASE(part_streaming_stream_large_offset_test) {
+     size_t file_length = KB_TO_BYTES(10);
+ 
+     ASSERT_SUCCESS(s_part_streaming_test_setup(
+-        allocator, &fixture, "s3_part_streaming_stream_large_offset_test.txt", file_length, KB_TO_BYTES(32)));
++        allocator,
++        &fixture,
++        "s3_part_streaming_stream_large_offset_test.txt",
++        file_length,
++        s_page_aligned_buffer_size(KB_TO_BYTES(32))));
+ 
+     /* Test with offset larger than file size */
+     uint64_t large_offset = file_length * 2;

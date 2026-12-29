@@ -1,0 +1,21 @@
+{
+    "maintainer": "prachi-gaonkar",
+    "package_name": "aws-c-s3",
+    "github_url": "https://github.com/awslabs/aws-c-s3",
+    "version": "v0.12.6",
+    "default_branch": "main",
+    "build_script": "aws-c-s3_0.12.6_ubi_10.2.sh",
+    "package_dir": "a/aws-c-s3",
+    "docker_build": false,
+    "validate_build_script": true,
+    "use_non_root_user": false,
+    "wheel_build": true,
+    "v0.12.6": {
+        "build_script": [
+            "aws-c-s3_0.12.6_ubi_10.2.sh"
+        ]
+    },
+    "*": {
+        "build_script": "aws-c-s3_0.12.6_ubi_10.2.sh"
+    }
+}
