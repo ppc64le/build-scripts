@@ -2,7 +2,7 @@
 # ----------------------------------------------------------------------------
 # Package        : connectorx
 # Version        : v0.4.6
-# Source repo    : https://github.com/sfu-db/connector-x.git
+# Source repo    : https://github.com/sfu-db/connector-x
 # Tested on      : UBI 9.8
 # Language       : Python, Rust
 # Ci-Check       : True
@@ -19,7 +19,7 @@
 # ---------------------------
 PACKAGE_NAME=connectorx
 PACKAGE_VERSION=${1:-v0.4.6}
-PACKAGE_URL="https://github.com/sfu-db/connector-x.git"
+PACKAGE_URL="https://github.com/sfu-db/connector-x"
 PACKAGE_DIR=connector-x/connectorx-python
 BUILD_HOME="$(pwd)"
 
