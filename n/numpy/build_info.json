@@ -26,11 +26,7 @@
     "build_script": "numpy_v2.2.5_ubi_9.3.sh"
   },
   "*":{
-    "build_script": [
-      "numpy_v2.2.5_ubi_9.3.sh",
-      "numpy_2.5.0_ubi_10.2.sh",
-      "numpy_2.6.0_ubi_10.2.sh"
-    ]
+    "build_script": "numpy_2.6.0_ubi_10.2.sh"
   }
 }
 
