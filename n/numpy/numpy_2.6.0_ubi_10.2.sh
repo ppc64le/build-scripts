@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 #
 # Package       : numpy
-# Version       : v2.5.0
+# Version       : v2.6.0
 # Source repo   : https://github.com/numpy/numpy
 # Tested on     : UBI:10.2
 # Language      : Python
@@ -13,7 +13,7 @@
 # -----------------------------------------------------------------------------
 
 PACKAGE_NAME=numpy
-PACKAGE_VERSION=${1:-v2.5.0}
+PACKAGE_VERSION=${1:-v2.6.0}
 PACKAGE_URL=https://github.com/numpy/numpy.git
 PACKAGE_DIR=numpy
 CURRENT_DIR="${PWD}"
