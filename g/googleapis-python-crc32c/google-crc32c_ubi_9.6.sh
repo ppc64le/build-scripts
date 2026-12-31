@@ -21,7 +21,7 @@
 set -ex
 
 # Variables
-PACKAGE_NAME=google-crc32c
+PACKAGE_NAME=googleapis-python-crc32c
 PACKAGE_VERSION=${1:-v1.7.1}
 PACKAGE_URL=https://github.com/googleapis/python-crc32c
 PACKAGE_DIR=googleapis-python-crc32c
