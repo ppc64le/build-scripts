@@ -2,10 +2,10 @@
     "maintainer": "SakshiJain0302",
     "package_name": "pyyaml",
     "github_url": "https://github.com/yaml/pyyaml",
-    "version": "6.0.3",
+    "version": "6.0.5",
     "wheel_build": true,
     "default_branch": "master",
-    "build_script": "pyyaml_ubi_9.3.sh",
+    "build_script": "pyyaml_6.0.5_ubi_10.2.sh",
     "package_dir": "p/pyyaml",
     "docker_build": false,
     "validate_build_script": true,
@@ -13,11 +13,14 @@
     "6.0.2": {
         "build_script":"pyyaml_ubi_9.3.sh"
     },
-    "6.*": {
+    "6.0.3": {
        "build_script": [
             "pyyaml_6.0_ubi_9.3.sh",
             "pyyaml_6.0.3_ubi_10.2.sh"
        ]
+    },
+    "6.*": {
+       "build_script": "pyyaml_6.0.5_ubi_10.2.sh"
     },
     "5.*": {
         "build_script":"pyyaml_6.0_ubi_9.3.sh"
