@@ -25,10 +25,10 @@
       "pandas_ubi_9.3.sh"
     ]
     },
-  "v3.0.5": {
-    "build_script": "pandas_3.0.5_ubi_10.2.sh"
-    },
   "*": {
-    "build_script": "pandas_3.1.2_ubi_10.2.sh"
+    "build_script": [
+      "pandas_3.1.2_ubi_9.6.sh",
+      "pandas_3.1.2_ubi_10.2.sh"
+    ]
   } 
 }
