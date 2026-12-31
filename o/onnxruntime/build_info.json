@@ -2,10 +2,10 @@
     "maintainer": "sanskarnema10",
     "package_name": "onnxruntime",
     "github_url": "https://github.com/microsoft/onnxruntime",
-    "version": "v1.29.0",
+    "version": "v1.32.0",
     "default_branch": "main",
     "package_dir": "o/onnxruntime",
-    "build_script": "onnxruntime_1.29.0_ubi_9.6.sh",
+    "build_script": "onnxruntime_1.32.0_ubi_9.6.sh",
     "docker_build": false,
     "validate_build_script": true,
     "use_non_root_user": false,
@@ -37,7 +37,10 @@
     "v1.28.0": {
         "build_script": "onnxruntime_1.27.1_ubi_9.6.sh"
     },
+    "v1.29.0": {
+        "build_script": "onnxruntime_1.29.0_ubi_9.6.sh"
+    },
     "*": {
-	"build_script": "onnxruntime_1.29.0_ubi_9.6.sh"
+	"build_script": "onnxruntime_1.32.0_ubi_9.6.sh"
     }
 }
