@@ -45,21 +45,33 @@ def run_shellcheck(scripts):
             ['shellcheck', '-f', 'json', *scripts],
             capture_output=True,
             text=True,
-            check=False
+            check=False  # ShellCheck returns 1 when it finds warnings/errors
         )
-        if proc.stdout.strip():
-            raw_findings = json.loads(proc.stdout)
-            for item in raw_findings:
-                results.append({
-                    'tool': 'ShellCheck',
-                    'file': item.get('file'),
-                    'line': item.get('line'),
-                    'column': item.get('column'),
-                    'rule_id': f"SC{item.get('code')}",
-                    'severity': item.get('level', 'info').upper(),
-                    'message': item.get('message'),
-                    'url': f"https://www.shellcheck.net/wiki/SC{item.get('code')}"
-                })
+
+        if proc.returncode == 0:
+            print("[*] ShellCheck: All scripts passed with no issues.")
+            return results
+        elif proc.returncode == 1:
+            print("[*] ShellCheck issues found.")
+            if proc.stdout.strip():
+                raw_findings = json.loads(proc.stdout)
+                for item in raw_findings:
+                    results.append({
+                        'tool': 'ShellCheck',
+                        'file': item.get('file'),
+                        'line': item.get('line'),
+                        'column': item.get('column'),
+                        'rule_id': f"SC{item.get('code')}",
+                        'severity': item.get('level', 'info').upper(),
+                        'message': item.get('message'),
+                        'url': f"https://www.shellcheck.net/wiki/SC{item.get('code')}"
+                    })
+            if proc.stderr:
+                print(f"[!] ShellCheck stderr: {proc.stderr.strip()}")
+        else:
+            print(f"[!] ShellCheck failed with unexpected return code {proc.returncode}.")
+            if proc.stderr:
+                print(f"[!] ShellCheck errors: {proc.stderr.strip()}")
     except Exception as e:
         print(f"[!] Error running ShellCheck: {e}")
 
@@ -81,19 +93,33 @@ def run_semgrep(scripts, rules_path):
             text=True,
             check=False
         )
+
+        if proc.returncode != 0:
+            print(f"[!] Semgrep failed with return code {proc.returncode}.")
+            if proc.stderr:
+                print(f"[!] Semgrep errors: {proc.stderr.strip()}")
+            return results
+
         if proc.stdout.strip():
             data = json.loads(proc.stdout)
-            for item in data.get('results', []):
-                results.append({
-                    'tool': 'Semgrep',
-                    'file': item.get('path'),
-                    'line': item.get('start', {}).get('line'),
-                    'column': item.get('start', {}).get('col'),
-                    'rule_id': item.get('check_id'),
-                    'severity': item.get('extra', {}).get('severity', 'WARNING').upper(),
-                    'message': item.get('extra', {}).get('message', ''),
-                    'url': ''
-                })
+            findings = data.get('results', [])
+            if not findings:
+                print("[*] Semgrep: All scripts passed with no issues.")
+            else:
+                print(f"[*] Semgrep issues found: {len(findings)}")
+                for item in findings:
+                    results.append({
+                        'tool': 'Semgrep',
+                        'file': item.get('path'),
+                        'line': item.get('start', {}).get('line'),
+                        'column': item.get('start', {}).get('col'),
+                        'rule_id': item.get('check_id'),
+                        'severity': item.get('extra', {}).get('severity', 'WARNING').upper(),
+                        'message': item.get('extra', {}).get('message', ''),
+                        'url': ''
+                    })
+        if proc.stderr:
+            print(f"[!] Semgrep stderr: {proc.stderr.strip()}")
     except Exception as e:
         print(f"[!] Error running Semgrep: {e}")
 
