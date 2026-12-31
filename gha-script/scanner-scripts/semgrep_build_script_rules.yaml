@@ -1,0 +1,344 @@
+rules:
+  # ===========================================================================
+  # RULE 1: DYNAMIC CODE EXECUTION & COMMAND INJECTION
+  # ===========================================================================
+  - id: shell-eval-usage
+    languages: [bash, sh]
+    severity: ERROR
+    message: "eval executes arbitrary strings and enables command injection. Avoid eval or use arrays / case statements."
+    pattern: eval ...
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      rule: 1
+
+  - id: shell-c-with-variable
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Shell invoked with -c and an interpolated variable. This allows command injection."
+    pattern-regex: '\b(ba|da|z)?sh\s+-c\s+["\x27]?[^\n]*\$'
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      rule: 1
+
+  - id: shell-source-variable-path
+    languages: [bash, sh]
+    severity: WARNING
+    message: "Sourcing a file whose path comes from an untrusted variable can load attacker-controlled code."
+    pattern-regex: '(?m)^\s*(source|\.)\s+"?\$'
+    metadata:
+      category: security
+      cwe: "CWE-94"
+      rule: 1
+
+  # ===========================================================================
+  # RULE 3: DOWNLOAD-AND-EXECUTE & OBFUSCATED PAYLOAD EXECUTION
+  # ===========================================================================
+  - id: shell-download-and-execute
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Downloaded content is piped straight into a shell (curl | bash). Download, verify checksum/signature, then execute."
+    pattern-either:
+      - pattern-regex: '\b(curl|wget|fetch)\b[^\n|]*\|\s*(sudo\s+)?(ba|da|z|k)?sh\b'
+      - pattern-regex: '\b(ba|da|z)?sh\s+<\(\s*(curl|wget)\b'
+      - pattern-regex: '\b(source|\.)\s+<\(\s*(curl|wget)\b'
+    metadata:
+      category: security
+      cwe: "CWE-494"
+      rule: 3
+
+  - id: shell-obfuscated-payload-execution
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Decoded or decompressed data is piped into a shell. This is a common payload obfuscation technique."
+    pattern-either:
+      - pattern-regex: '\bbase64\s+(-d|-D|--decode)\b[^\n|]*\|\s*(sudo\s+)?(ba|da|z)?sh\b'
+      - pattern-regex: '\b(xxd\s+-r|openssl\s+enc|gunzip|zcat|unxz)\b[^\n|]*\|\s*(ba|da|z)?sh\b'
+    metadata:
+      category: security
+      cwe: "CWE-506"
+      rule: 3
+
+  # ===========================================================================
+  # RULE 4: INSECURE TRANSPORT & TLS VERIFICATION BYPASS
+  # ===========================================================================
+  - id: shell-cleartext-protocol
+    languages: [bash, sh]
+    severity: WARNING
+    message: "Clear-text protocol in use (http://, ftp://). Use https://, sftp or ssh instead to prevent MITM tampering."
+    pattern-regex: '\b(http|ftp)://(?!localhost\b|127\.0\.0\.1\b|\[::1\])[A-Za-z0-9]'
+    metadata:
+      category: security
+      cwe: "CWE-319"
+      rule: 4
+
+  - id: shell-telnet-or-rsh
+    languages: [bash, sh]
+    severity: ERROR
+    message: "telnet, rsh and rlogin send data and credentials in clear text. Use ssh."
+    pattern-regex: '(?m)(^|[;&|]\s*)(sudo\s+)?(telnet|rsh|rlogin|rexec)\s'
+    metadata:
+      category: security
+      cwe: "CWE-319"
+      rule: 4
+
+  - id: shell-tls-verification-disabled
+    languages: [bash, sh]
+    severity: ERROR
+    message: "TLS certificate validation is disabled (curl -k, wget --no-check-certificate, git http.sslVerify=false)."
+    pattern-either:
+      - pattern-regex: '\bcurl\b[^\n]*\s(-[a-zA-Z]*k[a-zA-Z]*|--insecure)\b'
+      - pattern-regex: '\bwget\b[^\n]*--no-check-certificate'
+      - pattern-regex: '\bgit\b[^\n]*http\.sslVerify\s*=?\s*false'
+      - pattern-regex: 'GIT_SSL_NO_VERIFY\s*=\s*(1|true)'
+      - pattern-regex: '\bpip3?\s+[^\n]*--trusted-host'
+    metadata:
+      category: security
+      cwe: "CWE-295"
+      rule: 4
+
+  # ===========================================================================
+  # RULE 5: HARDCODED SECRETS & CREDENTIAL EXFILTRATION
+  # ===========================================================================
+  - id: shell-hardcoded-secret
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Possible hardcoded secret or token. Read credentials from environment variables or a vault."
+    pattern-regex: '(?i)\b(export\s+)?[A-Za-z0-9_]*(password|passwd|secret|token|api_?key|access_?key|private_?key)[A-Za-z0-9_]*\s*=\s*["\x27]?[A-Za-z0-9/+=_\-.!@#%^&*]{8,}["\x27]?(\s|$)(?!\$)'
+    metadata:
+      category: security
+      cwe: "CWE-798"
+      rule: 5
+
+  - id: shell-secret-in-command-args
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Secret passed as a command-line argument. Visible in ps output and shell history. Use stdin or env vars."
+    pattern-regex: '(?i)\s(-p|--password|--passwd|--token|--api-key|--secret)[ =]["\x27]?[^\s"\x27$-][^\s"\x27]*'
+    metadata:
+      category: security
+      cwe: "CWE-214"
+      rule: 5
+
+  - id: shell-private-key-or-aws-key-literal
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Private key material or cloud API token literal detected in script."
+    pattern-either:
+      - pattern-regex: '-----BEGIN (RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY'
+      - pattern-regex: '\b(AKIA|ASIA)[A-Z0-9]{16}\b'
+      - pattern-regex: '\bghp_[A-Za-z0-9]{36}\b'
+    metadata:
+      category: security
+      cwe: "CWE-798"
+      rule: 5
+
+  - id: shell-sensitive-credential-exfiltration
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Detected potential exfiltration of sensitive environment variables or secrets via network tool."
+    pattern-either:
+      - pattern-regex: 'curl\s+.*(\$GITHUB_TOKEN|\$GHA_CURRENCY_SERVICE_ID|\$AWS_|\$SECRET|\$PASSWORD|\$API_KEY)'
+      - pattern-regex: 'wget\s+.*(\$GITHUB_TOKEN|\$GHA_CURRENCY_SERVICE_ID|\$AWS_|\$SECRET|\$PASSWORD|\$API_KEY)'
+    metadata:
+      category: security
+      cwe: "CWE-200"
+      rule: 5
+
+  # ===========================================================================
+  # RULE 6: UNSAFE FILE OPERATIONS & DANGEROUS PATH DELETIONS
+  # ===========================================================================
+  - id: shell-rm-rf-unprotected-variable
+    languages: [bash, sh]
+    severity: ERROR
+    message: "rm -rf on an unprotected variable can delete / or current directory if empty. Use \"${VAR:?}\"."
+    pattern-regex: '\brm\s+-[a-zA-Z]*[rR][a-zA-Z]*\s+"?\$\{?[A-Za-z_][A-Za-z0-9_]*\}?/?\*?"?(\s|$|;)'
+    metadata:
+      category: security
+      cwe: "CWE-73"
+      rule: 6
+
+  - id: shell-predictable-tmp-file
+    languages: [bash, sh]
+    severity: WARNING
+    message: "Predictable /tmp path allows symlink and race attacks. Use mktemp or mktemp -d."
+    pattern-regex: '(>>?|\btee\b|\bmv\b[^\n]*|\bcp\b[^\n]*|\btouch\b|\bmkdir\b)\s+"?/(tmp|var/tmp)/[A-Za-z0-9_.\-]+'
+    metadata:
+      category: security
+      cwe: "CWE-377"
+      rule: 6
+
+  - id: shell-cd-without-error-check
+    languages: [bash, sh]
+    severity: WARNING
+    message: "cd without error handling. A failed cd causes subsequent commands to run in the wrong directory. Use: cd \"$dir\" || exit 1"
+    pattern-regex: '(?m)^\s*cd\s+[^\n|&;]+$(?<!\|\|\s*exit)'
+    metadata:
+      category: correctness
+      cwe: "CWE-703"
+      rule: 6
+
+  # ===========================================================================
+  # RULE 7: LEAST PRIVILEGE, PRIVILEGE ESCALATION & PERMISSION ABUSE
+  # ===========================================================================
+  - id: shell-world-writable-permissions
+    languages: [bash, sh]
+    severity: ERROR
+    message: "World-writable permissions (chmod 777 / a+w). Use least privilege required (e.g. 750, 640)."
+    pattern-either:
+      - pattern-regex: '\bchmod\s+(-[a-zA-Z]+\s+)*0?[0-7]?[0-7][0-7][2367]\b'
+      - pattern-regex: '\bchmod\s+(-[a-zA-Z]+\s+)*(a|o|ugo)\+[rwx]*w'
+    metadata:
+      category: security
+      cwe: "CWE-732"
+      rule: 7
+
+  - id: shell-setuid-setgid
+    languages: [bash, sh]
+    severity: ERROR
+    message: "setuid/setgid bit being set (chmod +s / 4755). This allows privilege escalation."
+    pattern-either:
+      - pattern-regex: '\bchmod\s+(-[a-zA-Z]+\s+)*[ugoa]*\+s\b'
+      - pattern-regex: '\bchmod\s+(-[a-zA-Z]+\s+)*[2467][0-7]{3}\b'
+    metadata:
+      category: security
+      cwe: "CWE-250"
+      rule: 7
+
+  - id: shell-sudoers-modification
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Modifies sudoers or grants persistent root permissions. Container privileges should remain controlled."
+    pattern-regex: '(/etc/sudoers(\.d)?|NOPASSWD\s*:|\bvisudo\b|usermod\s+[^\n]*-aG\s+(sudo|wheel))'
+    metadata:
+      category: security
+      cwe: "CWE-269"
+      rule: 7
+
+  - id: shell-sudo-usage
+    languages: [bash, sh]
+    severity: INFO
+    message: "sudo used inside a script. Confirm it is required and arguments are not user-controlled."
+    pattern-regex: '(?m)(^|[;&|(]\s*)sudo\s'
+    metadata:
+      category: security
+      cwe: "CWE-250"
+      rule: 7
+
+  - id: shell-weak-umask
+    languages: [bash, sh]
+    severity: WARNING
+    message: "Weak umask detected. Use 027 or stricter."
+    pattern-regex: '(?m)^\s*umask\s+0?(0[0-7]{2}|[0-7]0[0-7]|[0-7][0-7][0-6])\s*$'
+    metadata:
+      category: security
+      cwe: "CWE-732"
+      rule: 7
+
+  - id: shell-path-hijack
+    languages: [bash, sh]
+    severity: WARNING
+    message: "PATH includes current directory (.) or an empty entry. This allows binary hijacking."
+    pattern-regex: '\bPATH=("|\x27)?(\.|[^\n"\x27]*:\.(:|"|\x27|$)|:[^\n"\x27]*|[^\n"\x27]*::[^\n"\x27]*|[^\n"\x27]*:)("|\x27)?(\s|$)'
+    metadata:
+      category: security
+      cwe: "CWE-426"
+      rule: 7
+
+  - id: shell-dangerous-docker-socket-mount
+    languages: [bash, sh]
+    severity: WARNING
+    message: "Build script references Docker socket /var/run/docker.sock directly."
+    pattern-regex: '/var/run/docker\.sock'
+    metadata:
+      category: security
+      cwe: "CWE-250"
+      rule: 7
+
+  # ===========================================================================
+  # RULE 8: BACKDOORS, REVERSE SHELLS, PERSISTENCE & ANTI-FORENSICS
+  # ===========================================================================
+  - id: shell-reverse-shell
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Reverse shell or network backdoor connection pattern detected."
+    pattern-either:
+      - pattern-regex: '/dev/(tcp|udp)/'
+      - pattern-regex: '\b(nc|ncat|netcat)\b[^\n]*\s-[a-zA-Z]*[ec]\b'
+      - pattern-regex: '\bmkfifo\b[^\n]*\b(nc|ncat|netcat)\b'
+      - pattern-regex: '\bsocat\b[^\n]*\b(exec|system):'
+      - pattern-regex: '\b(python3?|perl|ruby|php)\s+-[a-z]*e?\s*[^\n]*(socket|fsockopen)[^\n]*(/bin/(ba)?sh|exec|subprocess)'
+    metadata:
+      category: security
+      cwe: "CWE-506"
+      rule: 8
+
+  - id: shell-ssh-key-persistence
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Writes to .ssh/authorized_keys. This is a persistence / backdoor technique."
+    pattern-regex: '(>>?|\btee\b(\s+-a)?|\bcp\b[^\n]*|\bmv\b[^\n]*)\s*"?[^\n]*\.ssh/authorized_keys'
+    metadata:
+      category: security
+      cwe: "CWE-912"
+      rule: 8
+
+  - id: shell-cron-persistence
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Creates or modifies scheduled cron jobs. Review for unauthorized persistence."
+    pattern-either:
+      - pattern-regex: '\bcrontab\s+(-[a-z]+\s+)*(-|[^\s-][^\s]*)'
+      - pattern-regex: '/etc/(cron\.(d|daily|hourly|weekly|monthly)|crontab|anacrontab)'
+      - pattern-regex: '/var/spool/cron'
+      - pattern-regex: '\b(at|batch)\s+(now|-f)'
+    metadata:
+      category: security
+      cwe: "CWE-912"
+      rule: 8
+
+  - id: shell-startup-file-persistence
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Modifies shell startup, profile, systemd or init scripts. Review for persistence."
+    pattern-regex: '(>>?|\btee\b(\s+-a)?|\bsed\s+-i[^\n]*)\s*"?[^\n]*(\.bashrc|\.bash_profile|\.profile|\.zshrc|/etc/profile(\.d/[^\s]*)?|/etc/rc\.local|/etc/ld\.so\.preload|/etc/systemd/system/|\.config/systemd/user/|/etc/init\.d/)'
+    metadata:
+      category: security
+      cwe: "CWE-912"
+      rule: 8
+
+  - id: shell-ld-preload-hijack
+    languages: [bash, sh]
+    severity: ERROR
+    message: "LD_PRELOAD / LD_LIBRARY_PATH manipulation can hijack shared library execution."
+    pattern-regex: '\b(export\s+)?LD_(PRELOAD|LIBRARY_PATH|AUDIT)\s*='
+    metadata:
+      category: security
+      cwe: "CWE-426"
+      rule: 8
+
+  - id: shell-anti-forensics
+    languages: [bash, sh]
+    severity: ERROR
+    message: "History or log tampering detected (anti-forensics / evasion technique)."
+    pattern-either:
+      - pattern-regex: '\bhistory\s+-[cdw]\b'
+      - pattern-regex: '\b(unset\s+HISTFILE|HISTFILE\s*=\s*/dev/null|HISTSIZE\s*=\s*0|set\s\+o\s+history)'
+      - pattern-regex: '\b(rm|shred|truncate)\b[^\n]*(/var/log/|\.bash_history|/var/run/utmp|/var/log/wtmp)'
+      - pattern-regex: '>\s*/var/log/[^\s]+'
+      - pattern-regex: '\b(auditctl\s+-e\s*0|systemctl\s+(stop|disable)\s+(auditd|rsyslog|syslog))'
+    metadata:
+      category: security
+      cwe: "CWE-778"
+      rule: 8
+
+  - id: shell-security-tool-tampering
+    languages: [bash, sh]
+    severity: ERROR
+    message: "Disables host security controls (firewall, SELinux, AppArmor, iptables)."
+    pattern-regex: '\b(setenforce\s+0|ufw\s+disable|systemctl\s+(stop|disable)\s+(firewalld|apparmor|iptables)|iptables\s+-F|SELINUX=(disabled|permissive))'
+    metadata:
+      category: security
+      cwe: "CWE-693"
+      rule: 8
