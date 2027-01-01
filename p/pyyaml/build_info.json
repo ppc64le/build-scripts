@@ -20,7 +20,10 @@
        ]
     },
     "6.*": {
-       "build_script": "pyyaml_6.0.5_ubi_10.2.sh"
+       "build_script": [
+            "pyyaml_6.0.5_ubi_9.6.sh",
+            "pyyaml_6.0.5_ubi_10.2.sh"
+       ]
     },
     "5.*": {
         "build_script":"pyyaml_6.0_ubi_9.3.sh"
