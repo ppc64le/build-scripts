@@ -2,9 +2,9 @@
 # -----------------------------------------------------------------------------
 #
 # Package       : numpy
-# Version       : v2.5.0
+# Version       : v2.6.0
 # Source repo   : https://github.com/numpy/numpy
-# Tested on     : UBI:10.2
+# Tested on     : UBI:9.6
 # Language      : Python
 # Ci-Check      : True
 # Script License: Apache License, Version 2 or later
@@ -13,25 +13,25 @@
 # -----------------------------------------------------------------------------
 
 PACKAGE_NAME=numpy
-PACKAGE_VERSION=${1:-v2.5.0}
+PACKAGE_VERSION=${1:-v2.6.0}
 PACKAGE_URL=https://github.com/numpy/numpy.git
 PACKAGE_DIR=numpy
 CURRENT_DIR="${PWD}"
 
-yum install -y wget python3.14 python3.14-devel python3.14-pip git gcc-toolset-15-gcc gcc-toolset-15-gcc-c++ gcc-toolset-15-gcc-gfortran make pkgconf-pkg-config
+yum install -y wget python3.12 python3.12-devel python3.12-pip git gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ gcc-toolset-13-gcc-gfortran make pkgconf-pkg-config
 
-# Activate GCC Toolset 15
-if [[ -f /opt/rh/gcc-toolset-15/enable ]]; then
-    source /opt/rh/gcc-toolset-15/enable
-elif [[ -d /opt/rh/gcc-toolset-15/root/usr/bin ]]; then
-    export PATH="/opt/rh/gcc-toolset-15/root/usr/bin:$PATH"
-    export LD_LIBRARY_PATH="/opt/rh/gcc-toolset-15/root/usr/lib64:${LD_LIBRARY_PATH:-}"
+# Activate GCC Toolset 13
+if [[ -f /opt/rh/gcc-toolset-13/enable ]]; then
+    source /opt/rh/gcc-toolset-13/enable
+elif [[ -d /opt/rh/gcc-toolset-13/root/usr/bin ]]; then
+    export PATH="/opt/rh/gcc-toolset-13/root/usr/bin:$PATH"
+    export LD_LIBRARY_PATH="/opt/rh/gcc-toolset-13/root/usr/lib64:${LD_LIBRARY_PATH:-}"
 else
-    echo "ERROR: gcc-toolset-15 not found"
+    echo "ERROR: gcc-toolset-13 not found"
     exit 1
 fi
 
-# GCC Toolset 15 compilers
+# GCC Toolset 13 compilers
 export CC="$(command -v gcc)"
 export CXX="$(command -v g++)"
 export FC="$(command -v gfortran)"
@@ -44,8 +44,8 @@ export RANLIB="$(command -v ranlib)"
 export STRIP="$(command -v strip)"
 export READELF="$(command -v readelf)"
 
-python3.14 -m pip install --upgrade pip
-python3.14 -m pip install tox Cython pytest hypothesis wheel meson ninja build meson-python patchelf
+python3.12 -m pip install --upgrade pip
+python3.12 -m pip install tox Cython pytest hypothesis wheel meson ninja build meson-python patchelf
 
 # OpenBLAS
 OPENBLAS_VERSION=v0.3.33
@@ -115,18 +115,18 @@ case "$UNAME_M" in
         ;;
 esac
 
-if ! python3.14 -m pip install . --no-build-isolation; then
+if ! python3.12 -m pip install . --no-build-isolation; then
     echo "------------------${PACKAGE_NAME}:Install_fails-------------------------------------"
     echo "${PACKAGE_URL} ${PACKAGE_NAME}"
     echo "${PACKAGE_NAME} | ${PACKAGE_URL} | ${PACKAGE_VERSION} | GitHub | Fail | Install_Fails"
     exit 1
 fi
 
-if ! python3.14 -m build --wheel --no-isolation --outdir="${CURRENT_DIR}/"; then
-    echo "============ Wheel Creation Failed for Python 3.14 (without isolation) ============"
+if ! python3.12 -m build --wheel --no-isolation --outdir="${CURRENT_DIR}/"; then
+    echo "============ Wheel Creation Failed for Python 3.12 (without isolation) ============"
 
-    if ! python3.14 -m build --wheel --outdir="${CURRENT_DIR}/"; then
-        echo "============ Wheel Creation Failed for Python 3.14 ==============================="
+    if ! python3.12 -m build --wheel --outdir="${CURRENT_DIR}/"; then
+        echo "============ Wheel Creation Failed for Python 3.12 ==============================="
         exit 1
     fi
 fi
