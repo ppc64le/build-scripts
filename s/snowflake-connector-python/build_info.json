@@ -1,5 +1,5 @@
 {
-  "maintainer": "puneetsharma21",
+  "maintainer": "Stuti.Wali@ibm.com",
   "package_name": "snowflake-connector-python",
   "github_url": "https://github.com/snowflakedb/snowflake-connector-python",
   "version": "v4.3.0",
@@ -11,6 +11,9 @@
   "build_script": "snowflake-connector-python.sh",
   "validate_build_script": true,
   "use_non_root_user": false,
+  "build_deps": [
+    "numpy"
+  ],
   "docker_build": false,
   "*": {
     "build_script": "snowflake-connector-python.sh"

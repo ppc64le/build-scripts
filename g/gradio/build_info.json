@@ -1,20 +1,29 @@
 {
-  "maintainer": "Prachi.Gaonkar@ibm.com",
+  "maintainer": "Rushikesh-Sathe1",
   "package_name": "gradio",
-  "github_url": "https://github.com/gradio-app/gradio.git",
-  "version": "gradio@06.9.0",
-  "required_versions":{"Releases": ["*"], "Tags": ["*"]},
+  "github_url": "https://github.com/gradio-app/gradio",
+  "version": "gradio@6.9.0",
+  "required_versions": {"Releases": ["*"], "Tags": ["*"]},
   "default_branch": "main",
   "package_dir": "g/gradio",
-  "build_script": "gradio_gradio@6.9.0_ubi9.7.sh",
+  "build_script": "gradio.sh",
   "validate_build_script": true,
   "use_non_root_user": false,
   "docker_build": false,
-  "wheel_build" : true,
-  "gradio@06.9.0": {
-    "build_script": "gradio_gradio@6.9.0_ubi9.7.sh" 
+  "language": "Python",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "build_deps": ["numpy", "pandas", "pillow", "markupsafe"],
+  "gradio@6.9.0": {
+    "build_deps": [
+      "numpy:v2.2.5",
+      "pandas:v2.2.3",
+      "pillow:12.3.0",
+      "markupsafe:2.1.5"
+    ],
+    "build_script": "gradio.sh"
   },
   "*": {
-    "build_script": "gradio_gradio@6.9.0_ubi9.7.sh"
+    "build_script": "gradio.sh"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "maintainer": "vivek8123",
+  "maintainer": "Rushikesh-Sathe1",
   "package_name": "SQLAlchemy",
   "github_url": "https://github.com/sqlalchemy/sqlalchemy",
   "version": "rel_2_0_50",
@@ -8,6 +8,7 @@
   "build_script": "sqlalchemy.sh",
   "package_dir": "s/sqlalchemy",
   "docker_build": false,
+  "language": "Python",
   "validate_build_script": true,
   "wheel_build": true,
   "use_non_root_user": false,
