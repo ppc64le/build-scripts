@@ -24,8 +24,7 @@
      },
     "v1.*.*": {
       "build_script": [
-          "grpcio_1.81.1_ubi_9.6.sh",
-          "grpcio_1.83.0_ubi_10.2.sh",
+          "grpcio_1.86.1_ubi_9.6.sh",
           "grpcio_1.86.1_ubi_10.2.sh"
       ]
     }
