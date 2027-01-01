@@ -94,6 +94,34 @@ pre_build() {
     python -m pip install matplotlib clawpack
 }
 
+# =============================================================================
+# CALLBACK: pre_test — reinstall NumPy artifact wheel and test dependencies
+# =============================================================================
+pre_test() {
+    log_info "Installing NumPy wheel from artifact into build venv"
+    local python_abi numpy_wheel numpy_site
+    python_abi=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
+    numpy_wheel=$(find "${NUMPY_PREFIX}/wheels" -name "numpy-*-${python_abi}-${python_abi}-*.whl" 2>/dev/null | head -1)
+    if [[ -n "${numpy_wheel}" ]]; then
+        python -m pip install --force-reinstall --no-deps "${numpy_wheel}"
+        numpy_site="${NUMPY_PREFIX}/lib/python$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")/site-packages"
+        log_info "Removing artifact site-packages from PYTHONPATH: ${numpy_site}"
+        while [[ "${PYTHONPATH:-}" == "${numpy_site}" || "${PYTHONPATH:-}" == "${numpy_site}:"* ]]; do
+            if [[ "${PYTHONPATH}" == "${numpy_site}" ]]; then unset PYTHONPATH; break; fi
+            export PYTHONPATH="${PYTHONPATH#${numpy_site}:}"
+        done
+        python -c "import numpy; print('NumPy import path:', numpy.__file__)"
+    else
+        log_warn "No numpy wheel for ${python_abi} found in artifact — using artifact PYTHONPATH"
+    fi
+
+
+    log_info "Setting Fortran compiler environment variables"
+    export F77=gfortran F90=gfortran FC=gfortran
+
+    log_info "Installing test dependencies"
+    python -m pip install matplotlib clawpack
+}
 
 # =============================================================================
 # CALLBACK: custom_test_command — simple import test

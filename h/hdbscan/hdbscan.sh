@@ -154,7 +154,7 @@ install_pandas() {
 # =============================================================================
 pre_build() {
     log_info "Installing build dependencies (artifact wheels, cython)..."
-    python -m pip install "${CYTHON_SPEC}" joblib threadpoolctl
+    python -m pip install "cython<4" joblib threadpoolctl
     install_numpy
     install_scipy
     install_scikit_learn

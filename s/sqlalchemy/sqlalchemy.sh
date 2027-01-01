@@ -6,7 +6,7 @@
 # Tested on     : UBI:9.6
 # Language      : Python
 # Script License: Apache License, Version 2 or later
-# Maintainer    : vivek sharma <vivek.sharma20@ibm.com>
+# Maintainer    : Rushikesh Sathe <Rushikesh.Sathe1@ibm.com>
 # -----------------------------------------------------------------------------
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,9 +15,11 @@ PACKAGE_NAME="sqlalchemy"
 PACKAGE_VERSION="${1:-rel_2_0_50}"
 PACKAGE_URL="https://github.com/sqlalchemy/sqlalchemy"
 
+NOARCH="false"
+
 RH_DEP_PKGS="git openssl-devel bzip2-devel libffi-devel zlib-devel sqlite-devel python3-devel python3-pip"
-DEB_DEP_PKGS="git libssl-dev libbz2-dev libffi-dev zlib1g-dev libsqlite3-dev python3-dev python3-pip python3-venv"
-SLES_DEP_PKGS="git libopenssl-devel libbz2-devel libffi-devel zlib-devel sqlite3-devel python3-devel python3-pip"
+DEB_DEP_PKGS=""
+SLES_DEP_PKGS=""
 
 # =============================================================================
 # CALLBACK: post_clone — remove .dev0 suffix from wheel name in setup.cfg
@@ -45,9 +47,6 @@ pre_test() {
     python -m pip install --upgrade pip setuptools wheel
     python -m pip install cython greenlet
 
-    log_info "Installing SQLAlchemy test extras..."
-    python -m pip install ".[testing]"
-
     log_info "Removing pytest plugins that cause entrypoint import crashes..."
     python -m pip uninstall -y pytest-cov pytest-xdist pytest-codspeed
 }
@@ -67,6 +66,7 @@ pre_test() {
 # =============================================================================
 custom_test_command() {
     log_info "Running SQLAlchemy tests (excluding mypy and unsupported SQLite tests)..."
+    # --deselect: SQLite RETURNING needs >= 3.35.0, UBI 9.6 ships 3.34.1
     python -m pytest \
         --import-mode=importlib \
         -o "addopts=" \

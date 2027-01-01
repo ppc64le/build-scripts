@@ -1,5 +1,5 @@
 {
-  "maintainer": "ramnathnayak-ibm",
+  "maintainer": "ArchanaShinde",
   "package_name": "airflow",
   "language": "Python",
   "wheel_name": "apache-airflow",
@@ -13,6 +13,7 @@
   "wheel_build": true,
   "use_non_root_user": false,
   "validate_build_script": true,
+  "build_deps": ["grpcio:v1.82.1"],
   "*": {
     "build_script": "airflow.sh"
   }

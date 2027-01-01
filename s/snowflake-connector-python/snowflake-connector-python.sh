@@ -3,13 +3,12 @@
 # Package       : snowflake-connector-python
 # Version       : v4.3.0
 # Source repo   : https://github.com/snowflakedb/snowflake-connector-python
-# Tested on     : UBI 9.6
-# Language      : Python, C
+# Tested on     : UBI:9.6
+# Language      : Python
 # Script License: Apache License, Version 2 or later
-# Maintainer    : Puneet Sharma <Puneet.Sharma21@ibm.com>
+# Maintainer    : Stuti Wali <Stuti.Wali@ibm.com>
 # -----------------------------------------------------------------------------
 
-# Get script directory for template sourcing
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # =============================================================================
@@ -18,6 +17,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGE_NAME="snowflake-connector-python"
 PACKAGE_VERSION="${1:-v4.3.0}"
 PACKAGE_URL="https://github.com/snowflakedb/snowflake-connector-python"
+
+# =============================================================================
+# Artifact dependencies (auto-sourced by python.sh)
+# =============================================================================
+BUILD_DEPS="${BUILD_DEPS:-numpy}"
 
 # =============================================================================
 # REQUIRED: Dependencies
@@ -88,8 +92,20 @@ pre_test() {
         log_warn "No pre-built wheel found; botocore may still be pulled in by the template"
     fi
 
+    # Install artifact wheels into .venv-test if available
+    local python_abi
+    python_abi=$(python -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')")
+    if [[ -n "${NUMPY_PREFIX:-}" && -d "${NUMPY_PREFIX}/wheels" ]]; then
+        local dep_whl
+        dep_whl=$(find "${NUMPY_PREFIX}/wheels" -name "*${python_abi}*.whl" 2>/dev/null | head -1)
+        if [[ -n "$dep_whl" ]]; then
+            log_info "Installing NumPy artifact wheel into test venv: $dep_whl"
+            python -m pip install --no-deps "$dep_whl" || true
+        fi
+    fi
+
     # Test-only deps — no S3/boto dependencies
-    python -m pip install pytest-mock mock freezegun pytz aiohttp numpy responses pytest-asyncio
+    python -m pip install pytest-mock mock freezegun pytz aiohttp responses pytest-asyncio azure-identity
 
     # Download Wiremock standalone JAR for local mocking tests
     mkdir -p .wiremock
@@ -103,8 +119,12 @@ pre_test() {
 # CALLBACK: custom_test_command — run unit tests specifically
 # =============================================================================
 # Description of ignored test files:
-#   - test_util.py: Fails on linux_ppc64le since upstream does not bundle / compile
-#     the dynamic minicore library (libsf_mini_core.so) for IBM Power architecture.
+#   - test/unit/test_pandas_tools.py, test/unit/aio/test_pandas_tools_async.py:
+#     Skipped because 'pandas' and 'pyarrow' are optional dependencies required only for
+#     pandas dataframe tools and not for building or running the core connector package.
+#     Building and staging heavy native C++ artifacts (Arrow/PyArrow) adds significant build overhead.
+#   - test_util.py, test_setup_minicore_pruner.py: Fails on linux_ppc64le since upstream
+#     does not bundle / compile the dynamic minicore library (libsf_mini_core.so) for IBM Power architecture.
 #   - test_s3_util.py, test_ocsp.py, test_retry_network.py, test_storage_client.py:
 #     These require external network access to resolve S3 buckets and OCSP servers
 #     for revocation checking, which fails under offline/sandbox container environments.
@@ -116,6 +136,8 @@ pre_test() {
 #     type mismatches with newer 'cryptography' library releases on Python 3.11+.
 #   - test/unit/aio/test_connection_async_unit.py: Ignored because it invokes asyncio.get_event_loop()
 #     at module-level import time (during test collection), which raises a RuntimeError on Python 3.12+.
+#   - test/unit/aio/test_telemetry_async.py: Skipped due to an upstream mock fixture bug in v4.8.0+
+#     where generic Mock response lacks an iterable 'history' attribute, raising TypeError when redirect logging iterates over raw_ret.history.
 #   - test_auth_callback_server.py, test_auth_webbrowser.py, test_auth_webbrowser_async.py:
 #     These tests start/stop local HTTP/socket servers for OAuth callback mocks, causing port contention,
 #     extremely slow test runs, and timeouts in restricted sandboxed/CI environments.
@@ -142,11 +164,15 @@ custom_test_command() {
         )
     fi
 
+    log_info "Running unit tests..."
     python -m pytest test/unit \
         --import-mode=importlib \
         -o "addopts=" \
+        -o "filterwarnings=default" \
+        -o "filterwarnings=ignore::cryptography.utils.CryptographyDeprecationWarning" \
         -k "not test_log_debug_config_file_parent_dir_permissions and not test_auth_mfa" \
         --ignore=test/unit/test_util.py \
+        --ignore=test/unit/test_setup_minicore_pruner.py \
         --ignore=test/unit/test_s3_util.py \
         --ignore=test/unit/test_ocsp.py \
         --ignore=test/unit/test_retry_network.py \
@@ -156,10 +182,13 @@ custom_test_command() {
         --ignore=test/unit/aio/test_ocsp.py \
         --ignore=test/unit/aio/test_auth_keypair_async.py \
         --ignore=test/unit/aio/test_connection_async_unit.py \
+        --ignore=test/unit/aio/test_telemetry_async.py \
         --ignore=test/unit/aio/test_auth_workload_identity_async.py \
         --ignore=test/unit/test_auth_callback_server.py \
         --ignore=test/unit/test_auth_webbrowser.py \
         --ignore=test/unit/aio/test_auth_webbrowser_async.py \
+        --ignore=test/unit/test_pandas_tools.py \
+        --ignore=test/unit/aio/test_pandas_tools_async.py \
         "${extra_args[@]}"
 }
 

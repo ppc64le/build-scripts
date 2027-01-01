@@ -1,16 +1,20 @@
 {
-  "maintainer": "Harithanagothu2",
+  "maintainer": "tanishka-khatke",
   "package_name": "aesara",
+  "resource_class": "medium",
   "github_url": "https://github.com/aesara-devs/aesara",
   "version": "rel-2.9.4",
-  "wheel_build" : true,
+  "wheel_build": true,
   "default_branch": "main",
   "package_dir": "a/aesara",
-  "build_script": "aesara_ubi_9.3.sh",
-  "validate_build_script": "true",
-  "use_non_root_user": "false",
-  "docker_build": "false",
+  "build_script": "aesara.sh",
+  "language": "Python",
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "docker_build": false,
+  "v2-enabled": true,
+  "build_deps": ["llvmlite:v0.44.0rc1", "llvm:llvmorg-15.0.7"],
   "*": {
-    "build_script": "aesara_ubi_9.3.sh"
+    "build_script": "aesara.sh"
   }
 }
