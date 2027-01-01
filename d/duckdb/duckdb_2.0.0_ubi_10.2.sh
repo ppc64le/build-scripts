@@ -1,9 +1,10 @@
 #!/bin/bash -e
+
 #
 # -----------------------------------------------------------------------------
 #
 # Package       : duckdb
-# Version       : v2.0.0
+# Version       : v2.0.1
 # Source repo   : https://github.com/duckdb/duckdb-python.git
 # Tested on     : UBI:10.2
 # Language      : Python, C++
@@ -22,7 +23,7 @@
 set -e
 
 PACKAGE_NAME=duckdb-python
-PACKAGE_VERSION=${1:-v2.0.0}
+PACKAGE_VERSION=${1:-v2.0.1}
 PACKAGE_DIR=duckdb-python
 PACKAGE_URL=https://github.com/duckdb/duckdb-python.git
 PYTHON_VERSION=${2:-3.12}
