@@ -31,7 +31,12 @@ yum install -y git gcc gcc-c++ python3.12 python3.12-pip python3.12-devel \
     gzip tar make wget xz cmake yum-utils openssl-devel \
     bzip2-devel bzip2 zip unzip libffi-devel zlib-devel autoconf \
     automake libtool cargo pkgconf-pkg-config.ppc64le info.ppc64le fontconfig.ppc64le \
-    fontconfig-devel.ppc64le sqlite-devel
+    fontconfig-devel.ppc64le sqlite-devel \
+    gcc-toolset-13 gcc-toolset-13-gcc gcc-toolset-13-gcc-c++
+
+# pandas 3.1.2 requires C++20, which the default UBI 9 gcc 11 does not fully support
+source /opt/rh/gcc-toolset-13/enable
+gcc --version
 
 # Clone the pandas repository and checkout the required version
 git clone $PACKAGE_URL
@@ -47,19 +52,13 @@ python3.12 -m pip install pytest hypothesis build meson meson-python
 python3.12 -m pip install cython
 python3.12 -m pip install --upgrade --force-reinstall setuptools
 python3.12 -m pip install --upgrade six
-python3.12 -m pip install meson-python==0.13.1
 python3.12 -m pip install patchelf==0.14.5
-python3.12 -m pip install meson==1.2.1
 python3.12 -m pip install oldest-supported-numpy==2022.8.16
 python3.12 -m pip install ninja
 python3.12 -m pip install versioneer[toml]
-# numpy 2.5.x requires Python >= 3.12; use the last 2.4.x release on Python 3.11
-if python3.12 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'; then
-    NUMPY_VERSION=2.5.0
-else
-    NUMPY_VERSION=2.4.6
-fi
-python3.12 -m pip install numpy==${NUMPY_VERSION}
+# pandas 3.1.2 build needs meson-python>=0.19 and meson>=1.2.3, so they are not pinned to older versions.
+# numpy 2.4.6 supports Python 3.11-3.14; pandas excludes numpy 2.5.0 as a build dependency (GH#66086)
+python3.12 -m pip install numpy==2.4.6
 
 # Install pandas package
 if ! (python3.12 -m pip install .); then
