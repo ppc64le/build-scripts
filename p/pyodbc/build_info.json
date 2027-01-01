@@ -17,6 +17,9 @@
       ]
     },
     "*": {
-      "build_script": "pyodbc_5.5.0_ubi_10.2.sh"
+      "build_script": [
+          "pyodbc_5.5.0_ubi_9.6.sh",
+          "pyodbc_5.5.0_ubi_10.2.sh"
+      ]
     }
 }
