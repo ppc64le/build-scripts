@@ -53,7 +53,13 @@ python3.12 -m pip install meson==1.2.1
 python3.12 -m pip install oldest-supported-numpy==2022.8.16
 python3.12 -m pip install ninja
 python3.12 -m pip install versioneer[toml]
-python3.12 -m pip install numpy==2.5.0
+# numpy 2.5.x requires Python >= 3.12; use the last 2.4.x release on Python 3.11
+if python3.12 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'; then
+    NUMPY_VERSION=2.5.0
+else
+    NUMPY_VERSION=2.4.6
+fi
+python3.12 -m pip install numpy==${NUMPY_VERSION}
 
 # Install pandas package
 if ! (python3.12 -m pip install .); then
