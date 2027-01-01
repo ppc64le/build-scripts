@@ -2,18 +2,24 @@
     "maintainer": "SakshiJain0302",
     "package_name": "pyodbc",
     "github_url": "https://github.com/mkleehammer/pyodbc",
-    "version": "5.3.0",
+    "version": "5.5.0",
     "wheel_build" : true,
     "default_branch": "master",
-    "build_script": "pyodbc_ubi_9.3.sh",
+    "build_script": "pyodbc_5.5.0_ubi_10.2.sh",
     "package_dir": "p/pyodbc",
     "validate_build_script": true,
     "use_non_root_user": false,
     "docker_build": false,
-    "*": {
+    "5.3.0": {
       "build_script": [
           "pyodbc_ubi_9.3.sh",
           "pyodbc_ubi_10.2.sh"
+      ]
+    },
+    "*": {
+      "build_script": [
+          "pyodbc_5.5.0_ubi_9.6.sh",
+          "pyodbc_5.5.0_ubi_10.2.sh"
       ]
     }
 }
