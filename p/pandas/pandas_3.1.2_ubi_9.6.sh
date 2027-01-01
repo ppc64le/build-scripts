@@ -38,6 +38,11 @@ yum install -y git gcc gcc-c++ python3.12 python3.12-pip python3.12-devel \
 source /opt/rh/gcc-toolset-13/enable
 gcc --version
 
+# pandas' meson.build runs generate_version.py with the first "python3" on PATH (find_program('python3')).
+# On UBI 9 that is the system Python 3.9, which has none of the build packages (e.g. versioneer)
+# installed for Python 3.12, so make python3 point to Python 3.12 (no more yum/dnf calls after this).
+ln -sf /usr/bin/python3.12 /usr/bin/python3
+
 # Clone the pandas repository and checkout the required version
 git clone $PACKAGE_URL
 cd $PACKAGE_DIR/
