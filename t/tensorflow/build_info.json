@@ -2,11 +2,11 @@
   "maintainer": "ramnathnayak-ibm",
   "package_name": "tensorflow",
   "github_url": "https://github.com/tensorflow/tensorflow",
-  "version": "v2.20.0",
+  "version": "v2.22.0",
   "wheel_build" : true,
   "package_dir": "t/tensorflow",
   "default_branch": "master",
-  "build_script": "tensorflow_2.20.0_ubi_9.3.sh",
+  "build_script": "tensorflow_2.22.0_ubi_10.2.sh",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": "false",
@@ -18,6 +18,12 @@
     "libpython3.13.so.1.0",
     "libpython3.14.so.1.0"
   ],
+  "v2.22.0": {
+    "patches": {
+      "PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/t/tensorflow/tensorflow_2.22.0.patch"
+    },
+    "build_script": "tensorflow_2.22.0_ubi_10.2.sh"
+  },
   "v2.20.0": {
     "patches": {
       "PATCH": "https://raw.githubusercontent.com/ppc64le/build-scripts/refs/heads/master/t/tensorflow/tf_2.20.0_fix.patch"
